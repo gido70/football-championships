@@ -899,8 +899,14 @@ async function loadMOTD(){
   const lastDate=completedDates?.[0]?.match_date;
   if(!lastDate){sec.innerHTML='';return;}
 
-  const {data:matches}=await sb.from('matches').select('*,ht:teams!matches_home_team_id_fkey(id,name,name_ar),at:teams!matches_away_team_id_fkey(id,name,name_ar)').eq('tournament_id',TID).eq('match_date',lastDate).eq('status','completed').order('match_no').limit(50);
-  if(!matches?.length){sec.innerHTML='';return;}
+  // الجولة الأخيرة = كل مباراة مكتملة خلال 24 ساعة قبل آخر مباراة مكتملة
+  // (مباريات منتصف الليل تُسجّل بتاريخ اليوم التالي، فلا يكفي آخر تاريخ وحده)
+  const prevDate=new Date(new Date(lastDate+'T12:00:00Z').getTime()-86400000).toISOString().slice(0,10);
+  const {data:roundMatches}=await sb.from('matches').select('*,ht:teams!matches_home_team_id_fkey(id,name,name_ar),at:teams!matches_away_team_id_fkey(id,name,name_ar)').eq('tournament_id',TID).gte('match_date',prevDate).lte('match_date',lastDate).eq('status','completed').order('match_date').order('match_time').order('match_no').limit(80);
+  const koMs=m=>new Date(`${m.match_date}T${String(m.match_time||'00:00:00').slice(0,8)}+04:00`).getTime();
+  const latestKo=Math.max(...(roundMatches||[]).map(koMs));
+  const matches=(roundMatches||[]).filter(m=>latestKo-koMs(m)<24*3600000);
+  if(!matches.length){sec.innerHTML='';return;}
 
   const motmIds=matches.map(m=>m.player_of_match_id).filter(Boolean);
   let motmMap={};
