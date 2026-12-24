@@ -31,6 +31,11 @@ Deno.serve(async req=>{
     const db=createClient(url,service);
     const {data:m,error:matchError}=await db.from('matches').select('id,tournament_id,home_team_id,away_team_id,home_score,away_score,ht:teams!matches_home_team_id_fkey(name,name_ar),at:teams!matches_away_team_id_fkey(name,name_ar)').eq('id',match_id).single();
     if(matchError||!m)return reply({error:'match_not_found'},404);
+    // وضع التجربة: لا تنبيهات للمشتركين أثناء تجارب البطولة (إلا رسالة الاختبار اليدوية)
+    if(type!=='test'){
+      const {data:tm}=await db.from('tournaments').select('test_mode').eq('id',m.tournament_id).maybeSingle();
+      if(tm?.test_mode)return reply({skipped:'test_mode'});
+    }
 
     let event:any=null;
     if(['goal','yellow_card','red_card'].includes(type)){
@@ -84,3 +89,4 @@ Deno.serve(async req=>{
     return reply({ok:true,sent,failed});
   }catch(error){console.error(error);return reply({error:error instanceof Error?error.message:'unknown_error'},500);}
 });
+

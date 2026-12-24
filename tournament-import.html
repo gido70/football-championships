@@ -59,6 +59,10 @@ select,input[type=number]{font-family:inherit;font-size:14px;padding:8px 10px;bo
   <h2>1) البطولة</h2>
   <div class="row"><select id="tSel" style="flex:1;min-width:240px"></select></div>
   <p class="sub" id="tInfo" style="margin-top:6px"></p>
+  <div class="row" id="testModeRow" style="margin-top:10px;padding:10px;border-radius:10px;background:#fff4e0">
+    <span id="testModeTxt" style="flex:1;font-size:13px;font-weight:700"></span>
+    <button class="btn sec" id="testModeBtn" onclick="toggleTestMode()"></button>
+  </div>
 </div>
 
 <div class="card">
@@ -117,6 +121,22 @@ async function selectT(t){
     sb.from('matches').select('id',{count:'exact',head:true}).eq('tournament_id',t.id)]);
   $('tInfo').textContent=`الموجود حاليًا: ${tc||0} فريق، ${pc||0} لاعب، ${mc||0} مباراة.`;
   $('autoQ').value=t.swiss_auto_qualify??''; $('cutoff').value=t.swiss_playoff_cutoff??'';
+  renderTestMode();
+}
+async function renderTestMode(){
+  const {data}=await sb.from('tournaments').select('test_mode,is_public').eq('id',TOURN.id).single();
+  const on=!!data?.test_mode; TOURN.test_mode=on;
+  $('testModeRow').style.background=on?'#fff4e0':'#e7f6ec';
+  $('testModeTxt').textContent=on?'🧪 وضع التجربة مفعّل: لا تنبيهات للمشتركين، لا أخبار تلقائية، لا توقعات، ومبارياتها لا تظهر في الرئيسية.'+(data.is_public===false?' البطولة مخفية عن الجمهور (تُفتح برمز).':'')
+                                 :'✅ التشغيل الفعلي: التنبيهات والأخبار والتوقعات تعمل.';
+  $('testModeBtn').textContent=on?'إنهاء التجربة وبدء التشغيل الفعلي':'تفعيل وضع التجربة';
+}
+async function toggleTestMode(){
+  const on=!TOURN.test_mode;
+  if(!on&&!confirm('إنهاء وضع التجربة؟ ستعمل التنبيهات للمشتركين والأخبار التلقائية والتوقعات.\nتأكد أولًا من حذف البيانات التجريبية وإدخال البيانات الحقيقية.\nإظهار البطولة للجمهور يتم من إعدادات البطولة.'))return;
+  const {error}=await sb.from('tournaments').update({test_mode:on}).eq('id',TOURN.id);
+  if(error){alert('تعذر التغيير: '+error.message);return;}
+  renderTestMode();
 }
 
 // ---------- النموذج ----------

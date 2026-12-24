@@ -619,7 +619,7 @@ async function onTournChange(preferredMatchId=''){
     const ic=m.status==='live'?'🔴 ':m.status==='completed'?'✅ ':'⏳ ';
     const home=m.ht?.name_ar||m.ht?.name||'الفريق الأول';
     const away=m.at?.name_ar||m.at?.name||'الفريق الثاني';
-    const when=m.match_date?window.PublicDate.format(m.match_date)+(m.match_time?' '+m.match_time:''):[m.match_no?'مباراة '+m.match_no:'',m.round_name==='group'?'دور المجموعات':m.round_name||''].filter(Boolean).join(' — ')||'دون موعد مسجل';
+    const when=m.match_date?window.PublicDate.format(m.match_date)+(m.match_time?' '+String(m.match_time).slice(0,5):''):[m.match_no?'مباراة '+m.match_no:'',m.round_name==='group'?'دور المجموعات':m.round_name||''].filter(Boolean).join(' — ')||'دون موعد مسجل';
     s.innerHTML+=`<option value="${m.id}">${ic}${home} × ${away} — ${when}</option>`;
   });
   if(preferredMatchId&&(data||[]).some(m=>m.id===preferredMatchId)){

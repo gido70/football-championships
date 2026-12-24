@@ -877,7 +877,7 @@ async function init(){
 
   const chips=[];
   if(m.venue_name||m.venue) chips.push(`<div class="info-chip">🏟️ <b>الملعب</b> ${m.venue_name||m.venue}</div>`);
-  if(m.match_date) chips.push(`<div class="info-chip">📅 ${window.PublicDate.format(m.match_date,{weekday:true})} ${m.match_time?'— '+m.match_time:''}</div>`);
+  if(m.match_date) chips.push(`<div class="info-chip">📅 ${window.PublicDate.format(m.match_date,{weekday:true})} ${m.match_time?'— '+String(m.match_time).slice(0,5):''}</div>`);
   if(m.referee_1) chips.push(`<div class="info-chip">👨‍⚖️ <b>الحكم</b> ${m.referee_1}</div>`);
   if(m.referee_2) chips.push(`<div class="info-chip">🚩 <b>مساعد</b> ${m.referee_2}</div>`);
   if(m.commentator) chips.push(`<div class="info-chip">🎙️ <b>التعليق</b> ${m.commentator}</div>`);

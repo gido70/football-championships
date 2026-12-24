@@ -816,7 +816,7 @@ async function exportMatches(){
   const rl={group:'دور المجموعات',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مركز ثالث',final:'النهائي'};
   const rows=matches.map(m=>({
     'رقم المباراة':m.match_no,الجولة:rl[m.round_name]||m.round_name,المجموعة:m.group_code||'',
-    التاريخ:m.match_date||'',الوقت:m.match_time||'',
+    التاريخ:m.match_date||'',الوقت:String(m.match_time||'').slice(0,5),
     'الفريق الأول':teamName[m.home_team_id]||'',النتيجة:(m.home_score??'')+' - '+(m.away_score??''),'الفريق الثاني':teamName[m.away_team_id]||'',
     الملعب:m.venue_name||'',الحكم1:m.referee_1||'',الحكم2:m.referee_2||'',المعلق:m.commentator||'',الحالة:m.status||''
   }));
@@ -829,7 +829,7 @@ async function exportMatchesWord(){
   const matches=await getMatches();
   const rl={group:'دور المجموعات',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مركز ثالث',final:'النهائي'};
   const headers=['رقم المباراة','الجولة','التاريخ','الوقت','الفريق الأول','النتيجة','الفريق الثاني','الملعب','الحالة'];
-  const rows=matches.map(m=>[m.match_no,rl[m.round_name]||m.round_name,m.match_date||'—',m.match_time||'—',teamName[m.home_team_id]||'',(m.home_score??'')+' - '+(m.away_score??''),teamName[m.away_team_id]||'',m.venue_name||'',m.status||'']);
+  const rows=matches.map(m=>[m.match_no,rl[m.round_name]||m.round_name,m.match_date||'—',(m.match_time?String(m.match_time).slice(0,5):'—'),teamName[m.home_team_id]||'',(m.home_score??'')+' - '+(m.away_score??''),teamName[m.away_team_id]||'',m.venue_name||'',m.status||'']);
   await downloadWordSingle('جدول مباريات '+TNAME+'.doc','جدول المباريات — '+TNAME,[{title:'📅 جدول المباريات والنتائج',headers,rows}]);
   setMsg('✅ تم التحميل','ok');
 }
@@ -908,7 +908,7 @@ async function exportFullReport(){
   const rl={group:'دور المجموعات',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مركز ثالث',final:'النهائي'};
   const matchRows=matches.map(m=>({
     'رقم المباراة':m.match_no,الجولة:rl[m.round_name]||m.round_name,المجموعة:m.group_code||'',
-    التاريخ:m.match_date||'',الوقت:m.match_time||'',
+    التاريخ:m.match_date||'',الوقت:String(m.match_time||'').slice(0,5),
     'الفريق الأول':teamName[m.home_team_id]||'',النتيجة:(m.home_score??'')+' - '+(m.away_score??''),'الفريق الثاني':teamName[m.away_team_id]||'',
     الملعب:m.venue_name||'',الحكم1:m.referee_1||'',الحكم2:m.referee_2||'',المعلق:m.commentator||'',الحالة:m.status||''
   }));
