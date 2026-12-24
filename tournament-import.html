@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استيراد البطولة من Excel</title>
+<link rel="manifest" href="manifest-admin.webmanifest">
+<link rel="apple-touch-icon" href="admin-icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<script src="auth-guard.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#14213d;--muted:#667085;--line:#e3e7ef;--accent:#1d4ed8;--ok:#15803d;--warn:#b45309;--err:#b91c1c}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Tajawal,sans-serif;background:var(--bg);color:var(--ink);direction:rtl;line-height:1.6}
+.top{background:#0d1e35;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font-weight:800;font-size:14px;background:rgba(255,255,255,.12);padding:7px 14px;border-radius:10px}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:16px;margin-bottom:8px}
+.sub{color:var(--muted);font-size:13px}
+select,input[type=number]{font-family:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;min-width:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{font-family:inherit;font-weight:800;font-size:14px;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--accent);color:#fff}
+.btn.sec{background:#e8eefc;color:var(--accent)}
+.btn.ok{background:var(--ok)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.drop{border:2px dashed #b8c4dc;border-radius:12px;padding:22px;text-align:center;cursor:pointer;background:#f9fbff}
+.drop input{display:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.stat{background:#f6f8fc;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+.msgs{font-size:13px;margin-top:8px}
+.msg{padding:6px 10px;border-radius:8px;margin-bottom:4px}
+.msg.err{background:#fde8e8;color:var(--err)}
+.msg.warn{background:#fff4e0;color:var(--warn)}
+.msg.ok{background:#e7f6ec;color:var(--ok)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px;text-align:right;vertical-align:top}
+.tbl th{background:#f6f8fc;font-weight:800}
+.scroll{overflow-x:auto;max-height:420px;overflow-y:auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tab{font-family:inherit;border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 12px;cursor:pointer;font-weight:700;font-size:13px}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.log{background:#0f172a;color:#cbd5e1;border-radius:10px;padding:10px;font-size:12px;max-height:240px;overflow:auto;margin-top:10px;display:none;white-space:pre-wrap}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#eef2ff;color:#3730a3}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="top"><h1>📥 استيراد البطولة من Excel</h1><a href="admin-home.html">← لوحة الإدارة</a></div>
+<div class="wrap">
+
+<div class="card">
+  <h2>1) البطولة</h2>
+  <div class="row"><select id="tSel" style="flex:1;min-width:240px"></select></div>
+  <p class="sub" id="tInfo" style="margin-top:6px"></p>
+</div>
+
+<div class="card">
+  <h2>2) الملف</h2>
+  <p class="sub">ملف واحد بثلاث أوراق: <b>الفرق</b>، <b>اللاعبون</b> (13 لاعبًا + مدرب + إداري لكل فريق)، <b>المباريات</b>. يمكن رفع ورقة واحدة فقط، ويمكن إعادة الرفع بعد التعديل: الموجود يُحدَّث ولا يتكرر.</p>
+  <div class="row" style="margin:10px 0"><button class="btn sec" onclick="downloadTemplate()">⬇️ تحميل النموذج</button></div>
+  <label class="drop" id="drop"><input type="file" id="file" accept=".xlsx,.xls,.xlsm"><div style="font-size:30px">📊</div><b>اضغط لاختيار ملف Excel</b><div class="sub">أو اسحبه هنا</div></label>
+</div>
+
+<div class="card hide" id="previewCard">
+  <h2>3) المراجعة قبل الحفظ</h2>
+  <div class="stats" id="stats"></div>
+  <div class="msgs" id="msgs"></div>
+  <div class="row" style="margin-top:8px">
+    <label class="sub">المتأهلون مباشرة (نظام الدوري الموحّد): <input type="number" id="autoQ" min="0" style="width:80px"></label>
+    <label class="sub">آخر مركز للملحق: <input type="number" id="cutoff" min="0" style="width:80px"></label>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="scroll"><table class="tbl" id="tbl"></table></div>
+  <div class="row" style="margin-top:12px"><button class="btn ok" id="saveBtn" onclick="runImport()">✅ حفظ في المنصة</button></div>
+  <div class="log" id="log"></div>
+</div>
+
+<div class="card">
+  <h2>4) تعبئة الأدوار الإقصائية تلقائيًا</h2>
+  <p class="sub">للمباريات التي كُتب فيها بدل اسم الفريق رمز مثل <span class="pill">#3</span> (الثالث في الترتيب العام)، <span class="pill">1A</span> (أول المجموعة A)، <span class="pill">W41</span> (الفائز في المباراة 41)، <span class="pill">L41</span> (الخاسر). اضغط للمعاينة، ثم اعتمد.</p>
+  <div class="row" style="margin-top:10px"><button class="btn sec" onclick="previewSlots()">🔍 معاينة التعبئة</button><button class="btn ok hide" id="applySlotsBtn" onclick="applySlots()">✅ اعتماد التعبئة</button></div>
+  <div class="msgs" id="slotMsgs"></div>
+  <div class="scroll"><table class="tbl" id="slotTbl"></table></div>
+</div>
+
+</div>
+<script>
+const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').normalize('NFKC').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase();
+const DEFAULT_TID=new URLSearchParams(location.search).get('tid')||'c983ee0c-4434-470d-b0a2-6e6efe1ad650';
+let TOURN=null, P=null, slotPlan=[];
+
+// ---------- البطولة ----------
+async function loadTournaments(){
+  const {data,error}=await sb.from('tournaments').select('id,name,season_label,status,tournament_type,team_count,swiss_auto_qualify,swiss_playoff_cutoff').order('created_at',{ascending:false});
+  if(error){$('tSel').innerHTML='<option>تعذر التحميل</option>';return;}
+  const list=(data||[]).filter(t=>t.status!=='archived');
+  $('tSel').innerHTML=list.map(t=>`<option value="${t.id}">${esc(t.name)}${t.season_label?' — '+esc(t.season_label):''}</option>`).join('');
+  $('tSel').value=list.some(t=>t.id===DEFAULT_TID)?DEFAULT_TID:(list[0]?.id||'');
+  $('tSel').onchange=()=>selectT(list.find(t=>t.id===$('tSel').value));
+  selectT(list.find(t=>t.id===$('tSel').value));
+}
+async function selectT(t){
+  TOURN=t; if(!t)return;
+  const [{count:tc},{count:pc},{count:mc}]=await Promise.all([
+    sb.from('teams').select('id',{count:'exact',head:true}).eq('tournament_id',t.id),
+    sb.from('players').select('id',{count:'exact',head:true}).eq('tournament_id',t.id),
+    sb.from('matches').select('id',{count:'exact',head:true}).eq('tournament_id',t.id)]);
+  $('tInfo').textContent=`الموجود حاليًا: ${tc||0} فريق، ${pc||0} لاعب وجهاز فني، ${mc||0} مباراة.`;
+  $('autoQ').value=t.swiss_auto_qualify??''; $('cutoff').value=t.swiss_playoff_cutoff??'';
+}
+
+// ---------- النموذج ----------
+function downloadTemplate(){
+  const wb=XLSX.utils.book_new();
+  const add=(name,rows,widths)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!views']=[{RTL:true}];ws['!cols']=widths.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,name);};
+  add('تعليمات',[
+    ['طريقة الاستخدام'],
+    ['1. ورقة «الفرق»: اسم كل فريق مرة واحدة. عمود المجموعة اختياري (اتركه فارغًا لنظام الدوري الموحّد مثل دوري الأبطال).'],
+    ['2. ورقة «اللاعبون»: لكل فريق 13 لاعبًا + مدرب + إداري. الصفة: لاعب / مدرب / إداري (أو: لاعب مقيم، لاعب زائر).'],
+    ['3. ورقة «المباريات»: رقم المباراة إلزامي ولا يتكرر. التاريخ مثل 2027-02-08، والوقت مثل 21:30.'],
+    ['   الدور: دوري (مع رقم الجولة) / مجموعات / ملحق / دور الـ16 / ربع النهائي / نصف النهائي / المركز الثالث / النهائي.'],
+    ['4. إذا لم يُعرف الفريق بعد (الأدوار الإقصائية) اكتب رمزًا بدل اسمه:'],
+    ['   #3 = صاحب المركز الثالث في الترتيب العام | 1A = أول المجموعة A | W41 = الفائز في المباراة 41 | L41 = الخاسر فيها.'],
+    ['5. يمكن رفع الملف أكثر من مرة: الفرق واللاعبون والمباريات الموجودة تُحدَّث ولا تتكرر (المباريات تُطابق برقم المباراة).'],
+  ],[110]);
+  add('الفرق',[['الفريق','المجموعة','اللون الأساسي','اللون الثانوي'],['فريق المثال 1','','#0d1e35','#c9a84c'],['فريق المثال 2','','','']],[28,12,16,16]);
+  add('اللاعبون',[['الفريق','الاسم','الصفة','الرقم','الجنسية','رابط الصورة'],['فريق المثال 1','اسم اللاعب','لاعب',10,'',''],['فريق المثال 1','اسم المدرب','مدرب','','',''],['فريق المثال 1','اسم الإداري','إداري','','','']],[28,28,14,8,14,30]);
+  add('المباريات',[['رقم المباراة','التاريخ','الوقت','الدور','الجولة','المجموعة','الفريق الأول','الفريق الثاني','الملعب'],
+    [1,'2027-02-08','21:30','دوري',1,'','فريق المثال 1','فريق المثال 2',''],
+    [41,'2027-02-24','21:30','نصف النهائي','','','#1','#4',''],
+    [43,'2027-02-27','21:30','النهائي','','','W41','W42','']],[12,13,9,14,8,10,24,24,18]);
+  XLSX.writeFile(wb,'نموذج-استيراد-البطولة.xlsx');
+}
+
+// ---------- قراءة الملف ----------
+$('file').addEventListener('change',e=>e.target.files[0]&&readFile(e.target.files[0]));
+['dragover','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();if(ev==='drop'&&e.dataTransfer.files[0])readFile(e.dataTransfer.files[0]);}));
+
+function readFile(f){
+  const r=new FileReader();
+  r.onload=e=>{
+    try{const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array',cellDates:true});parseWorkbook(wb);}
+    catch(err){alert('تعذر قراءة الملف: '+err.message);}
+  };
+  r.readAsArrayBuffer(f);
+}
+function sheetRows(ws){return XLSX.utils.sheet_to_json(ws,{defval:'',raw:true});}
+function pick(row,keys){for(const k of Object.keys(row)){const nk=norm(k);if(keys.some(x=>nk.includes(norm(x))))return row[k];}return '';}
+function findSheet(wb,names,mustHave){
+  for(const n of wb.SheetNames){if(names.some(x=>norm(n).includes(norm(x))))return wb.Sheets[n];}
+  for(const n of wb.SheetNames){const rows=sheetRows(wb.Sheets[n]);if(rows[0]&&mustHave.every(h=>Object.keys(rows[0]).some(k=>norm(k).includes(norm(h)))))return wb.Sheets[n];}
+  return null;
+}
+const pad=n=>String(n).padStart(2,'0');
+function toDate(v){
+  if(v===''||v==null)return null;
+  if(v instanceof Date&&!isNaN(v))return `${v.getFullYear()}-${pad(v.getMonth()+1)}-${pad(v.getDate())}`;
+  const s=String(v).trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  let m=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/); if(m)return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+  m=s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/); if(m)return `${m[3]}-${pad(m[2])}-${pad(m[1])}`;
+  return 'INVALID:'+s;
+}
+function toTime(v){
+  if(v===''||v==null)return null;
+  if(v instanceof Date&&!isNaN(v))return `${pad(v.getHours())}:${pad(v.getMinutes())}`;
+  if(typeof v==='number'&&v<1){const mins=Math.round(v*1440);return `${pad(Math.floor(mins/60))}:${pad(mins%60)}`;}
+  let s=String(v).trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  const pm=/م|pm/i.test(s), am=/ص|am/i.test(s);
+  const m=s.match(/(\d{1,2})[:.](\d{2})/); if(!m)return 'INVALID:'+s;
+  let h=+m[1]; if(pm&&h<12)h+=12; if(am&&h===12)h=0;
+  return `${pad(h)}:${m[2]}`;
+}
+const ROLE=r=>{const n=norm(r);if(!n||n.includes('لاعب')||n.includes('player')){if(n.includes('زائر'))return 'player_visitor';return 'player_resident';}
+  if(n.includes('مدرب')||n.includes('coach'))return 'coach'; if(n.includes('اداري')||n.includes('مدير')||n.includes('manager')||n.includes('admin'))return 'admin'; return null;};
+const ROLE_AR={player_resident:'لاعب',player_visitor:'لاعب زائر',coach:'مدرب',admin:'إداري'};
+function ROUND(r,roundNo,group){
+  const n=norm(r);
+  if(!n)return group?{round_name:'group',stage_code:String(group)}:{round_name:'الجولة '+(roundNo||1),stage_code:'league'};
+  if(n.includes('مجموع')||n==='group')return {round_name:'group',stage_code:String(group||'group')};
+  if(n.includes('دوري')||n.includes('جوله')||n.includes('league'))return {round_name:'الجولة '+(roundNo||1),stage_code:'league'};
+  if(n.includes('ملحق')||n.includes('playoff'))return {round_name:'playoff',stage_code:'playoff'};
+  if(n.includes('16'))return {round_name:'round_of_16',stage_code:'round_of_16'};
+  if(n.includes('ربع')||n.includes('quarter'))return {round_name:'quarter_final',stage_code:'quarter_final'};
+  if(n.includes('نصف')||n.includes('semi'))return {round_name:'semi_final',stage_code:'semi_final'};
+  if(n.includes('ثالث')||n.includes('third'))return {round_name:'third_place',stage_code:'third_place'};
+  if(n.includes('نهائي')||n.includes('final'))return {round_name:'final',stage_code:'final'};
+  return null;
+}
+const SLOT_RE=/^(#\d+|\d+[A-Za-z]|[WLwl]\d+)$/;
+const slotOf=v=>{const s=String(v??'').trim().replace(/\s+/g,'');return SLOT_RE.test(s)?s.toUpperCase():null;};
+
+async function parseWorkbook(wb){
+  const msgs=[]; const E=t=>msgs.push(['err',t]), W=t=>msgs.push(['warn',t]);
+  const tS=findSheet(wb,['الفرق','teams'],['فريق']), pS=findSheet(wb,['اللاعب','players','القوائم'],['اسم']), mS=findSheet(wb,['المباريات','الجدول','matches','schedule'],['رقم']);
+  if(!tS&&!pS&&!mS){alert('لم أجد أوراق «الفرق» أو «اللاعبون» أو «المباريات» في الملف. حمّل النموذج واستخدمه.');return;}
+  const teams=[],teamKey=new Map();
+  if(tS)sheetRows(tS).forEach((r,i)=>{const name=String(pick(r,['الفريق','team'])).trim();if(!name)return;
+    if(teamKey.has(norm(name))){W(`ورقة الفرق، صف ${i+2}: «${name}» مكرر`);return;}
+    const t={name,group:String(pick(r,['المجموعه','group'])).trim().toUpperCase()||null,c1:String(pick(r,['الاساسي','primary'])).trim()||null,c2:String(pick(r,['الثانوي','secondary'])).trim()||null};
+    teams.push(t);teamKey.set(norm(name),t);});
+  // الفرق الموجودة مسبقًا في البطولة
+  const {data:dbTeams}=await sb.from('teams').select('id,name,name_ar,group_code').eq('tournament_id',TOURN.id);
+  const dbTeamKey=new Map();(dbTeams||[]).forEach(t=>{dbTeamKey.set(norm(t.name_ar||t.name),t);if(t.name)dbTeamKey.set(norm(t.name),t);});
+  const known=n=>teamKey.has(norm(n))||dbTeamKey.has(norm(n));
+  const people=[];
+  if(pS)sheetRows(pS).forEach((r,i)=>{const team=String(pick(r,['الفريق','team'])).trim(),name=String(pick(r,['الاسم','name'])).trim();if(!name&&!team)return;
+    if(!name){E(`ورقة اللاعبين، صف ${i+2}: الاسم فارغ`);return;}
+    if(!team){E(`ورقة اللاعبين، صف ${i+2}: «${name}» بلا فريق`);return;}
+    const role=ROLE(pick(r,['الصفه','role']));if(!role){E(`ورقة اللاعبين، صف ${i+2}: صفة غير معروفة لـ«${name}» (اكتب لاعب / مدرب / إداري)`);return;}
+    if(!known(team)){ if(tS)E(`ورقة اللاعبين، صف ${i+2}: الفريق «${team}» غير موجود في ورقة الفرق`); else {teams.push({name:team,group:null});teamKey.set(norm(team),teams[teams.length-1]);} }
+    const num=parseInt(String(pick(r,['الرقم','number'])).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+    people.push({team,name,role,number:Number.isFinite(num)?num:null,nat:String(pick(r,['الجنسيه','nation'])).trim()||null,photo:String(pick(r,['صور','photo','image'])).trim()||null});});
+  // فحص كل فريق: 13 لاعبًا + مدرب + إداري، وأرقام غير مكررة
+  const byTeam={};people.forEach(p=>{(byTeam[norm(p.team)]??=[]).push(p);});
+  Object.values(byTeam).forEach(list=>{const t=list[0].team,pl=list.filter(p=>p.role.startsWith('player')),co=list.filter(p=>p.role==='coach').length,ad=list.filter(p=>p.role==='admin').length;
+    if(pl.length!==13)W(`«${t}»: ${pl.length} لاعب (المتوقع 13)`);
+    if(co!==1)W(`«${t}»: ${co} مدرب (المتوقع 1)`); if(ad!==1)W(`«${t}»: ${ad} إداري (المتوقع 1)`);
+    const nums={};pl.forEach(p=>{if(p.number!=null){if(nums[p.number])W(`«${t}»: الرقم ${p.number} مكرر (${nums[p.number]} و${p.name})`);else nums[p.number]=p.name;}});});
+  const matches=[],nos=new Set();
+  if(mS)sheetRows(mS).forEach((r,i)=>{const noRaw=pick(r,['رقم المباراه','رقم','match']);const no=parseInt(noRaw);const h=String(pick(r,['الفريق الاول','المضيف','home'])).trim(),a=String(pick(r,['الفريق الثاني','الضيف','away'])).trim();
+    if(!noRaw&&!h&&!a)return;
+    if(!Number.isFinite(no)){E(`ورقة المباريات، صف ${i+2}: رقم المباراة إلزامي`);return;}
+    if(nos.has(no)){E(`ورقة المباريات: رقم المباراة ${no} مكرر`);return;} nos.add(no);
+    const group=String(pick(r,['المجموعه','group'])).trim().toUpperCase()||null, roundNo=parseInt(pick(r,['الجوله','round no']))||null;
+    const rd=ROUND(pick(r,['الدور','stage']),roundNo,group); if(!rd){E(`مباراة ${no}: الدور غير معروف «${pick(r,['الدور','stage'])}»`);return;}
+    const date=toDate(pick(r,['التاريخ','date'])),time=toTime(pick(r,['الوقت','time']));
+    if(String(date).startsWith('INVALID'))E(`مباراة ${no}: تاريخ غير مفهوم «${date.slice(8)}»`);
+    if(String(time).startsWith('INVALID'))E(`مباراة ${no}: وقت غير مفهوم «${time.slice(8)}»`);
+    const side=(v,label)=>{if(!v)return {team:null,slot:null};const s=slotOf(v);if(s)return {team:null,slot:s};if(!known(v))E(`مباراة ${no}: ${label} «${v}» غير موجود في الفرق`);return {team:v,slot:null};};
+    const H=side(h,'الفريق الأول'),A=side(a,'الفريق الثاني');
+    if(H.team&&A.team&&norm(H.team)===norm(A.team))E(`مباراة ${no}: الفريق نفسه في الطرفين`);
+    matches.push({no,date,time,...rd,group:rd.round_name==='group'?group:null,home:H.team,away:A.team,home_slot:H.slot,away_slot:A.slot,venue:String(pick(r,['الملعب','venue'])).trim()||null});});
+  // تعارضات الجدول: فريق يلعب مرتين في اليوم نفسه
+  const day={};matches.forEach(m=>{if(!m.date)return;[m.home,m.away].filter(Boolean).forEach(t=>{const k=m.date+'|'+norm(t);if(day[k])W(`«${t}» يلعب مباراتين يوم ${m.date} (${day[k]} و${m.no})`);else day[k]=m.no;});});
+  const dates=matches.map(m=>m.date).filter(d=>d&&!d.startsWith('INVALID')).sort();
+  if(dates.length)msgs.unshift(['ok',`الجدول من ${dates[0]} إلى ${dates[dates.length-1]} (${new Set(dates).size} يوم لعب)`]);
+  const groups=[...new Set(teams.map(t=>t.group).filter(Boolean))].sort();
+  P={teams,people,matches,groups,msgs,dbTeamKey};
+  renderPreview();
+}
+
+function renderPreview(){
+  $('previewCard').classList.remove('hide');
+  const errs=P.msgs.filter(m=>m[0]==='err').length;
+  $('stats').innerHTML=[[P.teams.length,'فريق'],[P.people.filter(p=>p.role.startsWith('player')).length,'لاعب'],[P.people.filter(p=>!p.role.startsWith('player')).length,'مدرب وإداري'],[P.matches.length,'مباراة'],[P.groups.length||'—','مجموعات'],[errs,'أخطاء']].map(([n,l])=>`<div class="stat"><b>${n}</b>${l}</div>`).join('');
+  $('msgs').innerHTML=P.msgs.length?P.msgs.map(([t,s])=>`<div class="msg ${t}">${t==='err'?'⛔':t==='warn'?'⚠️':'✅'} ${esc(s)}</div>`).join(''):'<div class="msg ok">✅ لا توجد ملاحظات</div>';
+  $('saveBtn').disabled=errs>0; $('saveBtn').textContent=errs?`صحّح ${errs} خطأ أولًا`:'✅ حفظ في المنصة';
+  const tabs=[['teams','الفرق'],['people','اللاعبون'],['matches','المباريات']];
+  $('tabs').innerHTML=tabs.map(([k,l],i)=>`<button class="tab ${i?'':'on'}" data-k="${k}">${l}</button>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{$('tabs').querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderTable(b.dataset.k);});
+  renderTable('teams');
+}
+function renderTable(k){
+  let h='';
+  if(k==='teams')h='<tr><th>الفريق</th><th>المجموعة</th><th>اللاعبون</th><th>جديد؟</th></tr>'+P.teams.map(t=>`<tr><td>${esc(t.name)}</td><td>${esc(t.group||'—')}</td><td>${P.people.filter(p=>norm(p.team)===norm(t.name)&&p.role.startsWith('player')).length}</td><td>${P.dbTeamKey.has(norm(t.name))?'موجود (يُحدَّث)':'جديد'}</td></tr>`).join('');
+  if(k==='people')h='<tr><th>الفريق</th><th>الاسم</th><th>الصفة</th><th>الرقم</th></tr>'+P.people.map(p=>`<tr><td>${esc(p.team)}</td><td>${esc(p.name)}</td><td>${ROLE_AR[p.role]}</td><td>${p.number??'—'}</td></tr>`).join('');
+  if(k==='matches')h='<tr><th>#</th><th>التاريخ</th><th>الوقت</th><th>الدور</th><th>الأول</th><th>الثاني</th></tr>'+P.matches.map(m=>`<tr><td>${m.no}</td><td>${esc(m.date||'—')}</td><td>${esc(m.time||'—')}</td><td>${esc(m.round_name==='group'?'مجموعة '+(m.group||''):m.round_name)}</td><td>${esc(m.home||('🔖 '+(m.home_slot||'—')))}</td><td>${esc(m.away||('🔖 '+(m.away_slot||'—')))}</td></tr>`).join('');
+  $('tbl').innerHTML=h;
+}
+
+// ---------- الحفظ ----------
+function log(s){$('log').style.display='block';$('log').textContent+=s+'\n';$('log').scrollTop=1e9;}
+async function runImport(){
+  if(!P||!TOURN)return; const tid=TOURN.id; $('saveBtn').disabled=true; $('log').textContent='';
+  try{
+    // 1) الفرق
+    const teamId=new Map(); P.dbTeamKey.forEach((t,k)=>teamId.set(k,t.id));
+    let tNew=0,tUpd=0;
+    for(const t of P.teams){
+      const ex=P.dbTeamKey.get(norm(t.name));
+      const row={group_code:t.group,...(t.c1?{primary_color:t.c1}:{}),...(t.c2?{secondary_color:t.c2}:{})};
+      if(ex){const {error}=await sb.from('teams').update(row).eq('id',ex.id);if(error)throw new Error('تحديث فريق '+t.name+': '+error.message);tUpd++;}
+      else{const {data,error}=await sb.from('teams').insert({tournament_id:tid,name:t.name,name_ar:t.name,...row}).select('id').single();if(error)throw new Error('إضافة فريق '+t.name+': '+error.message);teamId.set(norm(t.name),data.id);tNew++;}
+    }
+    log(`الفرق: ${tNew} جديد، ${tUpd} محدَّث`);
+    // 2) اللاعبون والجهاز الفني
+    if(P.people.length){
+      const ids=[...new Set(P.people.map(p=>teamId.get(norm(p.team))).filter(Boolean))];
+      const {data:ex}=await sb.from('players').select('id,team_id,name,full_name_ar').in('team_id',ids);
+      const exKey=new Map();(ex||[]).forEach(p=>exKey.set(p.team_id+'|'+norm(p.full_name_ar||p.name),p.id));
+      const ins=[];let upd=0;
+      for(const p of P.people){const t=teamId.get(norm(p.team));if(!t)continue;
+        const row={number:p.number,role:p.role,...(p.nat?{nationality:p.nat}:{}),...(p.photo?{jersey_photo_url:p.photo}:{}),is_active:true};
+        const id=exKey.get(t+'|'+norm(p.name));
+        if(id){const {error}=await sb.from('players').update(row).eq('id',id);if(error)throw new Error('تحديث '+p.name+': '+error.message);upd++;}
+        else{ins.push({tournament_id:tid,team_id:t,name:p.name,full_name_ar:p.name,...row});exKey.set(t+'|'+norm(p.name),'new');}
+      }
+      for(let i=0;i<ins.length;i+=100){const {error}=await sb.from('players').insert(ins.slice(i,i+100));if(error)throw new Error('إضافة اللاعبين: '+error.message);}
+      log(`اللاعبون والجهاز الفني: ${ins.length} جديد، ${upd} محدَّث`);
+      // اسم المدرب والإداري على بطاقة الفريق
+      for(const [k,t] of teamId){const list=P.people.filter(p=>norm(p.team)===k);if(!list.length)continue;
+        const coach=list.find(p=>p.role==='coach')?.name,man=list.find(p=>p.role==='admin')?.name;
+        if(coach||man)await sb.from('teams').update({...(coach?{coach_name:coach}:{}),...(man?{manager_name:man}:{})}).eq('id',t);}
+    }
+    // 3) المباريات (تُطابق برقم المباراة)
+    if(P.matches.length){
+      const {data:exM}=await sb.from('matches').select('id,match_no,status').eq('tournament_id',tid);
+      const byNo=new Map((exM||[]).map(m=>[m.match_no,m]));let mNew=0,mUpd=0,mSkip=0;
+      for(const m of P.matches){
+        const row={match_no:m.no,match_date:m.date,match_time:m.time,round_name:m.round_name,stage_code:m.stage_code,group_code:m.group,
+          home_team_id:m.home?teamId.get(norm(m.home)):null,away_team_id:m.away?teamId.get(norm(m.away)):null,home_slot:m.home_slot,away_slot:m.away_slot,venue:m.venue};
+        const ex=byNo.get(m.no);
+        if(ex){
+          if(ex.status==='live'||ex.status==='completed'){delete row.home_team_id;delete row.away_team_id;mSkip++;}
+          const {error}=await sb.from('matches').update(row).eq('id',ex.id);if(error)throw new Error('تحديث مباراة '+m.no+': '+error.message);mUpd++;}
+        else{const {error}=await sb.from('matches').insert({tournament_id:tid,status:'scheduled',...row});if(error)throw new Error('إضافة مباراة '+m.no+': '+error.message);mNew++;}
+      }
+      log(`المباريات: ${mNew} جديدة، ${mUpd} محدَّثة${mSkip?` (${mSkip} بدأت أو انتهت فلم تُغيَّر فرقها)`:''}`);
+    }
+    // 4) نوع البطولة
+    const {count}=await sb.from('teams').select('id',{count:'exact',head:true}).eq('tournament_id',tid);
+    const {data:grp}=await sb.from('teams').select('group_code').eq('tournament_id',tid).not('group_code','is',null);
+    const gCount=new Set((grp||[]).map(g=>g.group_code)).size;
+    const upd={team_count:count,group_count:gCount,tournament_type:gCount?'groups_knockout':'swiss_league'};
+    if($('autoQ').value!=='')upd.swiss_auto_qualify=+$('autoQ').value; if($('cutoff').value!=='')upd.swiss_playoff_cutoff=+$('cutoff').value;
+    const {error:tErr}=await sb.from('tournaments').update(upd).eq('id',tid);if(tErr)throw new Error('إعداد البطولة: '+tErr.message);
+    log(`البطولة: ${count} فريق، ${gCount?gCount+' مجموعات':'دوري موحّد (نظام دوري الأبطال)'}`);
+    log('✅ تم الحفظ');
+    selectT(TOURN);
+  }catch(e){log('⛔ توقف: '+e.message);}
+  $('saveBtn').disabled=false;
+}
+
+// ---------- تعبئة الأدوار الإقصائية ----------
+async function standings(tid){
+  const [{data:teams},{data:ms}]=await Promise.all([sb.from('teams').select('id,name,name_ar,group_code').eq('tournament_id',tid),
+    sb.from('matches').select('id,match_no,round_name,stage_code,status,home_team_id,away_team_id,home_score,away_score,home_penalties,away_penalties').eq('tournament_id',tid)]);
+  const st={};(teams||[]).forEach(t=>st[t.id]={t,pts:0,gd:0,gf:0,p:0});
+  const phase=(ms||[]).filter(m=>m.round_name==='group'||m.stage_code==='league');
+  phase.filter(m=>m.status==='completed').forEach(m=>{const h=st[m.home_team_id],a=st[m.away_team_id];if(!h||!a)return;const hs=m.home_score||0,as=m.away_score||0;
+    h.p++;a.p++;h.gf+=hs;a.gf+=as;h.gd+=hs-as;a.gd+=as-hs;if(hs>as)h.pts+=3;else if(as>hs)a.pts+=3;else{h.pts++;a.pts++;}});
+  const sorter=(x,y)=>y.pts-x.pts||y.gd-x.gd||y.gf-x.gf||String(x.t.name_ar||x.t.name).localeCompare(String(y.t.name_ar||y.t.name));
+  const all=Object.values(st).sort(sorter);const byGroup={};all.forEach(s=>{if(s.t.group_code)(byGroup[s.t.group_code]??=[]).push(s);});
+  const phaseDone=phase.length>0&&phase.every(m=>m.status==='completed');
+  return {all,byGroup,ms:ms||[],phaseDone,phaseLeft:phase.filter(m=>m.status!=='completed').length};
+}
+function resolve(slot,S){
+  let m;
+  if((m=slot.match(/^#(\d+)$/))){const s=S.all[+m[1]-1];return s?{id:s.t.id,label:`المركز ${m[1]}`,need:'phase'}:null;}
+  if((m=slot.match(/^(\d+)([A-Z])$/))){const s=(S.byGroup[m[2]]||[])[+m[1]-1];return s?{id:s.t.id,label:`${m[1]} المجموعة ${m[2]}`,need:'phase'}:null;}
+  if((m=slot.match(/^([WL])(\d+)$/))){const x=S.ms.find(z=>z.match_no===+m[2]);if(!x||x.status!=='completed')return {wait:`المباراة ${m[2]} لم تنتهِ`};
+    let w=null;if(x.home_score>x.away_score)w='h';else if(x.away_score>x.home_score)w='a';else if(x.home_penalties!=null&&x.away_penalties!=null&&x.home_penalties!==x.away_penalties)w=x.home_penalties>x.away_penalties?'h':'a';
+    if(!w)return {wait:`المباراة ${m[2]} تعادلت بلا ركلات ترجيح مسجّلة`};
+    const id=(m[1]==='W')===(w==='h')?x.home_team_id:x.away_team_id;return {id,label:`${m[1]==='W'?'فائز':'خاسر'} م${m[2]}`};}
+  return null;
+}
+async function previewSlots(){
+  if(!TOURN)return; const S=await standings(TOURN.id); const name=id=>{const s=S.all.find(z=>z.t.id===id);return s?(s.t.name_ar||s.t.name):'?';};
+  const pending=S.ms.filter(m=>(m.status==='scheduled'||!m.status)).map(m=>m);
+  const {data:withSlots}=await sb.from('matches').select('id,match_no,home_slot,away_slot,home_team_id,away_team_id,status').eq('tournament_id',TOURN.id).or('home_slot.not.is.null,away_slot.not.is.null').order('match_no');
+  slotPlan=[];const rows=[];const msgs=[];
+  if(!S.phaseDone)msgs.push(['warn',`لم تكتمل المرحلة الأولى بعد (${S.phaseLeft} مباراة متبقية): التعبئة بالترتيب تعتمد الترتيب الحالي وليس النهائي`]);
+  (withSlots||[]).filter(m=>m.status!=='live'&&m.status!=='completed').forEach(m=>{
+    const out={id:m.id};let txt=[];
+    for(const side of ['home','away']){const slot=m[side+'_slot'];if(!slot){txt.push(m[side+'_team_id']?name(m[side+'_team_id']):'—');continue;}
+      const r=resolve(slot,S);if(!r){txt.push(`🔖 ${slot} (غير صالح)`);continue;}if(r.wait){txt.push(`⏳ ${slot}: ${r.wait}`);continue;}
+      out[side+'_team_id']=r.id;txt.push(`${name(r.id)} <span class="pill">${esc(r.label)}</span>`);}
+    if(out.home_team_id||out.away_team_id)slotPlan.push(out);
+    rows.push(`<tr><td>${m.match_no}</td><td>${txt[0]}</td><td>${txt[1]}</td></tr>`);
+  });
+  if(!withSlots?.length)msgs.push(['warn','لا توجد مباريات بها رموز (#3، 1A، W41...) في هذه البطولة']);
+  $('slotMsgs').innerHTML=msgs.map(([t,s])=>`<div class="msg ${t}">⚠️ ${esc(s)}</div>`).join('');
+  $('slotTbl').innerHTML=rows.length?'<tr><th>#</th><th>الفريق الأول</th><th>الفريق الثاني</th></tr>'+rows.join(''):'';
+  $('applySlotsBtn').classList.toggle('hide',!slotPlan.length);
+}
+async function applySlots(){
+  if(!slotPlan.length)return; if(!confirm(`اعتماد الفرق في ${slotPlan.length} مباراة؟`))return;
+  for(const u of slotPlan){const {id,...row}=u;const {error}=await sb.from('matches').update(row).eq('id',id);if(error){alert('خطأ: '+error.message);return;}}
+  alert('✅ تم'); previewSlots();
+}
+loadTournaments();
+</script>
+</body>
+</html>

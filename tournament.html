@@ -1250,13 +1250,14 @@ async function loadStandings(){
   document.getElementById('stWrap').innerHTML=html;
 }
 
+function rounds0(ms){const o={};(ms||[]).forEach(m=>{o[m.round_name||'group']=1;});return o;}
 async function loadMatches(){
   // العلاقة نفسها المستخدمة في صفحة المباراة؛ تعيد الاسم والشعار حتى إذا كان
   // سجل الفريق قديمًا أو لا يحمل tournament_id الحالي.
   let matches,matchesError;
   try{
     ({data:matches,error:matchesError}=await withTimeout(sb.from('matches')
-      .select('id,status,match_date,match_time,round_name,match_no,home_team_id,away_team_id,home_score,away_score,match_minute,ht:teams!matches_home_team_id_fkey(id,name,name_ar,primary_color,secondary_color),at:teams!matches_away_team_id_fkey(id,name,name_ar,primary_color,secondary_color)')
+      .select('id,status,match_date,match_time,round_name,match_no,home_team_id,away_team_id,home_slot,away_slot,home_score,away_score,match_minute,ht:teams!matches_home_team_id_fkey(id,name,name_ar,primary_color,secondary_color),at:teams!matches_away_team_id_fkey(id,name,name_ar,primary_color,secondary_color)')
       .eq('tournament_id',TID).order('match_no')));
     // مسار احتياطي فقط إذا تعذّر توسيع العلاقة لأي سبب.
     if(matchesError){
@@ -1282,8 +1283,10 @@ async function loadMatches(){
   const tm={};
   (teams||[]).forEach(t=>{tm[t.id]=t;});
   
-  const rl={group:'دور المجموعات',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'المركز الثالث والرابع',final:'النهائي'};
-  const roundOrder=['group','quarter_final','semi_final','third_place','final'];
+  const rl={group:'دور المجموعات',playoff:'الملحق',round_of_16:'دور الـ16',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'المركز الثالث والرابع',final:'النهائي'};
+  const roundOrder=['group',...Object.keys(rounds0(matches)).filter(r=>/^الجولة/.test(r)).sort((a,b)=>parseInt(a.replace(/\D/g,''))-parseInt(b.replace(/\D/g,''))),'playoff','round_of_16','quarter_final','semi_final','third_place','final'];
+  // وصف الخانة قبل معرفة الفريق: #3 / 1A / W41 / L41
+  const slotLabel=s=>{if(!s)return '—';let m;if((m=s.match(/^#(\d+)$/)))return 'المركز '+m[1];if((m=s.match(/^(\d+)([A-Z])$/)))return m[1]+' المجموعة '+m[2];if((m=s.match(/^([WL])(\d+)$/)))return (m[1]==='W'?'الفائز في م':'الخاسر في م')+m[2];return s;};
   const rounds={};
   matches.forEach(m=>{const r=m.round_name||'group';if(!rounds[r])rounds[r]=[];rounds[r].push(m);});
   // ترتيب الأدوار منطقياً
@@ -1298,8 +1301,8 @@ async function loadMatches(){
       const ht=tm[m.home_team_id]||htE;
       const at=tm[m.away_team_id]||atE;
       const d=m.status==='completed', lv=m.status==='live';
-      const hName=ht.name_ar||ht.name||htE.name_ar||htE.name||'—';
-      const aName=at.name_ar||at.name||atE.name_ar||atE.name||'—';
+      const hName=ht.name_ar||ht.name||htE.name_ar||htE.name||slotLabel(m.home_slot);
+      const aName=at.name_ar||at.name||atE.name_ar||atE.name||slotLabel(m.away_slot);
       const hColor=ht.primary_color||ht.secondary_color||htE.primary_color||'#79786A';
       const aColor=at.primary_color||at.secondary_color||atE.primary_color||'#79786A';
       const initials=n=>(n||'؟').trim().slice(0,2);
