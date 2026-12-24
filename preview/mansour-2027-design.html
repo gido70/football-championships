@@ -32,6 +32,11 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.2}
 .num{font-family:var(--ui);font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+.logo{display:inline-grid;place-items:center;flex:none;cursor:pointer}
+.logo svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+.av{display:inline-block;flex:none;border-radius:50%;overflow:hidden;background:var(--surface-2);box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--tc,var(--line));cursor:pointer}
+.av svg,.av img{width:100%;height:100%;display:block;object-fit:cover}
+.badge.crest-slot{background:none!important;box-shadow:none!important;border-radius:0;width:68px;height:76px}
 </style>
 </head>
 <body>
@@ -129,11 +134,11 @@ main{max-width:760px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-i
     <div class="hero-in">
       <div class="hero-top"><span class="live-pill"><i></i>مباشر</span><span>المجموعة أ · الجولة 1</span></div>
       <div class="board">
-        <div class="team"><span class="badge" style="background:#8b1e2d">ت</span><b>الشؤون التنموية وأسر الشهداء</b></div>
+        <div class="team"><span class="badge crest-slot" data-team="tn"></span><b>الشؤون التنموية وأسر الشهداء</b></div>
         <div><span class="score num" id="heroScore">1 - 0</span><span class="minute num">الدقيقة 27</span></div>
-        <div class="team"><span class="badge" style="background:#2e6fa8">م</span><b>المشاريع الهندسية والفنية</b></div>
+        <div class="team"><span class="badge crest-slot" data-team="ms"></span><b>المشاريع الهندسية والفنية</b></div>
       </div>
-      <div class="scorers"><div>⚽︎ لاعب 09 — <span class="num">14′</span></div><div></div></div>
+      <div class="scorers"><div id="heroScorer"></div><div></div></div>
       <button type="button" class="vote-strip" data-go="match" data-mtgo="vote"><span class="vd"></span><span>التصويت لأفضل لاعب مفتوح الآن</span><b>صوّت</b></button>
       <div class="hero-cta">
         <button class="btn btn-gold" type="button" data-go="match">تابع المباراة<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
@@ -474,9 +479,9 @@ table.st .pts{font-weight:700}
     <div class="hero-in">
       <div class="hero-top"><span class="live-pill"><i></i>مباشر · الشوط الثاني</span><span>المجموعة أ</span></div>
       <div class="board">
-        <div class="team"><span class="badge" style="background:#8b1e2d">ت</span><b>الشؤون التنموية وأسر الشهداء</b></div>
+        <div class="team"><span class="badge crest-slot" data-team="tn"></span><b>الشؤون التنموية وأسر الشهداء</b></div>
         <div><span class="score num" id="mScore">1 - 0</span><span class="minute num" id="mMinute">الدقيقة 27</span></div>
-        <div class="team"><span class="badge" style="background:#2e6fa8">م</span><b>المشاريع الهندسية والفنية</b></div>
+        <div class="team"><span class="badge crest-slot" data-team="ms"></span><b>المشاريع الهندسية والفنية</b></div>
       </div>
     </div>
   </article>
@@ -544,7 +549,16 @@ const T={
  bt:{n:'البعثات الدراسية',s:'ب',c:'#9a3412'},zr:{n:'الزراعة والسلامة الغذائية',s:'ز',c:'#4d7c0f'},ml:{n:'الشؤون المالية والمشتريات',s:'ل',c:'#1e40af'},qd:{n:'دائرة القضاء',s:'ض',c:'#374151'},
  n1:{n:'فرع جديد 1',s:'١',c:'#64748b'},n2:{n:'فرع جديد 2',s:'٢',c:'#64748b'},n3:{n:'فرع جديد 3',s:'٣',c:'#64748b'},n4:{n:'فرع جديد 4',s:'٤',c:'#64748b'}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const mb=k=>`<span class="mini-badge" style="background:${T[k].c}" aria-hidden="true">${T[k].s}</span>`;
+const KEYS=Object.keys(T);
+const crestSVG=k=>{const t=T[k],i=KEYS.indexOf(k),v=i%3;
+ const deco=v===0?'<rect x="4" y="27" width="56" height="12" fill="#fff" fill-opacity=".2"/>':v===1?'<path d="M11 20 32 34 53 20" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="6"/>':'<path d="M32 4v64" stroke="#fff" stroke-opacity=".18" stroke-width="14"/>';
+ return `<svg viewBox="0 0 64 72" aria-hidden="true"><path d="M32 2 60 10v24c0 18-14 30-28 36C18 64 4 52 4 34V10Z" fill="${t.c}"/>${deco}<path d="M32 7 55 13.5V34c0 15-11.5 25.5-23 30.6C20.5 59.5 9 49 9 34V13.5Z" fill="none" stroke="#c9a84c" stroke-width="2"/><circle cx="32" cy="15" r="2.2" fill="#c9a84c"/><text x="32" y="49" text-anchor="middle" font-family="Amiri,serif" font-weight="700" font-size="25" fill="#fff">${t.s}</text></svg>`};
+const mb=(k,sz)=>`<span class="logo mini-badge" data-team="${k}" style="background:none;box-shadow:none;border-radius:0${sz?`;width:${sz}px;height:${Math.round(sz*1.12)}px`:''}" role="img" aria-label="${esc(T[k].n)}">${crestSVG(k)}</span>`;
+const SKIN=['#e2b48f','#c99a74','#a8775a','#7d553e'],HAIR=['#2b1d14','#3a2a1e','#151515','#5a3b22'];
+const avSVG=(k,n)=>{const c=T[k].c,sk=SKIN[n%4],hr=HAIR[(n+1)%4];
+ return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="${c}" fill-opacity=".16"/><rect width="64" height="64" fill="url(#none)" opacity="0"/><path d="M6 66c2-15 13-21 26-21s24 6 26 21Z" fill="${c}"/><path d="M26 45l6 7 6-7" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><rect x="28" y="36" width="8" height="9" rx="3" fill="${sk}"/><circle cx="32" cy="26" r="12" fill="${sk}"/><path d="M20 25c0-9 6-13 12-13s12 4 12 13c-2-4-6-6-12-6s-10 2-12 6Z" fill="${hr}"/><text x="32" y="62" text-anchor="middle" font-family="IBM Plex Sans Arabic,sans-serif" font-weight="700" font-size="10" fill="#fff">${n}</text></svg>`};
+const av=(k,n,sz)=>`<span class="av" data-player="${k}:${n}" style="width:${sz}px;height:${sz}px;--tc:${T[k].c}" role="img" aria-label="لاعب ${n}">${avSVG(k,n)}</span>`;
+const numOf=name=>+String(name).replace(/\D/g,'');
 const days=[
  {d:8,w:'الاثنين',st:'المجموعات',m:[['qd','n4','21:00','done',[1,2]],['ml','n3','22:00','done',[0,0]]]},
  {d:9,w:'الثلاثاء',st:'المجموعات',m:[['tn','ms','21:00','live',[1,0]],['ar','td','22:00','next']]},
@@ -570,34 +584,34 @@ drawDays();
 const tableHTML=(g,rows)=>`<table class="st"><thead><tr><th>#</th><th>الفريق</th><th>لعب</th><th>+/-</th><th>نقاط</th></tr></thead><tbody>${tables[g].slice(0,rows).map((r,i)=>`<tr class="${i<4?'q':''}"><td class="pos num">${i+1}</td><td class="tm"><button type="button" data-team="${r[0]}" style="display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;font:inherit;text-align:start;min-height:36px">${mb(r[0])}${esc(T[r[0]].n)}</button></td><td class="num">${r[1]}</td><td class="num"><bdi dir="ltr">${r[5]-r[6]>0?'+':''}${r[5]-r[6]}</bdi></td><td class="pts num">${r[7]}</td></tr>`).join('')}</tbody></table><div class="legend"><span><i></i>المراكز 1–4 تتأهل إلى ربع النهائي</span></div>`;
 $('miniTable').innerHTML=tableHTML('A',4);
 let grp='A';const drawFull=()=>{$('fullTable').innerHTML=tableHTML(grp,10)};drawFull();
-const pod=(s,r,cls)=>s?`<div class="pod ${cls}"><span class="rk num">${r}</span><b>${esc(s[0])}</b><small>${esc(T[s[1]].n)}</small><div class="g num">${s[2]}</div></div>`:'<div></div>';
+const pod=(s,r,cls)=>s?`<div class="pod ${cls}"><span class="rk num">${r}</span><div style="margin:8px auto 0;width:max-content">${av(s[1],numOf(s[0]),cls?64:52)}</div><b>${esc(s[0])}</b><small>${esc(T[s[1]].n)}</small><div class="g num">${s[2]}</div></div>`:'<div></div>';
 // ترتيب مشترك عند التساوي
 let rk=0,prev=null;const ranked=scorers.map((s,i)=>{if(s[2]!==prev){rk=i+1;prev=s[2]}return [s,rk]});
-const scRow=([s,r])=>`<div class="sc-row"><span class="rk num">${r}</span>${mb(s[1])}<div><b>${esc(s[0])}</b><small>${esc(T[s[1]].n)}</small></div><span class="g num">${s[2]}</span></div>`;
+const scRow=([s,r])=>`<div class="sc-row"><span class="rk num">${r}</span>${av(s[1],numOf(s[0]),44)}<div><b>${esc(s[0])}</b><small style="display:flex;align-items:center;gap:5px">${mb(s[1],16)}${esc(T[s[1]].n)}</small></div><span class="g num">${s[2]}</span></div>`;
 $('miniScorers').innerHTML=`<div class="card">${ranked.slice(0,3).map(scRow).join('')}</div>`;
 const K=[['3','أهداف'],['1.5','هدف/مباراة'],['3','بطاقات صفراء'],['1','شباك نظيفة']];
 const kpiHTML=K.map(k=>`<div class="card kpi"><b class="num">${k[0]}</b><span>${k[1]}</span></div>`).join('');
 $('kpisMini').innerHTML=kpiHTML;$('kpisFull').innerHTML=kpiHTML;
 const statBodies={
  scorers:()=>`<div class="podium">${pod(ranked[1]?.[0],ranked[1]?.[1],'')}${pod(ranked[0]?.[0],ranked[0]?.[1],'first')}${pod(ranked[2]?.[0],ranked[2]?.[1],'')}</div><div class="card">${ranked.map(scRow).join('')}</div>`,
- cards:()=>`<div class="card">${cards.map((c,i)=>`<div class="sc-row"><span class="rk num">${i+1}</span>${mb(c[1])}<div><b>${esc(c[0])}</b><small>${esc(T[c[1]].n)}</small></div><span class="g num">${c[2]}<span class="ycard"></span>${c[3]?`${c[3]}<span class="rcard"></span>`:''}</span></div>`).join('')}</div><p style="font-size:12.5px;color:var(--muted);margin:8px 6px">الموقوفون عن المباراة القادمة يظهرون هنا تلقائيًا.</p>`,
+ cards:()=>`<div class="card">${cards.map((c,i)=>`<div class="sc-row"><span class="rk num">${i+1}</span>${av(c[1],numOf(c[0]),44)}<div><b>${esc(c[0])}</b><small>${esc(T[c[1]].n)}</small></div><span class="g num">${c[2]}<span class="ycard"></span>${c[3]?`${c[3]}<span class="rcard"></span>`:''}</span></div>`).join('')}</div><p style="font-size:12.5px;color:var(--muted);margin:8px 6px">الموقوفون عن المباراة القادمة يظهرون هنا تلقائيًا.</p>`,
  teams:()=>`<div class="card">${[['أقوى هجوم','n4','2 هدف'],['أقوى دفاع','tn','0 هدف عليه'],['أكثر البطاقات','tn','1'],['أكثر الفرق فوزًا','n4','1 فوز']].map(t=>`<div class="tm-stat">${mb(t[1])}<div><span class="lab">${t[0]}</span><b>${esc(T[t[1]].n)}</b></div><span class="v num">${t[2]}</span></div>`).join('')}</div>`};
 let stab='scorers';const drawStat=()=>{$('statBody').innerHTML=statBodies[stab]()};drawStat();
 const ball='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 4.5h-5L8 10Z"/></svg>';
-const events=[{side:'r',who:'لاعب 09',sub:'الشؤون التنموية',type:'goal',min:14},{side:'l',who:'لاعب 04',sub:'المشاريع الهندسية',type:'y',min:22},{side:'r',who:'لاعب 05',sub:'الشؤون التنموية',type:'y',min:null}];
+const events=[{side:'r',k:'tn',who:'لاعب 09',sub:'الشؤون التنموية',type:'goal',min:14},{side:'l',k:'ms',who:'لاعب 04',sub:'المشاريع الهندسية',type:'y',min:22},{side:'r',k:'tn',who:'لاعب 05',sub:'الشؤون التنموية',type:'y',min:null}];
 const mBodies={
- events:()=>`<div class="card tl">${events.slice().reverse().map(e=>{const ico=e.type==='goal'?ball:`<span class="${e.type==='y'?'ycard':'rcard'}"></span>`;const who=`<div class="who">${esc(e.who)}<small>${e.type==='goal'?'هدف':'بطاقة صفراء'} · ${esc(e.sub)}</small></div>`;
+ events:()=>`<div class="card tl">${events.slice().reverse().map(e=>{const ico=e.type==='goal'?ball:`<span class="${e.type==='y'?'ycard':'rcard'}"></span>`;const who=`<div class="who" style="display:flex;align-items:center;gap:8px;${e.side==='l'?'flex-direction:row-reverse;':''}">${av(e.k,numOf(e.who),40)}<span>${esc(e.who)}<small>${e.type==='goal'?'هدف':'بطاقة صفراء'} · ${esc(e.sub)}</small></span></div>`;
    return `<div class="ev">${e.side==='r'?who:'<div></div>'}<div class="mid"><span class="ico">${ico}</span>${e.min!=null?`<span class="mn num">${e.min}′</span>`:''}</div>${e.side==='l'?`<div class="r">${who}</div>`:'<div></div>'}</div>`}).join('')}</div><p style="font-size:12.5px;color:var(--muted);margin:8px 6px">الدقيقة تُعرض فقط إذا كانت معروفة؛ لا تظهر «0′» بعد الآن.</p>`,
- lineup:()=>{const l=n=>Array.from({length:7},(_,i)=>`<li><span class="n num">${[1,4,5,6,8,9,10][i]}</span>لاعب ${String([1,4,5,6,8,9,10][i]).padStart(2,'0')}</li>`).join('');return `<div class="lineup"><div class="card"><h3>الشؤون التنموية</h3><ul>${l()}</ul></div><div class="card"><h3>المشاريع الهندسية</h3><ul>${l()}</ul></div></div>`}
+ lineup:()=>{const l=k=>[1,4,5,6,8,9,10].map(n=>`<li>${av(k,n,34)}<span class="n num">${n}</span>لاعب ${String(n).padStart(2,'0')}</li>`).join('');return `<div class="lineup"><div class="card"><h3 style="display:flex;align-items:center;gap:6px">${mb('tn',22)}الشؤون التنموية</h3><ul>${l('tn')}</ul></div><div class="card"><h3 style="display:flex;align-items:center;gap:6px">${mb('ms',22)}المشاريع الهندسية</h3><ul>${l('ms')}</ul></div></div>`}
 };
 // ===== التصويت لأفضل لاعب =====
 const squads={tn:[1,2,3,4,5,6,7,8,9,10,11,12,13],ms:[1,2,3,4,5,6,7,8,9,10,11,12,13]};
 const votes={'tn-9':151,'tn-10':64,'ms-7':88,'ms-4':41,'tn-5':38,'ms-11':36};let total=418,myVote=null,pickT='tn',pickP=null;
 mBodies.vote=()=>{const head=`<div class="vote-head"><span class="dot"></span><div><b>من أفضل لاعب في المباراة؟</b><small>التصويت مفتوح حتى 10 دقائق بعد صافرة النهاية · صوت واحد لكل جهاز</small></div><div class="cnt"><b class="num">${total}</b>صوتًا</div></div>`;
- if(myVote){const rows=Object.entries(votes).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>{const [t,n]=k.split('-');const pc=Math.round(v/total*100);return `<div class="vr${k===myVote?' mine':''}"><div><b>لاعب ${n.padStart(2,'0')}</b> <small>${esc(T[t].n)}</small></div><span class="pc num">${pc}٪</span><div class="bar"><i style="width:${pc}%"></i></div></div>`}).join('');
+ if(myVote){const rows=Object.entries(votes).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>{const [t,n]=k.split('-');const pc=Math.round(v/total*100);return `<div class="vr${k===myVote?' mine':''}"><div style="display:flex;align-items:center;gap:8px">${av(t,+n,36)}<span><b>لاعب ${n.padStart(2,'0')}</b> <small>${esc(T[t].n)}</small></span></div><span class="pc num">${pc}٪</span><div class="bar"><i style="width:${pc}%"></i></div></div>`}).join('');
   return `<div class="card">${head}<div class="vres">${rows}</div></div><div class="awards"><div class="card award fan"><div class="t">اختيار الجمهور</div><b>يُعلن بعد إغلاق التصويت</b></div><div class="card award"><div class="t">اختيار اللجنة</div><b>يُعلن بعد المباراة</b></div></div><p style="font-size:12.5px;color:var(--muted);margin:8px 6px">تظهر النسب مباشرة بعد تصويتك، وتتحدث مع كل صوت جديد.</p>`}
- const grid=squads[pickT].map(n=>`<button type="button" class="pl${pickP===n?' on':''}" data-pl="${n}"><span class="sh num" style="background:${T[pickT].c}">${n}</span><span>لاعب ${String(n).padStart(2,'0')}</span></button>`).join('');
- return `<div class="card">${head}<div class="team-tg"><button type="button" class="${pickT==='tn'?'on':''}" data-vt="tn">${esc(T.tn.n)}</button><button type="button" class="${pickT==='ms'?'on':''}" data-vt="ms">${esc(T.ms.n)}</button></div><div class="pgrid">${grid}</div><div class="vote-go"><button type="button" class="btn btn-gold" id="castVote" ${pickP?'':'disabled style="opacity:.5"'}>${pickP?'صوّت لـ لاعب '+String(pickP).padStart(2,'0'):'اختر لاعبًا أولًا'}</button></div></div>`};
+ const grid=squads[pickT].map(n=>`<button type="button" class="pl${pickP===n?' on':''}" data-pl="${n}"><span style="pointer-events:none">${av(pickT,n,46)}</span><span>لاعب ${String(n).padStart(2,'0')}</span></button>`).join('');
+ return `<div class="card">${head}<div class="team-tg"><button type="button" class="${pickT==='tn'?'on':''}" data-vt="tn" style="display:flex;align-items:center;justify-content:center;gap:6px"><span style="pointer-events:none;display:inline-flex">${mb('tn',20)}</span>${esc(T.tn.n)}</button><button type="button" class="${pickT==='ms'?'on':''}" data-vt="ms" style="display:flex;align-items:center;justify-content:center;gap:6px"><span style="pointer-events:none;display:inline-flex">${mb('ms',20)}</span>${esc(T.ms.n)}</button></div><div class="pgrid">${grid}</div><div class="vote-go"><button type="button" class="btn btn-gold" id="castVote" ${pickP?'':'disabled style="opacity:.5"'}>${pickP?'صوّت لـ لاعب '+String(pickP).padStart(2,'0'):'اختر لاعبًا أولًا'}</button></div></div>`};
 let mt='vote';const drawM=()=>{$('mBody').innerHTML=mBodies[mt]()};drawM();
 // ===== التوقعات =====
 let me=null;const P={lvl:1,picks:{},exact:{}};
@@ -630,23 +644,44 @@ const rowOf=k=>tables[grpOf(k)].find(r=>r[0]===k);
 const posOf=k=>tables[grpOf(k)].findIndex(r=>r[0]===k)+1;
 const goalsBy={};scorers.forEach(x=>{goalsBy[x[1]+'|'+x[0]]=x[2]});
 const cardsBy={};cards.forEach(x=>{cardsBy[x[1]+'|'+x[0]]=x[2]});
-const squad=k=>Array.from({length:13},(_,i)=>{const n=i+1,name='لاعب '+String(n).padStart(2,'0');return {n,name,gk:n===1||n===12,vis:n>=11,g:goalsBy[k+'|'+name]||0,y:cardsBy[k+'|'+name]||0}});
+const NAT=['الإمارات','الإمارات','الإمارات','الإمارات','الإمارات','الإمارات','الإمارات','الإمارات','الإمارات','الإمارات','مصر','السودان','الأردن','المغرب','سوريا'];
+const squad=k=>Array.from({length:13},(_,i)=>{const n=i+1,name='لاعب '+String(n).padStart(2,'0'),vis=n>=11;
+ const nat=vis?NAT[10+((KEYS.indexOf(k)+n)%5)]:'الإمارات';const motm=(k==='tn'&&n===9)?1:0;const inj=(k==='ms'&&n===6)?1:0;const y=cardsBy[k+'|'+name]||0;
+ return {n,name,gk:n===1||n===12,vis,nat,g:goalsBy[k+'|'+name]||0,y,r:0,motm,inj,played:(rowOf(k)||[0,0])[1],status:inj?'مصاب':'جاهز'}});
 const tcard=k=>`<button type="button" class="card tcard press" data-team="${k}">${mb(k)}<span><b>${esc(T[k].n)}</b><small>المركز ${posOf(k)}</small></span></button>`;
 $('teamsBody').innerHTML=['A','B'].map(g=>`<div class="grp-h">المجموعة ${g==='A'?'أ':'ب'} <span>10 فرق</span></div><div class="tgrid">${tables[g].map(r=>tcard(r[0])).join('')}</div>`).join('');
 $('teamStrip').innerHTML=Object.keys(T).map(k=>`<button type="button" class="tchip" data-team="${k}">${mb(k)}<span>${esc(T[k].n)}</span></button>`).join('');
 let curTeam='tn';
 const drawTeam=()=>{const k=curTeam,t=T[k],r=rowOf(k),sq=squad(k);
- const pr=p=>`<button type="button" class="prow" data-player="${k}:${p.n}"><span class="shirt num" style="background:${t.c}">${p.n}</span><span><b>${esc(p.name)}</b><small>${p.gk?'حارس مرمى':'لاعب'} · ${p.vis?'زائر':'مقيم'}</small></span><span class="tags">${p.gk?'<span class="gk">حارس</span>':''}${p.g?`<span class="num">${p.g}</span>${ball.replace('<svg ','<svg width="16" height="16" ')}`:''}${p.y?'<span class="ycard"></span>':''}</span></button>`;
- $('teamBody').innerHTML=`<div class="th" style="background:linear-gradient(150deg,${t.c},var(--brand))"><div class="th-row"><span class="badge" style="background:rgba(255,255,255,.16)">${t.s}</span><div><h2>${esc(t.n)}</h2><div class="meta">المجموعة ${grpOf(k)==='A'?'أ':'ب'} · المركز ${posOf(k)} · المستوى ${({tn:1,ar:1,mn:1,kh:1,ms:2,td:2,md:2,qn:2,tj:3,am:3,mw:3,gf:3,bt:4,zr:4,ml:4,qd:4})[k]||5}</div></div></div>
+ const pr=p=>`<button type="button" class="prow" data-player="${k}:${p.n}"><span style="pointer-events:none;position:relative">${av(k,p.n,46)}<span class="num" style="position:absolute;bottom:-4px;inset-inline-start:-4px;background:${t.c};color:#fff;border-radius:8px;font-size:11px;font-weight:700;padding:0 5px;border:2px solid var(--surface)">${p.n}</span></span><span><b>${esc(p.name)}</b><small>${p.gk?'حارس مرمى':'لاعب'} · ${p.vis?'زائر':'مقيم'} · ${esc(p.nat)}</small></span><span class="tags">${p.gk?'<span class="gk">حارس</span>':''}${p.g?`<span class="num">${p.g}</span>${ball.replace('<svg ','<svg width="16" height="16" ')}`:''}${p.y?'<span class="ycard"></span>':''}${p.inj?'<span style="color:var(--live);font-size:12px">مصاب</span>':''}</span></button>`;
+ const tm=days.flatMap(d=>d.m.filter(m=>m[0]===k||m[1]===k).map(m=>({d,m})));
+ const top=sq.filter(p=>p.g).sort((a,b)=>b.g-a.g)[0];
+ $('teamBody').innerHTML=`<div class="th" style="background:linear-gradient(150deg,${t.c},var(--brand))"><div class="th-row"><span style="width:76px;height:85px;display:inline-block;flex:none">${crestSVG(k)}</span><div><h2>${esc(t.n)}</h2><div class="meta">المجموعة ${grpOf(k)==='A'?'أ':'ب'} · المركز ${posOf(k)} · المستوى ${({tn:1,ar:1,mn:1,kh:1,ms:2,td:2,md:2,qn:2,tj:3,am:3,mw:3,gf:3,bt:4,zr:4,ml:4,qd:4})[k]||5}</div></div></div>
  <div class="th-stats num"><div><b>${r[1]}</b><span>لعب</span></div><div><b>${r[2]}</b><span>فوز</span></div><div><b>${r[3]}</b><span>تعادل</span></div><div><b>${r[4]}</b><span>خسارة</span></div><div><b>${r[7]}</b><span>نقاط</span></div></div></div>
  <div class="staff"><div class="card"><small>المدرب</small><b>اسم المدرب</b></div><div class="card"><small>الإداري</small><b>اسم الإداري</b></div></div>
- <div class="card plist" style="margin-top:12px"><h3>حراس المرمى</h3>${sq.filter(p=>p.gk).map(pr).join('')}<h3>اللاعبون</h3>${sq.filter(p=>!p.gk).map(pr).join('')}</div>`};
-const openPlayer=(k,n)=>{const p=squad(k).find(x=>x.n===+n),t=T[k];
- $('pSheet').innerHTML=`<div style="display:flex;align-items:center;gap:12px;text-align:start"><span class="shirt num" style="width:56px;height:56px;border-radius:16px;background:${t.c};color:#fff;display:grid;place-items:center;font-weight:700;font-size:22px">${p.n}</span><div><h3 style="font-size:22px">${esc(p.name)}</h3><div style="color:var(--muted);font-size:13px">${esc(t.n)} · ${p.gk?'حارس مرمى':'لاعب'} · ${p.vis?'زائر':'مقيم'}</div></div></div>
- <div class="pstats num"><div><b>${p.g}</b><span>أهداف</span></div><div><b>${p.y}</b><span>صفراء</span></div><div><b>0</b><span>حمراء</span></div><div><b>${k==='tn'&&p.n===9?1:0}</b><span>أفضل لاعب</span></div></div>
- <button class="btn btn-brand" type="button" data-close="pModal" style="width:100%">إغلاق</button>`;$('pModal').classList.add('on')};
-document.addEventListener('click',e=>{const t=e.target.closest('[data-team]');if(t){curTeam=t.dataset.team;drawTeam();show('team')}
- const pl=e.target.closest('[data-player]');if(pl){const [k,n]=pl.dataset.player.split(':');openPlayer(k,n)}
+ ${top?`<div class="card" style="margin-top:12px;padding:12px 14px;display:flex;align-items:center;gap:12px">${av(k,top.n,48)}<div><small style="color:var(--muted)">هدّاف الفريق</small><b style="display:block;font-family:var(--display);font-size:16px">${esc(top.name)}</b></div><span class="num" style="margin-inline-start:auto;font-weight:700;font-size:20px">${top.g}</span></div>`:''}
+ <div class="sec-h" style="margin-top:18px"><h2 style="font-size:20px">مباريات الفريق</h2></div>${tm.length?tm.map(x=>matchCard(x.m,1)).join(''):'<div class="card" style="padding:14px;color:var(--muted)">تظهر مباريات الفريق هنا</div>'}
+ <div class="sec-h" style="margin-top:18px"><h2 style="font-size:20px">قائمة الفريق</h2><span style="font-size:13px;color:var(--muted)">13 لاعبًا</span></div>
+ <div class="card plist"><h3>حراس المرمى</h3>${sq.filter(p=>p.gk).map(pr).join('')}<h3>اللاعبون</h3>${sq.filter(p=>!p.gk).map(pr).join('')}</div>`};
+const openPlayer=(k,n)=>{const p=squad(k).find(x=>x.n===+n),t=T[k];if(!p)return;
+ const st=[[p.played,'مباريات'],[p.g,'أهداف'],[p.y,'صفراء'],[p.r,'حمراء'],[p.motm,'أفضل لاعب'],[p.inj,'إصابات']];
+ $('pSheet').innerHTML=`<div style="position:relative;margin:-16px -16px 0;padding:22px 16px 16px;border-radius:24px 24px 0 0;background:linear-gradient(160deg,${t.c},var(--brand));color:#fff;text-align:center">
+  <span style="display:inline-block;width:112px;height:112px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 4px rgba(255,255,255,.9),0 10px 24px rgba(0,0,0,.3);background:#fff">${avSVG(k,p.n)}</span>
+  <h3 style="font-size:25px;margin-top:10px">${esc(p.name)}</h3>
+  <div style="display:flex;justify-content:center;align-items:center;gap:8px;font-size:13.5px;opacity:.9;margin-top:2px">${mb(k,22)}<span>${esc(t.n)}</span></div>
+  <span class="num" style="position:absolute;top:14px;inset-inline-start:16px;background:rgba(255,255,255,.16);border-radius:12px;padding:2px 10px;font-size:20px;font-weight:700">${p.n}</span></div>
+ <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px;text-align:center">
+  <div class="card" style="padding:8px 4px"><small style="color:var(--muted);font-size:12px">الجنسية</small><b style="display:block;font-family:var(--display);font-size:15.5px">${esc(p.nat)}</b></div>
+  <div class="card" style="padding:8px 4px"><small style="color:var(--muted);font-size:12px">المركز</small><b style="display:block;font-family:var(--display);font-size:15.5px">${p.gk?'حارس مرمى':'لاعب'}</b></div>
+  <div class="card" style="padding:8px 4px"><small style="color:var(--muted);font-size:12px">الصفة</small><b style="display:block;font-family:var(--display);font-size:15.5px">${p.vis?'زائر':'مقيم'}</b></div></div>
+ <div style="display:flex;justify-content:center;margin:8px 0"><span style="font-size:13px;font-weight:700;border-radius:999px;padding:3px 14px;background:${p.inj?'color-mix(in srgb,var(--live) 18%,transparent)':'color-mix(in srgb,var(--win) 18%,transparent)'};color:${p.inj?'var(--live)':'var(--win)'}">الحالة: ${p.status}</span></div>
+ <div class="pstats num" style="grid-template-columns:repeat(3,minmax(0,1fr))">${st.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
+ <p style="font-size:12px">الصورة والجنسية من ملف القوائم عند الاستيراد · الإصابات تُسجّل من إدارة المباراة</p>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn btn-line" type="button" data-team="${k}" data-close="pModal">صفحة الفريق</button><button class="btn btn-brand" type="button" data-close="pModal">إغلاق</button></div>`;$('pModal').classList.add('on')};
+document.addEventListener('click',e=>{if(e.target.closest('[data-vt],[data-pl]'))return;
+ const pl=e.target.closest('[data-player]');const t=e.target.closest('[data-team]');
+ if(pl&&(!t||t.contains(pl))){const [k,n]=pl.dataset.player.split(':');openPlayer(k,n)}
+ else if(t){$('pModal').classList.remove('on');curTeam=t.dataset.team;drawTeam();show('team')}
  const c=e.target.closest('[data-close]');if(c)$(c.dataset.close).classList.remove('on');
  if(e.target.id==='pModal')$('pModal').classList.remove('on')});
 drawTeam();
@@ -656,7 +691,8 @@ const show=v=>{if(!views.includes(v))v='home';const run=()=>{views.forEach(x=>$(
  if(!done)run();
  try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}catch(_){}};
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-day],[data-grp],[data-mt],[data-toast],[data-stab],[data-vt],[data-pl],[data-lvl],[data-pk],[data-ex]');if(!b)return;
+document.addEventListener('click',e=>{const tp=e.target.closest('[data-team],[data-player]');if(tp&&!tp.matches('[data-vt],[data-pl]')&&!tp.closest('[data-vt],[data-pl]'))return;
+ const b=e.target.closest('[data-go],[data-day],[data-grp],[data-mt],[data-toast],[data-stab],[data-vt],[data-pl],[data-lvl],[data-pk],[data-ex]');if(!b)return;
  if(b.dataset.mtgo){mt=b.dataset.mtgo;document.querySelectorAll('[data-mt]').forEach(x=>x.classList.toggle('on',x.dataset.mt===mt));drawM()}
  if(b.dataset.go)show(b.dataset.go);
  if(b.dataset.stab){stab=b.dataset.stab;document.querySelectorAll('[data-stab]').forEach(x=>x.classList.toggle('on',x===b));drawStat()}
@@ -688,7 +724,7 @@ let timer=null;const rm=matchMedia('(prefers-reduced-motion: reduce)');const sta
 $('goalDemo').addEventListener('click',()=>{const g=$('goal');g.querySelectorAll('i').forEach(x=>x.remove());const cols=['#c9a84c','#ffffff','#e5484d','#f3dc97'];
  for(let i=0;i<40;i++){const c=document.createElement('i');c.style.left=Math.random()*100+'%';c.style.background=cols[i%4];c.style.animationDelay=(Math.random()*.8)+'s';g.appendChild(c)}
  g.classList.add('on');try{navigator.vibrate?.([120,60,120,60,240])}catch(_){}
- setTimeout(()=>{g.classList.remove('on');$('mScore').textContent='1 - 1';$('heroScore').textContent='1 - 1';events.push({side:'l',who:'لاعب 07',sub:'المشاريع الهندسية',type:'goal',min:31});mt='events';document.querySelectorAll('[data-mt]').forEach(x=>x.classList.toggle('on',x.dataset.mt==='events'));drawM()},2400)});
+ setTimeout(()=>{g.classList.remove('on');$('mScore').textContent='1 - 1';$('heroScore').textContent='1 - 1';events.push({side:'l',k:'ms',who:'لاعب 07',sub:'المشاريع الهندسية',type:'goal',min:31});mt='events';document.querySelectorAll('[data-mt]').forEach(x=>x.classList.toggle('on',x.dataset.mt==='events'));drawM()},2400)});
 // صورة النتيجة
 const makeCard=async()=>{try{await document.fonts.load('700 60px Amiri');await document.fonts.load('700 40px "IBM Plex Sans Arabic"')}catch(_){}
  const cs=getComputedStyle(root),B=cs.getPropertyValue('--brand').trim(),B2=cs.getPropertyValue('--brand-2').trim(),A=cs.getPropertyValue('--accent').trim();
@@ -710,6 +746,8 @@ $('closeModal').addEventListener('click',()=>$('modal').classList.remove('on'));
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').classList.remove('on')});
 // عمق خفيف عند التمرير (يتوقف مع تقليل الحركة)
 const hero=$('heroCard');addEventListener('scroll',()=>{if(rm.matches)return;const y=Math.min(scrollY,200);hero.style.transform=`perspective(900px) rotateX(${y/70}deg) translateY(${y/12}px)`},{passive:true});
+document.querySelectorAll('.crest-slot').forEach(el=>{el.innerHTML=crestSVG(el.dataset.team);el.setAttribute('role','img');el.setAttribute('aria-label',T[el.dataset.team].n);el.style.cursor='pointer'});
+$('heroScorer').innerHTML=`<span style="display:inline-flex;align-items:center;gap:8px">${av('tn',9,28)}لاعب 09 — <span class="num">14′</span></span>`;
 show((location.hash||'#home').slice(1));
 }
 </script>
