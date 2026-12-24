@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-palette="navy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0d1e35">
+<title>كأس منصور بن زايد 2027 — التصور الجديد</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== الهوية: كل الألوان هنا. تغيير الهوية = تغيير هذه القيم فقط ===== */
+:root{
+  --brand:#0d1e35;--brand-2:#1b3a63;--accent:#c9a84c;--accent-ink:#0d1e35;
+  --live:#e5484d;--win:#1f9d55;--warn:#f5b301;--card-red:#d93636;
+  --bg:#f4f2ec;--surface:#ffffff;--surface-2:#f8f6f0;--ink:#141a26;--muted:#5d6676;--line:#e6e1d4;
+  --shadow:0 1px 2px rgba(13,30,53,.06),0 8px 24px rgba(13,30,53,.08);
+  --shadow-lift:0 2px 4px rgba(13,30,53,.08),0 16px 40px rgba(13,30,53,.14);
+  --r:18px;--display:'Amiri','Traditional Arabic',serif;--ui:'IBM Plex Sans Arabic','Segoe UI',system-ui,sans-serif;
+  color-scheme:light;
+}
+[data-palette="green"]{--brand:#0f3d2e;--brand-2:#1d6b4f;--accent:#d4af37;--accent-ink:#0f3d2e}
+[data-palette="maroon"]{--brand:#4a1020;--brand-2:#7a1f35;--accent:#e0b15a;--accent-ink:#4a1020}
+[data-theme="dark"]{--bg:#0a0f1a;--surface:#121a29;--surface-2:#182235;--ink:#eef1f6;--muted:#a3adbd;--line:#243049;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);--shadow-lift:0 2px 6px rgba(0,0,0,.5),0 18px 44px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--ui);overflow-x:clip;transition:background .3s,color .3s}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.2}
+.num{font-family:var(--ui);font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+</style>
+</head>
+<body>
+
+<style>
+.proto-note{background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:600;text-align:center;padding:6px 12px;padding-top:calc(6px + env(safe-area-inset-top))}
+.proto-note button{background:rgba(0,0,0,.12);border:0;border-radius:999px;padding:2px 10px;margin-inline-start:6px;font-size:12px}
+.top{position:sticky;top:0;z-index:30;background:linear-gradient(160deg,var(--brand),var(--brand-2));color:#fff;padding:10px 16px 12px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.top-row{display:flex;align-items:center;gap:12px;max-width:760px;margin:0 auto}
+.crest{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.12);border:1.5px solid var(--accent);display:grid;place-items:center;flex:none}
+.crest svg{width:26px;height:26px;color:var(--accent)}
+.top h1{font-size:22px;line-height:1.15}
+.top .sub{font-size:12.5px;opacity:.85;display:flex;gap:8px;align-items:center}
+.status{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:999px;padding:1px 10px;font-weight:600}
+.status i{width:7px;height:7px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 rgba(229,72,77,.7);animation:pulse 1.6s infinite}
+.icon-btn{margin-inline-start:auto;display:flex;gap:6px}
+.icon-btn button{width:44px;height:44px;border-radius:14px;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center}
+.icon-btn svg{width:22px;height:22px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(229,72,77,.6)}70%{box-shadow:0 0 0 8px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
+</style>
+<div class="proto-note">نموذج تصوري — البيانات توضيحية من فرق 2026 <button type="button" id="paletteBtn">جرّب ألوان هوية أخرى</button></div>
+<header class="top">
+  <div class="top-row">
+    <div class="crest" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></div>
+    <div>
+      <h1>كأس منصور بن زايد 2027</h1>
+      <div class="sub"><span class="status"><i></i>مباراة جارية</span><span>اليوم 2 من 20</span></div>
+    </div>
+    <div class="icon-btn">
+      <button type="button" id="themeBtn" aria-label="الوضع الليلي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+.view{display:none}.view.on{display:block;animation:rise .35s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sec{margin-top:22px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 10px}
+.sec-h h2{font-size:23px}
+.sec-h a,.sec-h button{font-size:14px;font-weight:600;color:var(--brand-2);background:none;border:0;padding:8px 0;text-decoration:none}
+[data-theme="dark"] .sec-h a,[data-theme="dark"] .sec-h button{color:var(--accent)}
+.card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line)}
+.press{transition:transform .15s,box-shadow .2s}.press:active{transform:scale(.98)}
+/* actions strip */
+.actions{display:flex;gap:8px;align-items:center;padding:8px;border-radius:16px}
+.actions .lbl{font-size:13px;color:var(--muted);padding-inline:6px;flex:1}
+.chip-btn{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-size:14px;font-weight:600}
+.chip-btn svg{width:18px;height:18px;color:var(--brand-2)}
+[data-theme="dark"] .chip-btn svg{color:var(--accent)}
+.x{width:36px;height:44px;border:0;background:none;color:var(--muted);font-size:20px}
+/* skeleton */
+.sk{background:linear-gradient(90deg,var(--surface-2) 25%,var(--line) 50%,var(--surface-2) 75%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:12px}
+@keyframes sh{to{background-position:-200% 0}}
+</style>
+<main>
+
+<!-- ===== الرئيسية ===== -->
+<section class="view on" id="v-home" aria-label="الرئيسية">
+  <div class="card actions" id="actions">
+    <span class="lbl">تابع البطولة</span>
+    <button class="chip-btn" type="button" data-toast="تمت إضافة التطبيق إلى الشاشة الرئيسية (تجربة)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>تثبيت</button>
+    <button class="chip-btn" type="button" data-toast="ستصلك تنبيهات الأهداف والنتائج (تجربة)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>تنبيهات</button>
+    <button class="x" type="button" id="hideActions" aria-label="إخفاء">×</button>
+  </div>
+
+  <style>
+  .hero{margin-top:14px;border-radius:24px;color:#fff;background:radial-gradient(120% 90% at 85% 0%,var(--brand-2) 0,var(--brand) 60%);position:relative;overflow:hidden;box-shadow:var(--shadow-lift);transform-style:preserve-3d}
+  .hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 22px);pointer-events:none}
+  .hero::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:1.5px solid rgba(201,168,76,.25);left:-90px;bottom:-130px}
+  .hero-in{position:relative;padding:16px 16px 14px}
+  .hero-top{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+  .live-pill{display:inline-flex;align-items:center;gap:7px;background:var(--live);color:#fff;border-radius:999px;padding:3px 12px;font-weight:700}
+  .live-pill i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .board{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:14px 0 6px;text-align:center}
+  .team{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .badge{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:24px;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,255,255,.25)}
+  .team b{font-family:var(--display);font-size:16.5px;line-height:1.25}
+  .score{font-size:46px;font-weight:700;letter-spacing:2px;line-height:1}
+  .minute{display:block;margin-top:6px;font-size:14px;color:var(--accent);font-weight:700}
+  .scorers{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;opacity:.9;border-top:1px solid rgba(255,255,255,.12);padding-top:10px;margin-top:8px}
+  .scorers div{flex:1}.scorers div:last-child{text-align:left}
+  .hero-cta{display:flex;gap:8px;margin-top:12px}
+  .btn{height:46px;border-radius:14px;border:0;padding:0 16px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .btn-gold{background:var(--accent);color:var(--accent-ink);flex:1}
+  .btn-ghost{background:rgba(255,255,255,.12);color:#fff}
+  .btn svg{width:18px;height:18px}
+  .vote-strip{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:14px;font-weight:600;padding:0 12px;text-align:start}
+  .vote-strip .vd{width:8px;height:8px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 4px rgba(61,220,132,.25);flex:none}
+  .vote-strip b{margin-inline-start:auto;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:2px 12px;font-size:13px}
+  </style>
+  <article class="hero press" id="heroCard" tabindex="0" aria-label="المباراة الجارية">
+    <div class="hero-in">
+      <div class="hero-top"><span class="live-pill"><i></i>مباشر</span><span>المجموعة أ · الجولة 1</span></div>
+      <div class="board">
+        <div class="team"><span class="badge" style="background:#8b1e2d">ت</span><b>الشؤون التنموية وأسر الشهداء</b></div>
+        <div><span class="score num" id="heroScore">1 - 0</span><span class="minute num">الدقيقة 27</span></div>
+        <div class="team"><span class="badge" style="background:#2e6fa8">م</span><b>المشاريع الهندسية والفنية</b></div>
+      </div>
+      <div class="scorers"><div>⚽︎ لاعب 09 — <span class="num">14′</span></div><div></div></div>
+      <button type="button" class="vote-strip" data-go="match" data-mtgo="vote"><span class="vd"></span><span>التصويت لأفضل لاعب مفتوح الآن</span><b>صوّت</b></button>
+      <div class="hero-cta">
+        <button class="btn btn-gold" type="button" data-go="match">تابع المباراة<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button class="btn btn-ghost" type="button" id="heroShare" aria-label="مشاركة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+      </div>
+    </div>
+  </article>
+
+  <style>
+  .next{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:14px 16px;margin-top:12px}
+.next>div:first-child{flex:1 1 200px}
+  .next .lab{font-size:13px;color:var(--muted)}
+  .next b{font-family:var(--display);font-size:16.5px;display:block;line-height:1.35}
+  .count{margin-inline-start:auto;display:flex;gap:4px;direction:ltr}
+  .count span{background:var(--brand);color:#fff;border-radius:10px;min-width:44px;padding:4px 6px;text-align:center;font-weight:700;font-size:18px;line-height:1.2}
+  .count small{display:block;font-size:10.5px;font-weight:500;opacity:.8}
+  [data-theme="dark"] .count span{background:var(--surface-2);color:var(--accent)}
+  </style>
+  <div class="card next">
+    <div><span class="lab">المباراة التالية · 10:00 مساءً</span><b>الأرشيف والمكتبة الوطنية × التدقيق والتطوير المؤسسي</b></div>
+    <div class="count num" id="count" aria-label="الوقت المتبقي"><span id="cH">00<small>س</small></span><span id="cM">32<small>د</small></span><span id="cS">40<small>ث</small></span></div>
+  </div>
+
+  <style>
+  .promo{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -14px 0;padding:0 14px 4px;scrollbar-width:none}
+  .promo::-webkit-scrollbar{display:none}
+  .slide{scroll-snap-align:center;flex:0 0 88%;min-height:132px;border-radius:20px;padding:16px;color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;text-align:start;border:0}
+  .slide small{font-size:12px;font-weight:700;background:rgba(255,255,255,.16);border-radius:999px;padding:2px 10px;align-self:flex-start;margin-bottom:auto}
+  .slide b{font-family:var(--display);font-size:21px;line-height:1.25;margin-top:10px}
+  .slide span{font-size:13px;opacity:.85}
+  .slide.s1{background:linear-gradient(135deg,#7a5a14,#c9a84c)}
+  .slide.s2{background:linear-gradient(135deg,var(--brand),var(--brand-2))}
+  .slide.s3{background:linear-gradient(135deg,#3b1d5c,#6b4fa0)}
+  .slide svg{position:absolute;left:12px;top:12px;width:64px;height:64px;opacity:.25}
+  .dots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--accent);width:18px;border-radius:4px}
+  .teaser{display:flex;align-items:center;gap:12px;padding:14px 16px;margin-top:12px;text-align:start;width:100%}
+  .teaser .ic{width:46px;height:46px;border-radius:14px;background:color-mix(in srgb,var(--accent) 22%,transparent);display:grid;place-items:center;flex:none;color:var(--accent-ink)}
+  [data-theme="dark"] .teaser .ic{color:var(--accent)}
+  .teaser b{font-family:var(--display);font-size:17px;display:block;line-height:1.3}
+  .teaser small{color:var(--muted);font-size:12.5px}
+  .teaser .go{margin-inline-start:auto;font-weight:700;color:var(--brand-2);font-size:14px;flex:none}
+  [data-theme="dark"] .teaser .go{color:var(--accent)}
+  </style>
+  <div class="promo" id="promo" aria-label="مساحة ترويجية">
+    <button type="button" class="slide s1" data-toast="مساحة للراعي الرسمي: شعار ورابط"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4"><path d="M12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.6 5.8 21 7 14 2 9.3 9 8.5Z"/></svg><small>الراعي الرسمي</small><b>مساحة لشعار الراعي ورسالته</b><span>تُدار من لوحة الإدارة</span></button>
+    <button type="button" class="slide s2" data-toast="فيديو المؤتمر الصحفي يُعرض هنا"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4"><rect x="2" y="5" width="15" height="14" rx="3"/><path d="m17 10 5-3v10l-5-3Z"/></svg><small>فيديو</small><b>المؤتمر الصحفي للبطولة</b><span>شاهد اللقاء الكامل</span></button>
+    <button type="button" class="slide s3" data-go="predict"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg><small>تحدي التوقعات</small><b>توقّع النتائج واجمع النقاط</b><span>ادخل بكودك الشخصي</span></button>
+  </div>
+  <div class="dots" id="promoDots"><i class="on"></i><i></i><i></i></div>
+
+  <button type="button" class="card teaser press" data-go="predict">
+    <span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span>
+    <span><b>توقّع مباراة الساعة 10</b><small>يُغلق التوقع قبل الانطلاق بـ 15 دقيقة</small></span>
+    <span class="go">توقّع ←</span>
+  </button>
+
+  <div class="sec">
+    <div class="sec-h"><h2>مباريات اليوم</h2><button type="button" data-go="matches">كل المباريات</button></div>
+    <div id="todayList"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><h2>الترتيب</h2><button type="button" data-go="standings">الجدول الكامل</button></div>
+    <div class="card" id="miniTable"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><h2>بالأرقام</h2><button type="button" data-go="stats">كل الإحصائيات</button></div>
+    <div class="kpis" id="kpisMini"></div>
+    <div id="miniScorers" style="margin-top:10px"></div>
+  </div>
+
+  <style>
+  .news{display:flex;align-items:center;gap:10px;padding:10px 12px;overflow:hidden}
+  .news .tag{flex:none;background:var(--brand);color:#fff;border-radius:10px;padding:4px 10px;font-size:13px;font-weight:700}
+  .news .roll{overflow:hidden;flex:1;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  .news .roll p{margin:0;white-space:nowrap;display:inline-block;animation:roll 26s linear infinite;font-size:14.5px}
+  @keyframes roll{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+  .news .roll:hover p{animation-play-state:paused}
+  </style>
+  <div class="sec card news"><span class="tag">آخر الأخبار</span><div class="roll"><p>⚽︎ هدف للشؤون التنموية في الدقيقة 14 · الجولة الأولى تنطلق الليلة بمواجهتين · التصويت على رجل المباراة يفتح مع صافرة النهاية</p></div></div>
+</section>
+
+<style>
+.m-card{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:12px 14px;margin-bottom:10px;text-align:center}
+.m-card .t{display:flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--display);font-weight:700;font-size:14.5px;line-height:1.3;text-align:center}
+.m-card .t>span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mini-badge{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:var(--display);font-size:15px;flex:none}
+.m-mid{min-width:78px}
+.m-mid .s{font-size:22px;font-weight:700;line-height:1.1}
+.m-mid .k{font-size:12px;color:var(--muted);display:block}
+.m-mid .k.live{color:var(--live);font-weight:700}
+.slot{display:inline-block;border:1.5px dashed var(--line);border-radius:10px;padding:4px 8px;font-size:13.5px;color:var(--muted);font-family:var(--ui);font-weight:600}
+</style>
+
+<!-- ===== المباريات ===== -->
+<style>
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:0 -4px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day{scroll-snap-align:start;flex:none;width:58px;height:66px;border-radius:16px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.day small{font-size:11.5px;color:var(--muted)}.day b{font-size:20px}
+.day.ko{border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
+.day.on{background:var(--brand);color:#fff;border-color:var(--brand);box-shadow:var(--shadow)}
+.day.on small{color:rgba(255,255,255,.8)}
+.day-title{font-family:var(--display);font-size:19px;margin:6px 4px 10px;display:flex;gap:8px;align-items:center}
+.stage-tag{font-family:var(--ui);font-size:12px;font-weight:700;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--ink);border-radius:999px;padding:2px 10px}
+</style>
+<section class="view" id="v-matches" aria-label="المباريات">
+  <div class="sec-h" style="margin-top:4px"><h2>جدول المباريات</h2></div>
+  <div class="days" id="days" role="tablist" aria-label="الأيام"></div>
+  <div id="dayMatches"></div>
+</section>
+
+<!-- ===== الترتيب ===== -->
+<style>
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{height:44px;border:0;border-radius:11px;background:none;font-weight:700;font-size:15px}
+.seg button.on{background:var(--surface);box-shadow:var(--shadow);color:var(--brand-2)}
+[data-theme="dark"] .seg button.on{color:var(--accent)}
+table.st{width:100%;border-collapse:collapse;font-size:14.5px}
+table.st th{font-size:12px;color:var(--muted);font-weight:600;padding:10px 6px;text-align:center}
+table.st th:nth-child(2){text-align:start}
+table.st td{padding:10px 6px;text-align:center;border-top:1px solid var(--line)}
+table.st td.tm{text-align:start;font-family:var(--display);font-weight:700;font-size:15px;line-height:1.25}
+table.st td.tm span{display:flex;align-items:center;gap:8px}
+table.st .pos{width:30px;font-weight:700;position:relative}
+table.st tr.q .pos::before{content:"";position:absolute;inset-inline-start:0;top:8px;bottom:8px;width:4px;border-radius:4px;background:var(--win)}
+table.st .pts{font-weight:700}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);padding:10px 14px;border-top:1px solid var(--line)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--win);margin-inline-end:5px;vertical-align:-1px}
+</style>
+<section class="view" id="v-standings" aria-label="الترتيب">
+  <div class="sec-h" style="margin-top:4px"><h2>ترتيب المجموعات</h2></div>
+  <div class="seg" role="tablist"><button type="button" class="on" data-grp="A">المجموعة أ</button><button type="button" data-grp="B">المجموعة ب</button></div>
+  <div class="card" id="fullTable"></div>
+</section>
+
+<!-- ===== الإحصائيات ===== -->
+<style>
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin:8px 0 14px}
+.pod{text-align:center;padding:14px 8px 10px;border-radius:18px 18px 12px 12px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.pod.first{background:linear-gradient(170deg,var(--brand-2),var(--brand));color:#fff;border:0;padding-top:18px;transform:translateY(-6px)}
+.pod .rk{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px}
+.pod b{display:block;font-family:var(--display);font-size:15px;line-height:1.3;margin-top:6px}
+.pod small{display:block;font-size:12px;opacity:.75;line-height:1.3}
+.pod .g{font-size:26px;font-weight:700;margin-top:4px}
+.sc-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}
+.sc-row:first-child{border-top:0}
+.sc-row .rk{width:28px;height:28px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.sc-row b{font-family:var(--display);font-size:16px;line-height:1.25;display:block}
+.sc-row small{color:var(--muted);font-size:12.5px}
+.sc-row .g{margin-inline-start:auto;font-weight:700;font-size:18px;display:flex;align-items:center;gap:6px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kpi{padding:12px 6px;text-align:center}
+.kpi b{display:block;font-size:24px;font-weight:700;line-height:1.1;color:var(--brand-2)}
+[data-theme="dark"] .kpi b{color:var(--accent)}
+.kpi span{font-size:12px;color:var(--muted)}
+.tm-stat{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.tm-stat:first-child{border-top:0}
+.tm-stat .lab{font-size:12.5px;color:var(--muted)}
+.tm-stat b{font-family:var(--display);font-size:16px;display:block;line-height:1.3}
+.tm-stat .v{margin-inline-start:auto;font-weight:700;font-size:18px}
+@media(max-width:380px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="view" id="v-stats" aria-label="الإحصائيات">
+  <div class="sec-h" style="margin-top:4px"><h2>إحصائيات البطولة</h2></div>
+  <div class="kpis" id="kpisFull"></div>
+  <div class="seg" role="tablist" style="grid-template-columns:repeat(3,1fr);margin-top:14px"><button type="button" class="on" data-stab="scorers">الهدافون</button><button type="button" data-stab="cards">البطاقات</button><button type="button" data-stab="teams">الفرق</button></div>
+  <div id="statBody"></div>
+</section>
+
+<!-- ===== التوقعات ===== -->
+<style>
+.login{padding:20px 16px;text-align:center}
+.login h3{font-size:22px}
+.login p{color:var(--muted);font-size:14px;margin:6px 0 14px}
+.code-row{display:flex;gap:8px}
+.code-row input{flex:1;height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);font:600 18px var(--ui);text-align:center;letter-spacing:2px;direction:ltr}
+.code-row input:focus{outline:none;border-color:var(--accent)}
+.me{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:14px 16px;color:#fff;background:linear-gradient(160deg,var(--brand-2),var(--brand));border:0}
+.me .av{width:48px;height:48px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--display);font-size:22px;font-weight:700}
+.me b{font-family:var(--display);font-size:18px;display:block;line-height:1.2}
+.me small{opacity:.8;font-size:12.5px}
+.me .pts{text-align:center;background:rgba(255,255,255,.1);border-radius:14px;padding:6px 12px}
+.me .pts b{font-family:var(--ui);font-size:24px;color:var(--accent)}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 10px}
+.lvl{border:1.5px solid var(--line);background:var(--surface);border-radius:16px;padding:10px 12px;text-align:start;min-height:64px}
+.lvl b{display:block;font-family:var(--display);font-size:16px;line-height:1.3}
+.lvl small{color:var(--muted);font-size:12px}
+.lvl.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.rules{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.rules span{font-size:12.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.rules b{color:var(--brand-2)}[data-theme="dark"] .rules b{color:var(--accent)}
+.pc{padding:12px 14px;margin-bottom:10px}
+.pc-top{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.pc-top .lock{color:var(--live);font-weight:700}
+.pick{display:grid;grid-template-columns:1fr auto 1fr;gap:6px}
+.pick button{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface-2);font-family:var(--display);font-weight:700;font-size:14px;line-height:1.25;padding:6px 8px}
+.pick button.mid{font-family:var(--ui);font-size:13.5px;min-width:64px}
+.pick button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.exact{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;font-size:13px;color:var(--muted)}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden;direction:ltr}
+.step button{width:40px;height:40px;border:0;background:var(--surface-2);font-size:18px;font-weight:700}
+.step span{width:34px;text-align:center;font-weight:700;font-size:17px;color:var(--ink)}
+.res{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.earn{font-weight:700;color:var(--win)}
+.lb-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}
+.lb-row:first-child{border-top:0}
+.lb-row.mine{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.lb-row .rk{width:28px;font-weight:700;text-align:center}
+.lb-row b{font-family:var(--display);font-size:15.5px}
+.lb-row .p{margin-inline-start:auto;font-weight:700}
+</style>
+<section class="view" id="v-predict" aria-label="التوقعات">
+  <div class="sec-h" style="margin-top:4px"><h2>توقّعات الجمهور</h2></div>
+  <div id="predictBody"></div>
+</section>
+
+<!-- ===== المباراة ===== -->
+<style>
+.back{display:inline-flex;align-items:center;gap:6px;height:44px;border:0;background:none;font-weight:700;color:var(--brand-2);padding:0 4px}
+[data-theme="dark"] .back{color:var(--accent)}
+.back svg{width:20px;height:20px}
+.m-tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 10px;scrollbar-width:none}
+.m-tabs button{flex:none;height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14.5px}
+.m-tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.tl{padding:6px 14px}
+.ev{display:grid;grid-template-columns:1fr 54px 1fr;align-items:center;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.ev:first-child{border-top:0}
+.ev .who{font-family:var(--display);font-weight:700;font-size:15.5px;line-height:1.3}
+.ev .who small{display:block;font-family:var(--ui);font-weight:500;font-size:12px;color:var(--muted)}
+.ev .mid{display:flex;flex-direction:column;align-items:center;gap:2px}
+.ev .ico{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2)}
+.ev .ico svg{width:18px;height:18px}
+.ev .mn{font-size:12.5px;font-weight:700;color:var(--muted)}
+.ev .r{text-align:left}
+.ycard,.rcard{display:block;width:13px;height:17px;border-radius:3px}.ycard{background:var(--warn)}.rcard{background:var(--card-red)}
+.motm{display:flex;align-items:center;gap:14px;padding:16px}
+.motm .av{width:64px;height:64px;border-radius:50%;background:linear-gradient(160deg,var(--accent),#f3dc97);display:grid;place-items:center;font-family:var(--display);font-size:28px;color:var(--accent-ink);font-weight:700;flex:none}
+.vote-bar{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-top:6px}
+.vote-bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.lineup{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lineup ul{list-style:none;margin:0;padding:8px 12px}
+.lineup li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
+.lineup li:first-child{border-top:0}
+.lineup .n{width:26px;height:26px;border-radius:8px;background:var(--surface-2);display:grid;place-items:center;font-weight:700;font-size:12.5px;flex:none}
+.lineup h3{font-size:16px;padding:12px 12px 0}
+.vote-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.vote-head .dot{width:10px;height:10px;border-radius:50%;background:var(--win);box-shadow:0 0 0 4px color-mix(in srgb,var(--win) 25%,transparent);flex:none}
+.vote-head b{font-family:var(--display);font-size:17px;display:block;line-height:1.3}
+.vote-head small{color:var(--muted);font-size:12.5px}
+.vote-head .cnt{margin-inline-start:auto;text-align:center;font-weight:700;font-size:13px;color:var(--muted)}
+.vote-head .cnt b{font-family:var(--ui);font-size:18px;color:var(--ink)}
+.team-tg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px 14px 4px}
+.team-tg button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface-2);font-family:var(--display);font-weight:700;font-size:14.5px}
+.team-tg button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--surface))}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 14px}
+.pl{border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:84px}
+.pl .sh{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.pl span{font-family:var(--display);font-weight:700;font-size:13.5px;line-height:1.2}
+.pl.on{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent);transform:translateY(-2px)}
+.vote-go{padding:4px 14px 14px}
+.vote-go .btn{width:100%}
+.vres{padding:8px 14px 14px}
+.vr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:8px 0}
+.vr b{font-family:var(--display);font-size:15.5px}
+.vr small{color:var(--muted);font-size:12px}
+.vr .pc{font-weight:700}
+.vr .bar{grid-column:1/-1;height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.vr .bar i{display:block;height:100%;border-radius:999px;background:var(--accent);transition:width .8s}
+.vr.mine b::after{content:" · صوتك";font-family:var(--ui);font-size:12px;color:var(--win);font-weight:700}
+.awards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.award{padding:12px;text-align:center}
+.award .t{font-size:12px;font-weight:700;color:var(--muted)}
+.award b{display:block;font-family:var(--display);font-size:16px;margin-top:4px}
+.award.fan{border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
+.row-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn-line{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.btn-brand{background:var(--brand);color:#fff}
+</style>
+<section class="view" id="v-match" aria-label="المباراة">
+  <button class="back" type="button" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>رجوع</button>
+  <article class="hero" style="margin-top:4px">
+    <div class="hero-in">
+      <div class="hero-top"><span class="live-pill"><i></i>مباشر · الشوط الثاني</span><span>المجموعة أ</span></div>
+      <div class="board">
+        <div class="team"><span class="badge" style="background:#8b1e2d">ت</span><b>الشؤون التنموية وأسر الشهداء</b></div>
+        <div><span class="score num" id="mScore">1 - 0</span><span class="minute num" id="mMinute">الدقيقة 27</span></div>
+        <div class="team"><span class="badge" style="background:#2e6fa8">م</span><b>المشاريع الهندسية والفنية</b></div>
+      </div>
+    </div>
+  </article>
+  <div class="row-btns">
+    <button class="btn btn-brand" type="button" id="goalDemo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 4.5h-5L8 10Z"/></svg>جرّب احتفال الهدف</button>
+    <button class="btn btn-line" type="button" id="shareCard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>صورة النتيجة</button>
+  </div>
+  <div class="m-tabs" role="tablist">
+    <button type="button" class="on" data-mt="vote">صوّت لأفضل لاعب</button><button type="button" data-mt="events">الأحداث</button><button type="button" data-mt="lineup">التشكيلة</button>
+  </div>
+  <div id="mBody"></div>
+</section>
+
+</main>
+
+<style>
+.tabbar{position:fixed;inset-inline:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabbar nav{display:grid;grid-template-columns:repeat(5,1fr);max-width:600px;margin:0 auto}
+.tabbar .mid-tab .bub{width:52px;height:52px;margin-top:-22px;border-radius:18px;background:linear-gradient(160deg,var(--accent),#e9cf86);color:var(--accent-ink);display:grid;place-items:center;box-shadow:0 8px 18px rgba(0,0,0,.22);border:3px solid var(--surface)}
+.tabbar .mid-tab.on::before{display:none}
+.tabbar .mid-tab.on{color:var(--ink)}
+.tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;font-size:12.5px;font-weight:600;color:var(--muted);position:relative}
+.tabbar svg{width:24px;height:24px}
+.tabbar button.on{color:var(--brand-2)}
+[data-theme="dark"] .tabbar button.on{color:var(--accent)}
+.tabbar button.on::before{content:"";position:absolute;top:-6px;width:28px;height:3px;border-radius:3px;background:var(--accent)}
+.toast{position:fixed;inset-inline:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;font-weight:600;font-size:14.5px;text-align:center;transform:translateY(20px);opacity:0;pointer-events:none;transition:.25s}
+.toast.on{transform:none;opacity:1}
+</style>
+<div class="tabbar"><nav aria-label="التنقل">
+  <button type="button" class="on" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/></svg>الرئيسية</button>
+  <button type="button" data-go="matches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>المباريات</button>
+  <button type="button" class="mid-tab" data-go="predict"><span class="bub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span>التوقعات</button>
+  <button type="button" data-go="standings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>الترتيب</button>
+  <button type="button" data-go="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>الإحصائيات</button>
+</nav></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<style>
+.goal{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--brand-2) 92%,transparent),color-mix(in srgb,var(--brand) 96%,transparent));color:#fff;text-align:center;overflow:hidden}
+.goal.on{display:grid}
+.goal h2{font-size:84px;color:var(--accent);line-height:1;animation:boom .6s cubic-bezier(.2,1.6,.4,1) both}
+.goal p{font-family:var(--display);font-size:24px;margin:10px 0 0;animation:rise .5s .25s both}
+.goal .gs{font-size:44px;font-weight:700;margin-top:10px;animation:rise .5s .4s both}
+.goal i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall 2.4s linear forwards}
+@keyframes boom{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.modal{position:fixed;inset:0;z-index:90;display:none;align-items:flex-end;justify-content:center;background:rgba(5,10,20,.6)}
+.modal.on{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));text-align:center;animation:up .3s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet img{width:100%;max-width:340px;border-radius:16px;box-shadow:var(--shadow-lift);display:block;margin:6px auto 10px}
+.sheet p{margin:0 0 10px;color:var(--muted);font-size:14px}
+</style>
+<div class="goal" id="goal" role="dialog" aria-label="هدف"><div><h2>هدف!</h2><p>لاعب 07 — المشاريع الهندسية والفنية</p><div class="gs num">1 - 1</div></div></div>
+<div class="modal" id="modal" role="dialog" aria-label="صورة النتيجة"><div class="sheet"><h3 style="font-size:22px">صورة النتيجة للمشاركة</h3><img id="cardImg" alt="بطاقة نتيجة المباراة"><p>اضغط مطولًا على الصورة لحفظها، ثم شاركها في واتساب أو إنستغرام</p><button class="btn btn-brand" type="button" id="closeModal" style="width:100%">إغلاق</button></div></div>
+
+<script>
+{
+const T={
+ tn:{n:'الشؤون التنموية وأسر الشهداء',s:'ت',c:'#8b1e2d'},ar:{n:'الأرشيف والمكتبة الوطنية',s:'أ',c:'#0f6e74'},mn:{n:'المركز الوطني للمناصحة',s:'ن',c:'#5b3fa0'},kh:{n:'الخدمات المساندة',s:'خ',c:'#a35b12'},
+ ms:{n:'المشاريع الهندسية والفنية',s:'م',c:'#2e6fa8'},td:{n:'التدقيق والتطوير المؤسسي',s:'د',c:'#3d7a3a'},md:{n:'مدارس الإمارات الوطنية',s:'ر',c:'#b0303f'},qn:{n:'الشؤون القانونية',s:'ق',c:'#475569'},
+ tj:{n:'التنسيق المجتمعي',s:'ج',c:'#0e7490'},am:{n:'مكتب الأمين العام',s:'ع',c:'#7c2d12'},mw:{n:'شؤون المواطنين والمجتمع',s:'و',c:'#6d28d9'},gf:{n:'نادي أبوظبي للجولف',s:'ف',c:'#15803d'},
+ bt:{n:'البعثات الدراسية',s:'ب',c:'#9a3412'},zr:{n:'الزراعة والسلامة الغذائية',s:'ز',c:'#4d7c0f'},ml:{n:'الشؤون المالية والمشتريات',s:'ل',c:'#1e40af'},qd:{n:'دائرة القضاء',s:'ض',c:'#374151'},
+ n1:{n:'فرع جديد 1',s:'١',c:'#64748b'},n2:{n:'فرع جديد 2',s:'٢',c:'#64748b'},n3:{n:'فرع جديد 3',s:'٣',c:'#64748b'},n4:{n:'فرع جديد 4',s:'٤',c:'#64748b'}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mb=k=>`<span class="mini-badge" style="background:${T[k].c}" aria-hidden="true">${T[k].s}</span>`;
+const days=[
+ {d:8,w:'الاثنين',st:'المجموعات',m:[['qd','n4','21:00','done',[1,2]],['ml','n3','22:00','done',[0,0]]]},
+ {d:9,w:'الثلاثاء',st:'المجموعات',m:[['tn','ms','21:00','live',[1,0]],['ar','td','22:00','next']]},
+ {d:10,w:'الأربعاء',st:'المجموعات',m:[['qn','n1','21:00'],['md','n2','22:00']]},
+ {d:11,w:'الخميس',st:'المجموعات',m:[['mn','mw','21:00'],['kh','gf','22:00']]},
+ {d:12,w:'الجمعة',st:'المجموعات',m:[['tj','bt','21:00'],['am','zr','22:00']]},
+ {d:23,w:'الثلاثاء',st:'ربع النهائي',ko:1,m:[['أول أ','رابع ب','21:00'],['ثاني ب','ثالث أ','22:00']]},
+ {d:25,w:'الخميس',st:'نصف النهائي',ko:1,m:[['فائز 31','فائز 32','21:00'],['فائز 33','فائز 34','22:00']]},
+ {d:27,w:'السبت',st:'الختام',ko:1,m:[['خاسر 35','خاسر 36','21:00'],['فائز 35','فائز 36','22:00']]}];
+const tables={A:[['n4',1,1,0,0,2,1,3],['tn',1,0,0,0,1,0,3],['qd',1,0,0,1,1,2,0],['ms',1,0,0,1,0,1,0],['kh',0,0,0,0,0,0,0],['tj',0,0,0,0,0,0,0],['qn',0,0,0,0,0,0,0],['gf',0,0,0,0,0,0,0],['bt',0,0,0,0,0,0,0],['n1',0,0,0,0,0,0,0]],
+ B:[['ml',1,0,1,0,0,0,1],['n3',1,0,1,0,0,0,1],['ar',0,0,0,0,0,0,0],['td',0,0,0,0,0,0,0],['mn',0,0,0,0,0,0,0],['md',0,0,0,0,0,0,0],['am',0,0,0,0,0,0,0],['mw',0,0,0,0,0,0,0],['zr',0,0,0,0,0,0,0],['n2',0,0,0,0,0,0,0]]};
+const scorers=[['لاعب 10','n4',2],['لاعب 09','tn',1],['لاعب 07','qd',1]];
+const cards=[['لاعب 04','ms',1,0],['لاعب 05','tn',1,0],['لاعب 08','ml',1,0]];
+const $=id=>document.getElementById(id);
+const matchCard=(m,go)=>{const ko=!T[m[0]];const L=ko?`<span class="slot">${esc(m[0])}</span>`:`${mb(m[0])}<span>${esc(T[m[0]].n)}</span>`;const R=ko?`<span class="slot">${esc(m[1])}</span>`:`${mb(m[1])}<span>${esc(T[m[1]].n)}</span>`;
+ let mid;if(m[3]==='done')mid=`<span class="s num">${m[4][0]} - ${m[4][1]}</span><span class="k">انتهت</span>`;else if(m[3]==='live')mid=`<span class="s num">${m[4][0]} - ${m[4][1]}</span><span class="k live">مباشر · 27′</span>`;else mid=`<span class="s num" style="font-size:18px">${m[2]==='21:00'?'9:00':'10:00'}</span><span class="k">مساءً</span>`;
+ return `<button type="button" class="card m-card press" ${go&&m[3]==='live'?'data-go="match"':''} style="width:100%;border:1px solid var(--line)"><span class="t">${L}</span><span class="m-mid">${mid}</span><span class="t">${R}</span></button>`};
+$('todayList').innerHTML=days[1].m.map(m=>matchCard(m,1)).join('');
+let curDay=1;
+const drawDays=()=>{$('days').innerHTML=days.map((d,i)=>`<button type="button" role="tab" aria-selected="${i===curDay}" class="day${d.ko?' ko':''}${i===curDay?' on':''}" data-day="${i}"><small>${d.w}</small><b class="num">${d.d}</b></button>`).join('');
+ const d=days[curDay];$('dayMatches').innerHTML=`<div class="day-title">${d.w} ${d.d} فبراير <span class="stage-tag">${d.st}</span></div>`+d.m.map(m=>matchCard(m,1)).join('')};
+drawDays();
+const tableHTML=(g,rows)=>`<table class="st"><thead><tr><th>#</th><th>الفريق</th><th>لعب</th><th>+/-</th><th>نقاط</th></tr></thead><tbody>${tables[g].slice(0,rows).map((r,i)=>`<tr class="${i<4?'q':''}"><td class="pos num">${i+1}</td><td class="tm"><span>${mb(r[0])}${esc(T[r[0]].n)}</span></td><td class="num">${r[1]}</td><td class="num"><bdi dir="ltr">${r[5]-r[6]>0?'+':''}${r[5]-r[6]}</bdi></td><td class="pts num">${r[7]}</td></tr>`).join('')}</tbody></table><div class="legend"><span><i></i>المراكز 1–4 تتأهل إلى ربع النهائي</span></div>`;
+$('miniTable').innerHTML=tableHTML('A',4);
+let grp='A';const drawFull=()=>{$('fullTable').innerHTML=tableHTML(grp,10)};drawFull();
+const pod=(s,r,cls)=>s?`<div class="pod ${cls}"><span class="rk num">${r}</span><b>${esc(s[0])}</b><small>${esc(T[s[1]].n)}</small><div class="g num">${s[2]}</div></div>`:'<div></div>';
+// ترتيب مشترك عند التساوي
+let rk=0,prev=null;const ranked=scorers.map((s,i)=>{if(s[2]!==prev){rk=i+1;prev=s[2]}return [s,rk]});
+const scRow=([s,r])=>`<div class="sc-row"><span class="rk num">${r}</span>${mb(s[1])}<div><b>${esc(s[0])}</b><small>${esc(T[s[1]].n)}</small></div><span class="g num">${s[2]}</span></div>`;
+$('miniScorers').innerHTML=`<div class="card">${ranked.slice(0,3).map(scRow).join('')}</div>`;
+const K=[['3','أهداف'],['1.5','هدف/مباراة'],['3','بطاقات صفراء'],['1','شباك نظيفة']];
+const kpiHTML=K.map(k=>`<div class="card kpi"><b class="num">${k[0]}</b><span>${k[1]}</span></div>`).join('');
+$('kpisMini').innerHTML=kpiHTML;$('kpisFull').innerHTML=kpiHTML;
+const statBodies={
+ scorers:()=>`<div class="podium">${pod(ranked[1]?.[0],ranked[1]?.[1],'')}${pod(ranked[0]?.[0],ranked[0]?.[1],'first')}${pod(ranked[2]?.[0],ranked[2]?.[1],'')}</div><div class="card">${ranked.map(scRow).join('')}</div>`,
+ cards:()=>`<div class="card">${cards.map((c,i)=>`<div class="sc-row"><span class="rk num">${i+1}</span>${mb(c[1])}<div><b>${esc(c[0])}</b><small>${esc(T[c[1]].n)}</small></div><span class="g num">${c[2]}<span class="ycard"></span>${c[3]?`${c[3]}<span class="rcard"></span>`:''}</span></div>`).join('')}</div><p style="font-size:12.5px;color:var(--muted);margin:8px 6px">الموقوفون عن المباراة القادمة يظهرون هنا تلقائيًا.</p>`,
+ teams:()=>`<div class="card">${[['أقوى هجوم','n4','2 هدف'],['أقوى دفاع','tn','0 هدف عليه'],['أكثر البطاقات','tn','1'],['أكثر الفرق فوزًا','n4','1 فوز']].map(t=>`<div class="tm-stat">${mb(t[1])}<div><span class="lab">${t[0]}</span><b>${esc(T[t[1]].n)}</b></div><span class="v num">${t[2]}</span></div>`).join('')}</div>`};
+let stab='scorers';const drawStat=()=>{$('statBody').innerHTML=statBodies[stab]()};drawStat();
+const ball='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 4.5h-5L8 10Z"/></svg>';
+const events=[{side:'r',who:'لاعب 09',sub:'الشؤون التنموية',type:'goal',min:14},{side:'l',who:'لاعب 04',sub:'المشاريع الهندسية',type:'y',min:22},{side:'r',who:'لاعب 05',sub:'الشؤون التنموية',type:'y',min:null}];
+const mBodies={
+ events:()=>`<div class="card tl">${events.slice().reverse().map(e=>{const ico=e.type==='goal'?ball:`<span class="${e.type==='y'?'ycard':'rcard'}"></span>`;const who=`<div class="who">${esc(e.who)}<small>${e.type==='goal'?'هدف':'بطاقة صفراء'} · ${esc(e.sub)}</small></div>`;
+   return `<div class="ev">${e.side==='r'?who:'<div></div>'}<div class="mid"><span class="ico">${ico}</span>${e.min!=null?`<span class="mn num">${e.min}′</span>`:''}</div>${e.side==='l'?`<div class="r">${who}</div>`:'<div></div>'}</div>`}).join('')}</div><p style="font-size:12.5px;color:var(--muted);margin:8px 6px">الدقيقة تُعرض فقط إذا كانت معروفة؛ لا تظهر «0′» بعد الآن.</p>`,
+ lineup:()=>{const l=n=>Array.from({length:7},(_,i)=>`<li><span class="n num">${[1,4,5,6,8,9,10][i]}</span>لاعب ${String([1,4,5,6,8,9,10][i]).padStart(2,'0')}</li>`).join('');return `<div class="lineup"><div class="card"><h3>الشؤون التنموية</h3><ul>${l()}</ul></div><div class="card"><h3>المشاريع الهندسية</h3><ul>${l()}</ul></div></div>`}
+};
+// ===== التصويت لأفضل لاعب =====
+const squads={tn:[1,2,3,4,5,6,7,8,9,10,11,12,13],ms:[1,2,3,4,5,6,7,8,9,10,11,12,13]};
+const votes={'tn-9':151,'tn-10':64,'ms-7':88,'ms-4':41,'tn-5':38,'ms-11':36};let total=418,myVote=null,pickT='tn',pickP=null;
+mBodies.vote=()=>{const head=`<div class="vote-head"><span class="dot"></span><div><b>من أفضل لاعب في المباراة؟</b><small>التصويت مفتوح حتى 10 دقائق بعد صافرة النهاية · صوت واحد لكل جهاز</small></div><div class="cnt"><b class="num">${total}</b>صوتًا</div></div>`;
+ if(myVote){const rows=Object.entries(votes).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>{const [t,n]=k.split('-');const pc=Math.round(v/total*100);return `<div class="vr${k===myVote?' mine':''}"><div><b>لاعب ${n.padStart(2,'0')}</b> <small>${esc(T[t].n)}</small></div><span class="pc num">${pc}٪</span><div class="bar"><i style="width:${pc}%"></i></div></div>`}).join('');
+  return `<div class="card">${head}<div class="vres">${rows}</div></div><div class="awards"><div class="card award fan"><div class="t">اختيار الجمهور</div><b>يُعلن بعد إغلاق التصويت</b></div><div class="card award"><div class="t">اختيار اللجنة</div><b>يُعلن بعد المباراة</b></div></div><p style="font-size:12.5px;color:var(--muted);margin:8px 6px">تظهر النسب مباشرة بعد تصويتك، وتتحدث مع كل صوت جديد.</p>`}
+ const grid=squads[pickT].map(n=>`<button type="button" class="pl${pickP===n?' on':''}" data-pl="${n}"><span class="sh num" style="background:${T[pickT].c}">${n}</span><span>لاعب ${String(n).padStart(2,'0')}</span></button>`).join('');
+ return `<div class="card">${head}<div class="team-tg"><button type="button" class="${pickT==='tn'?'on':''}" data-vt="tn">${esc(T.tn.n)}</button><button type="button" class="${pickT==='ms'?'on':''}" data-vt="ms">${esc(T.ms.n)}</button></div><div class="pgrid">${grid}</div><div class="vote-go"><button type="button" class="btn btn-gold" id="castVote" ${pickP?'':'disabled style="opacity:.5"'}>${pickP?'صوّت لـ لاعب '+String(pickP).padStart(2,'0'):'اختر لاعبًا أولًا'}</button></div></div>`};
+let mt='vote';const drawM=()=>{$('mBody').innerHTML=mBodies[mt]()};drawM();
+// ===== التوقعات =====
+let me=null;const P={lvl:1,picks:{},exact:{}};
+const fx1=[{id:'g3',h:'ar',a:'td',t:'اليوم 10:00 مساءً',lock:'يغلق بعد 17 دقيقة'},{id:'g4',h:'qn',a:'n1',t:'الأربعاء 10 فبراير · 9:00'},{id:'g5',h:'md',a:'n2',t:'الأربعاء 10 فبراير · 10:00'}];
+const done1=[{h:'qd',a:'n4',r:[1,2],my:'a',ex:[1,2],pts:3},{h:'ml',a:'n3',r:[0,0],my:'h',ex:[1,0],pts:0}];
+const fx2=[{id:'k1',h:'أول أ',a:'رابع ب',t:'ربع النهائي · 23 فبراير',ko:1},{id:'k2',h:'ثاني ب',a:'ثالث أ',t:'ربع النهائي · 23 فبراير',ko:1}];
+const nm=k=>T[k]?T[k].n:k;
+const rulesHTML=()=>P.lvl===1?'<div class="rules"><span>الفائز أو التعادل الصحيح <b>1</b></span><span>النتيجة بالضبط <b>+2</b></span><span>يغلق قبل الانطلاق بـ <b>15 د</b></span></div>':'<div class="rules"><span>ربع النهائي <b>3</b> (+2)</span><span>نصف النهائي <b>4</b> (+2)</span><span>المركز الثالث <b>2</b> (+1)</span><span>النهائي <b>6</b> (+3)</span><span>بين القوسين: النتيجة بالضبط</span></div>';
+const pcHTML=f=>{const pk=P.picks[f.id],ex=P.exact[f.id]||[0,0];const L=f.ko?f.h:nm(f.h),R=f.ko?f.a:nm(f.a);
+ return `<div class="card pc"><div class="pc-top"><span>${esc(f.t)}</span>${f.lock?`<span class="lock">${f.lock}</span>`:''}</div>
+ <div class="pick"><button type="button" class="${pk==='h'?'on':''}" data-pk="${f.id}:h">${esc(L)}</button><button type="button" class="mid ${pk==='d'?'on':''}" data-pk="${f.id}:d">تعادل</button><button type="button" class="${pk==='a'?'on':''}" data-pk="${f.id}:a">${esc(R)}</button></div>
+ ${f.ko&&!T[f.h]?'<div class="exact">يُفتح التوقع عند تحديد الفريقين</div>':`<div class="exact">النتيجة بالضبط (اختياري) <span class="step"><button type="button" data-ex="${f.id}:0:-1" aria-label="أقل">−</button><span class="num">${ex[0]}</span><button type="button" data-ex="${f.id}:0:1" aria-label="أكثر">+</button></span><span class="step"><button type="button" data-ex="${f.id}:1:-1" aria-label="أقل">−</button><span class="num">${ex[1]}</span><button type="button" data-ex="${f.id}:1:1" aria-label="أكثر">+</button></span></div>`}</div>`};
+const lb=[['مشارك 1',21],['مشارك 2',19],['مشارك 3',18],['مشارك 4',16],['مشارك 5',15],['مشارك 6',15],['أنت',14],['مشارك 8',12]];
+const drawPredict=()=>{const b=$('predictBody');
+ if(!me){b.innerHTML=`<div class="card login"><h3>ادخل بكودك الشخصي</h3><p>لكل مشارك كود خاص يحفظ توقعاته ونقاطه طوال البطولة</p><div class="code-row"><input id="codeIn" inputmode="text" autocomplete="off" placeholder="MZ-0000" aria-label="الكود الشخصي"><button type="button" class="btn btn-brand" id="codeGo">دخول</button></div><p style="margin:10px 0 0;font-size:12.5px">للتجربة اكتب أي كود</p></div>
+ <div class="sec card" style="padding:14px 16px"><h3 style="font-size:19px">كيف يعمل التحدي؟</h3><p style="color:var(--muted);font-size:14px;margin:6px 0 0">مستويان: <b>دور المجموعات</b> ثم <b>الأدوار الإقصائية</b> لمن يستمر معنا، والنقاط تكبر كلما اقتربنا من النهائي.</p></div>`;return}
+ const lv=P.lvl===1;
+ b.innerHTML=`<div class="card me"><span class="av">${esc(me[0])}</span><div><b>${esc(me)}</b><small>الترتيب 7 من 126 مشاركًا</small></div><div class="pts"><b class="num">14</b><small>نقطة</small></div></div>
+ <div class="levels"><button type="button" class="lvl ${lv?'on':''}" data-lvl="1"><b>المستوى 1</b><small>دور المجموعات · 30 مباراة</small></button><button type="button" class="lvl ${!lv?'on':''}" data-lvl="2"><b>المستوى 2</b><small>من ربع النهائي إلى النهائي</small></button></div>
+ ${rulesHTML()}
+ ${(lv?fx1:fx2).map(pcHTML).join('')}
+ <button type="button" class="btn btn-gold" style="width:100%" data-toast="حُفظت توقعاتك (تجربة)">حفظ توقعاتي</button>
+ ${lv?`<div class="sec-h" style="margin-top:20px"><h2 style="font-size:20px">مبارياتي المنتهية</h2></div>${done1.map(d=>`<div class="card pc"><div class="pick" style="pointer-events:none"><button type="button" class="${d.my==='h'?'on':''}">${esc(nm(d.h))}</button><button type="button" class="mid">تعادل</button><button type="button" class="${d.my==='a'?'on':''}">${esc(nm(d.a))}</button></div><div class="res"><span>النتيجة: <b class="num">${d.r[0]} - ${d.r[1]}</b> · توقعي <span class="num">${d.ex[0]} - ${d.ex[1]}</span></span><span class="${d.pts?'earn':''} num">+${d.pts}</span></div></div>`).join('')}`:''}
+ <div class="sec-h" style="margin-top:20px"><h2 style="font-size:20px">لوحة الصدارة</h2></div>
+ <div class="card">${lb.map((r,i)=>`<div class="lb-row${r[0]==='أنت'?' mine':''}"><span class="rk num">${i+1}</span><b>${r[0]==='أنت'?esc(me):r[0]}</b><span class="p num">${r[1]}</span></div>`).join('')}</div>`};
+drawPredict();
+const views=['home','matches','predict','standings','stats','match'];
+const show=v=>{if(!views.includes(v))v='home';const run=()=>{views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.go===v||(v==='match'&&b.dataset.go==='home')));try{scrollTo(0,0)}catch(_){}};
+ let done=false;try{if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.startViewTransition(run);done=true}}catch(_){done=false}
+ if(!done)run();
+ try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}catch(_){}};
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-day],[data-grp],[data-mt],[data-toast],[data-stab],[data-vt],[data-pl],[data-lvl],[data-pk],[data-ex]');if(!b)return;
+ if(b.dataset.mtgo){mt=b.dataset.mtgo;document.querySelectorAll('[data-mt]').forEach(x=>x.classList.toggle('on',x.dataset.mt===mt));drawM()}
+ if(b.dataset.go)show(b.dataset.go);
+ if(b.dataset.stab){stab=b.dataset.stab;document.querySelectorAll('[data-stab]').forEach(x=>x.classList.toggle('on',x===b));drawStat()}
+ if(b.dataset.vt){pickT=b.dataset.vt;pickP=null;drawM()}
+ if(b.dataset.pl){pickP=+b.dataset.pl;drawM()}
+ if(b.dataset.lvl){P.lvl=+b.dataset.lvl;drawPredict()}
+ if(b.dataset.pk){const [id,v]=b.dataset.pk.split(':');P.picks[id]=v;drawPredict()}
+ if(b.dataset.ex){const [id,i,d]=b.dataset.ex.split(':');const ex=P.exact[id]||[0,0];ex[+i]=Math.max(0,Math.min(15,ex[+i]+ +d));P.exact[id]=ex;drawPredict()}
+ if(b.dataset.day){curDay=+b.dataset.day;drawDays()}
+ if(b.dataset.grp){grp=b.dataset.grp;document.querySelectorAll('[data-grp]').forEach(x=>x.classList.toggle('on',x===b));drawFull()}
+ if(b.dataset.mt){mt=b.dataset.mt;document.querySelectorAll('[data-mt]').forEach(x=>x.classList.toggle('on',x===b));drawM()}
+ if(b.dataset.toast)toast(b.dataset.toast)});
+document.addEventListener('click',e=>{
+ if(e.target.closest('#castVote')&&pickP){myVote=pickT+'-'+pickP;votes[myVote]=(votes[myVote]||0)+1;total++;drawM();toast('شكرًا! تم تسجيل صوتك')}
+ if(e.target.closest('#codeGo')){const v=($('codeIn').value||'').trim();me=v?'مشارك '+v.toUpperCase().slice(-4):'مشارك تجريبي';drawPredict();toast('أهلًا بك في تحدي التوقعات')}});
+$('heroCard').addEventListener('keydown',e=>{if(e.key==='Enter')show('match')});
+const promo=$('promo');promo.addEventListener('scroll',()=>{const w=promo.firstElementChild.offsetWidth+10;const i=Math.min(2,Math.round(Math.abs(promo.scrollLeft)/w));document.querySelectorAll('#promoDots i').forEach((d,j)=>d.classList.toggle('on',j===i))},{passive:true});
+$('hideActions').addEventListener('click',()=>{$('actions').style.display='none';toast('يمكنك التثبيت لاحقًا من القائمة')});
+// الوضع الليلي: يتبع الجهاز تلقائيًا، ويمكن تغييره
+const root=document.documentElement;let dark=false;try{const s=localStorage.getItem('mz-theme');dark=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches}catch(_){dark=matchMedia('(prefers-color-scheme: dark)').matches}
+const applyTheme=()=>{root.dataset.theme=dark?'dark':'light';document.querySelector('meta[name=theme-color]').content=getComputedStyle(root).getPropertyValue('--brand').trim()};applyTheme();
+$('themeBtn').addEventListener('click',()=>{dark=!dark;try{localStorage.setItem('mz-theme',dark?'dark':'light')}catch(_){}applyTheme();toast(dark?'الوضع الليلي':'الوضع النهاري')});
+const pals=['navy','green','maroon'],palNames={navy:'كحلي وذهبي (المؤقت)',green:'أخضر وذهبي',maroon:'عنابي وذهبي'};let pi=0;
+$('paletteBtn').addEventListener('click',()=>{pi=(pi+1)%3;root.dataset.palette=pals[pi];applyTheme();toast('هوية تجريبية: '+palNames[pals[pi]]+' — تتغير المنصة كلها من مكان واحد')});
+// العداد التنازلي
+let left=32*60+40;const pad=n=>String(n).padStart(2,'0');const tick=()=>{const h=Math.floor(left/3600),m=Math.floor(left%3600/60),s=left%60;$('cH').firstChild.nodeValue=pad(h);$('cM').firstChild.nodeValue=pad(m);$('cS').firstChild.nodeValue=pad(s)};
+let timer=null;const rm=matchMedia('(prefers-reduced-motion: reduce)');const startTick=()=>{clearInterval(timer);if(!rm.matches)timer=setInterval(()=>{if(left>0){left--;tick()}},1000)};tick();startTick();rm.addEventListener?.('change',startTick);
+// احتفال الهدف
+$('goalDemo').addEventListener('click',()=>{const g=$('goal');g.querySelectorAll('i').forEach(x=>x.remove());const cols=['#c9a84c','#ffffff','#e5484d','#f3dc97'];
+ for(let i=0;i<40;i++){const c=document.createElement('i');c.style.left=Math.random()*100+'%';c.style.background=cols[i%4];c.style.animationDelay=(Math.random()*.8)+'s';g.appendChild(c)}
+ g.classList.add('on');try{navigator.vibrate?.([120,60,120,60,240])}catch(_){}
+ setTimeout(()=>{g.classList.remove('on');$('mScore').textContent='1 - 1';$('heroScore').textContent='1 - 1';events.push({side:'l',who:'لاعب 07',sub:'المشاريع الهندسية',type:'goal',min:31});mt='events';document.querySelectorAll('[data-mt]').forEach(x=>x.classList.toggle('on',x.dataset.mt==='events'));drawM()},2400)});
+// صورة النتيجة
+const makeCard=async()=>{try{await document.fonts.load('700 60px Amiri');await document.fonts.load('700 40px "IBM Plex Sans Arabic"')}catch(_){}
+ const cs=getComputedStyle(root),B=cs.getPropertyValue('--brand').trim(),B2=cs.getPropertyValue('--brand-2').trim(),A=cs.getPropertyValue('--accent').trim();
+ const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+ const gr=x.createLinearGradient(0,0,1080,1350);gr.addColorStop(0,B2);gr.addColorStop(1,B);x.fillStyle=gr;x.fillRect(0,0,1080,1350);
+ x.strokeStyle=A;x.globalAlpha=.25;x.lineWidth=3;x.beginPath();x.arc(140,1260,320,0,7);x.stroke();x.globalAlpha=1;
+ x.direction='rtl';x.textAlign='center';x.fillStyle=A;x.font='700 64px Amiri';x.fillText('كأس منصور بن زايد 2027',540,150);
+ x.fillStyle='rgba(255,255,255,.8)';x.font='500 36px "IBM Plex Sans Arabic"';x.fillText('المجموعة أ · الجولة الأولى',540,215);
+ const sc=$('mScore').textContent;x.fillStyle='#fff';x.font='700 220px "IBM Plex Sans Arabic"';x.fillText(sc,540,720);
+ const badge=(cx,col,ch)=>{x.fillStyle=col;x.beginPath();x.arc(cx,380,90,0,7);x.fill();x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=8;x.stroke();x.fillStyle='#fff';x.font='700 90px Amiri';x.fillText(ch,cx,410)};
+ badge(800,'#8b1e2d','ت');badge(280,'#2e6fa8','م');
+ x.fillStyle='#fff';x.font='700 44px Amiri';x.fillText('الشؤون التنموية',800,530);x.fillText('المشاريع الهندسية',280,530);
+ x.fillStyle=A;x.fillRect(340,800,400,4);
+ x.fillStyle='rgba(255,255,255,.9)';x.font='500 38px "IBM Plex Sans Arabic"';x.fillText('⚽ لاعب 09 (14′)   ·   ⚽ لاعب 07 (31′)',540,880);
+ x.fillStyle=A;x.font='700 46px Amiri';x.fillText('تابع البطولة مباشرة على تطبيق الكأس',540,1210);
+ $('cardImg').src=c.toDataURL('image/png');$('modal').classList.add('on')};
+$('shareCard').addEventListener('click',makeCard);$('heroShare').addEventListener('click',()=>{show('match');setTimeout(makeCard,350)});
+$('closeModal').addEventListener('click',()=>$('modal').classList.remove('on'));
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').classList.remove('on')});
+// عمق خفيف عند التمرير (يتوقف مع تقليل الحركة)
+const hero=$('heroCard');addEventListener('scroll',()=>{if(rm.matches)return;const y=Math.min(scrollY,200);hero.style.transform=`perspective(900px) rotateX(${y/70}deg) translateY(${y/12}px)`},{passive:true});
+show((location.hash||'#home').slice(1));
+}
+</script>
+</body>
+</html>
