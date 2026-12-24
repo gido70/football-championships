@@ -115,7 +115,7 @@ async function selectT(t){
     sb.from('teams').select('id',{count:'exact',head:true}).eq('tournament_id',t.id),
     sb.from('players').select('id',{count:'exact',head:true}).eq('tournament_id',t.id),
     sb.from('matches').select('id',{count:'exact',head:true}).eq('tournament_id',t.id)]);
-  $('tInfo').textContent=`الموجود حاليًا: ${tc||0} فريق، ${pc||0} لاعب وجهاز فني، ${mc||0} مباراة.`;
+  $('tInfo').textContent=`الموجود حاليًا: ${tc||0} فريق، ${pc||0} لاعب، ${mc||0} مباراة.`;
   $('autoQ').value=t.swiss_auto_qualify??''; $('cutoff').value=t.swiss_playoff_cutoff??'';
 }
 
@@ -162,9 +162,10 @@ function findSheet(wb,names,mustHave){
   return null;
 }
 const pad=n=>String(n).padStart(2,'0');
+const isDate=v=>Object.prototype.toString.call(v)==='[object Date]'&&!isNaN(v);
 function toDate(v){
   if(v===''||v==null)return null;
-  if(v instanceof Date&&!isNaN(v))return `${v.getFullYear()}-${pad(v.getMonth()+1)}-${pad(v.getDate())}`;
+  if(isDate(v))return `${v.getFullYear()}-${pad(v.getMonth()+1)}-${pad(v.getDate())}`;
   const s=String(v).trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
   let m=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/); if(m)return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
   m=s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/); if(m)return `${m[3]}-${pad(m[2])}-${pad(m[1])}`;
@@ -172,7 +173,7 @@ function toDate(v){
 }
 function toTime(v){
   if(v===''||v==null)return null;
-  if(v instanceof Date&&!isNaN(v))return `${pad(v.getHours())}:${pad(v.getMinutes())}`;
+  if(isDate(v))return `${pad(v.getHours())}:${pad(v.getMinutes())}`;
   if(typeof v==='number'&&v<1){const mins=Math.round(v*1440);return `${pad(Math.floor(mins/60))}:${pad(mins%60)}`;}
   let s=String(v).trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
   const pm=/م|pm/i.test(s), am=/ص|am/i.test(s);
@@ -283,25 +284,30 @@ async function runImport(){
       else{const {data,error}=await sb.from('teams').insert({tournament_id:tid,name:t.name,name_ar:t.name,...row}).select('id').single();if(error)throw new Error('إضافة فريق '+t.name+': '+error.message);teamId.set(norm(t.name),data.id);tNew++;}
     }
     log(`الفرق: ${tNew} جديد، ${tUpd} محدَّث`);
-    // 2) اللاعبون والجهاز الفني
-    if(P.people.length){
-      const ids=[...new Set(P.people.map(p=>teamId.get(norm(p.team))).filter(Boolean))];
+    // 2) اللاعبون في جدول اللاعبين، والمدرب والإداري على بطاقة الفريق
+    // (نفس طريقة استيراد Word، حتى لا يظهر الجهاز الفني كلاعبين في القوائم والتقارير)
+    const players=P.people.filter(p=>p.role.startsWith('player'));
+    if(players.length){
+      const ids=[...new Set(players.map(p=>teamId.get(norm(p.team))).filter(Boolean))];
       const {data:ex}=await sb.from('players').select('id,team_id,name,full_name_ar').in('team_id',ids);
       const exKey=new Map();(ex||[]).forEach(p=>exKey.set(p.team_id+'|'+norm(p.full_name_ar||p.name),p.id));
       const ins=[];let upd=0;
-      for(const p of P.people){const t=teamId.get(norm(p.team));if(!t)continue;
+      for(const p of players){const t=teamId.get(norm(p.team));if(!t)continue;
         const row={number:p.number,role:p.role,...(p.nat?{nationality:p.nat}:{}),...(p.photo?{jersey_photo_url:p.photo}:{}),is_active:true};
         const id=exKey.get(t+'|'+norm(p.name));
-        if(id){const {error}=await sb.from('players').update(row).eq('id',id);if(error)throw new Error('تحديث '+p.name+': '+error.message);upd++;}
-        else{ins.push({tournament_id:tid,team_id:t,name:p.name,full_name_ar:p.name,...row});exKey.set(t+'|'+norm(p.name),'new');}
+        if(id&&id!=='new'){const {error}=await sb.from('players').update(row).eq('id',id);if(error)throw new Error('تحديث '+p.name+': '+error.message);upd++;}
+        else if(!id){ins.push({tournament_id:tid,team_id:t,name:p.name,full_name_ar:p.name,...row});exKey.set(t+'|'+norm(p.name),'new');}
       }
       for(let i=0;i<ins.length;i+=100){const {error}=await sb.from('players').insert(ins.slice(i,i+100));if(error)throw new Error('إضافة اللاعبين: '+error.message);}
-      log(`اللاعبون والجهاز الفني: ${ins.length} جديد، ${upd} محدَّث`);
-      // اسم المدرب والإداري على بطاقة الفريق
-      for(const [k,t] of teamId){const list=P.people.filter(p=>norm(p.team)===k);if(!list.length)continue;
-        const coach=list.find(p=>p.role==='coach')?.name,man=list.find(p=>p.role==='admin')?.name;
-        if(coach||man)await sb.from('teams').update({...(coach?{coach_name:coach}:{}),...(man?{manager_name:man}:{})}).eq('id',t);}
+      log(`اللاعبون: ${ins.length} جديد، ${upd} محدَّث`);
     }
+    let staff=0;
+    for(const [k,t] of teamId){const list=P.people.filter(p=>norm(p.team)===k);if(!list.length)continue;
+      const c=list.find(p=>p.role==='coach'),a=list.find(p=>p.role==='admin');
+      const row={...(c?{coach_name:c.name,...(c.nat?{coach_nationality:c.nat}:{}),...(c.photo?{coach_photo_url:c.photo}:{})}:{}),
+                 ...(a?{manager_name:a.name,submitted_by_name:a.name,...(a.nat?{manager_nationality:a.nat}:{}),...(a.photo?{admin_photo_url:a.photo}:{})}:{})};
+      if(Object.keys(row).length){const {error}=await sb.from('teams').update(row).eq('id',t);if(error)throw new Error('الجهاز الفني: '+error.message);staff++;}}
+    if(staff)log(`المدرب والإداري: سُجّلا على بطاقة ${staff} فريق`);
     // 3) المباريات (تُطابق برقم المباراة)
     if(P.matches.length){
       const {data:exM}=await sb.from('matches').select('id,match_no,status').eq('tournament_id',tid);
@@ -339,7 +345,12 @@ async function standings(tid){
   const phase=(ms||[]).filter(m=>m.round_name==='group'||m.stage_code==='league');
   phase.filter(m=>m.status==='completed').forEach(m=>{const h=st[m.home_team_id],a=st[m.away_team_id];if(!h||!a)return;const hs=m.home_score||0,as=m.away_score||0;
     h.p++;a.p++;h.gf+=hs;a.gf+=as;h.gd+=hs-as;a.gd+=as-hs;if(hs>as)h.pts+=3;else if(as>hs)a.pts+=3;else{h.pts++;a.pts++;}});
-  const sorter=(x,y)=>y.pts-x.pts||y.gd-x.gd||y.gf-x.gf||String(x.t.name_ar||x.t.name).localeCompare(String(y.t.name_ar||y.t.name));
+  // نفس قواعد جدول الترتيب العام: النقاط، الفارق، الأهداف، المواجهة المباشرة، اللعب النظيف، ثم أبجديًا
+  const {data:cards}=await sb.from('match_events').select('team_id,event_type').eq('tournament_id',tid).in('event_type',['yellow_card','red_card']);
+  (cards||[]).forEach(e=>{const s=st[e.team_id];if(s)s.fp=(s.fp||0)+(e.event_type==='red_card'?3:1);});
+  const done=phase.filter(m=>m.status==='completed');
+  const h2h=(a,b)=>{let pa=0,pb=0,gd=0;done.filter(m=>(m.home_team_id===a&&m.away_team_id===b)||(m.home_team_id===b&&m.away_team_id===a)).forEach(m=>{const ah=m.home_team_id===a,as=ah?m.home_score:m.away_score,bs=ah?m.away_score:m.home_score;gd+=as-bs;if(as>bs)pa+=3;else if(as<bs)pb+=3;else{pa++;pb++;}});return pa!==pb?pb-pa:-gd;};
+  const sorter=(x,y)=>y.pts-x.pts||y.gd-x.gd||y.gf-x.gf||h2h(x.t.id,y.t.id)||(x.fp||0)-(y.fp||0)||String(x.t.name_ar||x.t.name||'').localeCompare(String(y.t.name_ar||y.t.name||''),'ar');
   const all=Object.values(st).sort(sorter);const byGroup={};all.forEach(s=>{if(s.t.group_code)(byGroup[s.t.group_code]??=[]).push(s);});
   const phaseDone=phase.length>0&&phase.every(m=>m.status==='completed');
   return {all,byGroup,ms:ms||[],phaseDone,phaseLeft:phase.filter(m=>m.status!=='completed').length};

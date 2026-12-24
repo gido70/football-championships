@@ -1867,8 +1867,8 @@ async function fetchReportData(){
   REPORT_ACCENT='#c9a84c';
   REPORT_FONT=(tour?.report_font||'Tajawal').replace(/[^\p{L}\p{N}\s,_-]/gu,'').trim()||'Tajawal';
   const {data:events}=await sb.from('match_events').select('event_type,minute').eq('match_id',cur.id).eq('event_type','goal').order('minute');
-  const hName=cur.ht?.name_ar||cur.ht?.name||'الفريق الأول';
-  const aName=cur.at?.name_ar||cur.at?.name||'الفريق الثاني';
+  const hName=cur.ht?.name_ar||cur.ht?.name||hTeam?.name_ar||hTeam?.name||'الفريق الأول';
+  const aName=cur.at?.name_ar||cur.at?.name||aTeam?.name_ar||aTeam?.name||'الفريق الثاني';
   const hLineup=(hRoster||[]).sort((a,b)=>(a.number||99)-(b.number||99));
   const aLineup=(aRoster||[]).sort((a,b)=>(a.number||99)-(b.number||99));
   let matchNo=cur.match_no;

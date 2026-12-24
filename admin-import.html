@@ -590,7 +590,7 @@ async function startImport() {
 
   for (const teamName of teamNames) {
     const { data: existing, error: findErr } = await sb.from('teams')
-      .select('id').eq('tournament_id', tournId).eq('name', teamName).limit(1);
+      .select('id').eq('tournament_id', tournId).or(`name.eq."${teamName.replace(/"/g,'')}",name_ar.eq."${teamName.replace(/"/g,'')}"`).limit(1);
     if (findErr) { log(`خطأ بالبحث عن "${teamName}": ${findErr.message}`, 'err'); continue; }
 
     if (existing && existing[0]) {
@@ -598,7 +598,7 @@ async function startImport() {
       log(`↺ فريق موجود مسبقاً: ${teamName}`, 'ok');
     } else {
       const { data: inserted, error: insErr } = await sb.from('teams')
-        .insert({ tournament_id: tournId, name: teamName }).select('id');
+        .insert({ tournament_id: tournId, name: teamName, name_ar: teamName }).select('id');
       if (insErr) { log(`خطأ في إنشاء الفريق "${teamName}": ${insErr.message}`, 'err'); continue; }
       if (inserted && inserted[0]) {
         teamIdMap[teamName] = inserted[0].id;
@@ -632,15 +632,26 @@ async function startImport() {
     }
   }
 
-  let playersDone = 0, playersSkipped = 0;
+  // المدرب والإداري يُسجَّلان على بطاقة الفريق (مثل استيراد Word) وليس كلاعبين
+  const isStaff = r => /مدرب|[اإ]داري|مدير/.test(String(r.role||''));
+  for (const r of allData.filter(isStaff)) {
+    const tid = teamIdMap[r.team]; if (!tid || !r.name) continue;
+    const row = /مدرب/.test(r.role) ? { coach_name: r.name, ...(r.photo_url?{coach_photo_url:r.photo_url}:{}) } : { manager_name: r.name, submitted_by_name: r.name, ...(r.photo_url?{admin_photo_url:r.photo_url}:{}) };
+    const { error } = await sb.from('teams').update(row).eq('id', tid);
+    log(error ? `خطأ في حفظ ${r.name}: ${error.message}` : `✓ ${r.role}: ${r.name} (${r.team})`, error ? 'err' : 'ok');
+  }
+  let playersDone = 0, playersSkipped = 0, playersNoTeam = 0;
   const toInsert = allData.filter(r => {
     const tid = teamIdMap[r.team] || null;
     const nm = (r.name || '').trim().toLowerCase();
     const key = tid + '|' + nm;
+    if (isStaff(r)) return false;
+    if (!tid) { playersNoTeam++; return false; } // فريق فشل إنشاؤه: لا ننشئ لاعبًا يتيمًا
     if (tid && nm && existingKey.has(key)) { playersSkipped++; return false; }
     if (tid && nm) existingKey.add(key); // منع تكرار داخل نفس الملف أيضاً
     return true;
   });
+  if (playersNoTeam) log(`⛔ ${playersNoTeam} سجل بلا فريق صالح لم يُستورد (راجع أخطاء الفرق أعلاه)`, 'err');
   if (playersSkipped) log(`⏭️ تخطّي ${playersSkipped} لاعب موجود مسبقاً بنفس الاسم والفريق (لا تكرار)`, 'warn');
 
   const batchSize = 50;
@@ -652,7 +663,7 @@ async function startImport() {
       full_name_ar: r.name,
       number: r.number || null,
       nationality: r.nationality || null,
-      role: roleMap[r.role] || 'player_resident',
+      role: roleMap[String(r.role||'').trim()] || roleMap[String(r.role||'').trim().replace(/^ا/,'إ')] || (/مدرب/.test(r.role||'')?'coach':/[اإ]داري|مدير/.test(r.role||'')?'admin':/زائر/.test(r.role||'')?'player_visitor':'player_resident'),
       jersey_photo_url: r.photo_url || null,
     }));
 

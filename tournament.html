@@ -668,7 +668,7 @@ async function generateAutoBulletin(){
     }
   }
   // 3) الهداف الحالي (إن وُجد إسناد لاعب حقيقي لأي هدف)
-  const {data:goalEvents}=await sb.from('match_events').select('player_id,player:players(full_name_ar,name)').eq('tournament_id',TID).eq('event_type','goal').or('event_subtype.neq.own_goal,event_subtype.is.null').not('player_id','is',null);
+  const {data:goalEvents}=await sb.from('match_events').select('player_id,player:players!match_events_player_id_fkey(full_name_ar,name)').eq('tournament_id',TID).eq('event_type','goal').or('event_subtype.neq.own_goal,event_subtype.is.null').not('player_id','is',null);
   if(goalEvents?.length){
     const cnt={};goalEvents.forEach(e=>{const n=e.player?.full_name_ar||e.player?.name;if(n)cnt[n]=(cnt[n]||0)+1;});
     const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
@@ -1250,6 +1250,17 @@ async function loadStandings(){
   document.getElementById('stWrap').innerHTML=html;
 }
 
+// دقيقة المباراة المباشرة من حقول الساعة (لا يوجد عمود match_minute في الجدول)
+function liveMinuteLabel(m){
+  if(!m)return '';
+  if(m.current_half===5)return 'ترجيح';
+  if(m.is_paused)return 'استراحة';
+  if(!m.phase_started_at)return '';
+  const hl=m.half_length_minutes||45,h=m.current_half||1;
+  const base={1:0,2:hl,3:hl*2,4:hl*2+15}[h]||0,len={1:hl,2:hl,3:15,4:15}[h]||hl;
+  const el=Math.max(1,Math.floor((Date.now()-new Date(m.phase_started_at).getTime())/60000)+1);
+  return (el>len?(base+len)+'+'+(el-len):String(base+el))+"'";
+}
 function rounds0(ms){const o={};(ms||[]).forEach(m=>{o[m.round_name||'group']=1;});return o;}
 async function loadMatches(){
   // العلاقة نفسها المستخدمة في صفحة المباراة؛ تعيد الاسم والشعار حتى إذا كان
@@ -1257,7 +1268,7 @@ async function loadMatches(){
   let matches,matchesError;
   try{
     ({data:matches,error:matchesError}=await withTimeout(sb.from('matches')
-      .select('id,status,match_date,match_time,round_name,match_no,home_team_id,away_team_id,home_slot,away_slot,home_score,away_score,match_minute,ht:teams!matches_home_team_id_fkey(id,name,name_ar,primary_color,secondary_color),at:teams!matches_away_team_id_fkey(id,name,name_ar,primary_color,secondary_color)')
+      .select('id,status,match_date,match_time,round_name,match_no,home_team_id,away_team_id,home_slot,away_slot,home_score,away_score,current_half,is_paused,phase_started_at,half_length_minutes,ht:teams!matches_home_team_id_fkey(id,name,name_ar,primary_color,secondary_color),at:teams!matches_away_team_id_fkey(id,name,name_ar,primary_color,secondary_color)')
       .eq('tournament_id',TID).order('match_no')));
     // مسار احتياطي فقط إذا تعذّر توسيع العلاقة لأي سبب.
     if(matchesError){
@@ -1317,7 +1328,7 @@ async function loadMatches(){
           <div class="mt"><div class="mt-badge" data-team-logo="${m.home_team_id}" data-nav-target="team.html?id=${m.home_team_id}" role="link" tabindex="0" title="فتح صفحة ${hName}" style="background:linear-gradient(135deg,${hColor} 50%,${ht.secondary_color||hColor} 50%)" onclick="event.preventDefault();event.stopPropagation();location.href=window.TournamentScope?.scopedUrl('team.html?id=${m.home_team_id}')||'team.html?id=${m.home_team_id}'" onkeydown="if(event.key===\'Enter\'){event.preventDefault();event.stopPropagation();window.PublicNavigation?.remember(window.TournamentScope?.scopedUrl('team.html?id=${m.home_team_id}')||'team.html?id=${m.home_team_id}');location.href=window.TournamentScope?.scopedUrl('team.html?id=${m.home_team_id}')||'team.html?id=${m.home_team_id}'}">${hBadgeInner}</div><div class="mt-name">${hName}</div><div class="mt-score">${d||lv?m.home_score??0:'–'}</div></div>
           <div class="ms">
             <div class="ms-sep">:</div>
-            ${lv?`<div class="ms-sub" style="color:#D85A30">${m.match_minute||0}'</div>`:`<div class="ms-sub">${m.match_time||''}</div>`}
+            ${lv?`<div class="ms-sub" style="color:#D85A30">${liveMinuteLabel(m)||'مباشر'}</div>`:`<div class="ms-sub">${m.match_time||''}</div>`}
           </div>
           <div class="mt"><div class="mt-badge" data-team-logo="${m.away_team_id}" data-nav-target="team.html?id=${m.away_team_id}" role="link" tabindex="0" title="فتح صفحة ${aName}" style="background:linear-gradient(135deg,${aColor} 50%,${at.secondary_color||aColor} 50%)" onclick="event.preventDefault();event.stopPropagation();location.href=window.TournamentScope?.scopedUrl('team.html?id=${m.away_team_id}')||'team.html?id=${m.away_team_id}'" onkeydown="if(event.key===\'Enter\'){event.preventDefault();event.stopPropagation();window.PublicNavigation?.remember(window.TournamentScope?.scopedUrl('team.html?id=${m.away_team_id}')||'team.html?id=${m.away_team_id}');location.href=window.TournamentScope?.scopedUrl('team.html?id=${m.away_team_id}')||'team.html?id=${m.away_team_id}'}">${aBadgeInner}</div><div class="mt-name">${aName}</div><div class="mt-score">${d||lv?m.away_score??0:'–'}</div></div>
         </div>

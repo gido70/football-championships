@@ -691,7 +691,7 @@ async function exportNationalitiesWord(){
 async function getPenaltyData(){
   const matches=await getMatches();
   const mids=matches.map(m=>m.id);
-  const {data:scored}=await sb.from('match_events').select('*,player:players(name,full_name_ar,number)').in('match_id',mids).eq('event_type','goal').eq('event_subtype','penalty');
+  const {data:scored}=await sb.from('match_events').select('*,player:players!match_events_player_id_fkey(name,full_name_ar,number)').in('match_id',mids).eq('event_type','goal').eq('event_subtype','penalty');
   const {data:missed}=await sb.from('match_penalties_missed').select('*,player:players(name,full_name_ar,number)').in('match_id',mids);
   return {matches,scored:scored||[],missed:missed||[]};
 }
@@ -1071,7 +1071,7 @@ function escS(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 async function printOfficialStandings(){
   setMsg('⏳ جاري التجهيز...');
   const {groups,teams}=await getGroupReportData();
-  const {data:tour}=await sb.from('tournaments').select('name_ar,name,committee_logo_url,cup_logo_url,logo_url,report_color,report_header_image_url,show_committee_logo,show_cup_logo').eq('id',TID).single();
+  const {data:tour}=await sb.from('tournaments').select('name,committee_logo_url,cup_logo_url,logo_url,report_color,report_header_image_url,show_committee_logo,show_cup_logo').eq('id',TID).single();
   const tourName=tour?.name_ar||tour?.name||TNAME;
   const c1=tour?.show_committee_logo!==false?tour?.committee_logo_url:null, c2=tour?.show_cup_logo!==false?(tour?.cup_logo_url||tour?.logo_url):null;
   const themeColor=tour?.report_color||'#1a5c3a';

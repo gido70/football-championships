@@ -104,7 +104,7 @@ async function load(){
   backLink.href=tournamentBack;
   backLink.removeAttribute('onclick');
   window.PublicNavigation?.configureBack(backLink,tournamentBack,'البطولة');
-  const {data:t}=await sb.from('tournaments').select('name,name_ar,season_label,primary_color,secondary_color,logo_url,cup_logo_url').eq('id',TID).single();
+  const {data:t}=await sb.from('tournaments').select('name,season_label,primary_color,secondary_color,logo_url,cup_logo_url').eq('id',TID).single();
   window.TournamentScope?.applyTournamentTheme(t);
   document.getElementById('tourName').textContent=(t?.name_ar||t?.name||'')+' — الفيديوهات';MODERN_TITLES=!String(t?.season_label||'').includes('2026');
 

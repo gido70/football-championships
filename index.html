@@ -358,6 +358,18 @@ img{display:block}
 <script src="supabase-config.js"></script>
 <script src="tournament-scope.js?v=20260914-2"></script>
 <script>
+// دقيقة المباراة المباشرة من حقول الساعة (لا يوجد عمود match_minute في الجدول)
+function liveMinuteLabel(m){
+  if(!m)return '';
+  if(m.current_half===5)return 'ترجيح';
+  if(m.is_paused)return 'استراحة';
+  if(!m.phase_started_at)return '';
+  const hl=m.half_length_minutes||45,h=m.current_half||1;
+  const base={1:0,2:hl,3:hl*2,4:hl*2+15}[h]||0,len={1:hl,2:hl,3:15,4:15}[h]||hl;
+  const el=Math.max(1,Math.floor((Date.now()-new Date(m.phase_started_at).getTime())/60000)+1);
+  return (el>len?(base+len)+'+'+(el-len):String(base+el))+"'";
+}
+
 let sb=null;
 function showStartupError(){
   ['sT','sTm','sP','sM'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='!';});
@@ -438,7 +450,7 @@ async function loadLive(){
         </div>
         <div class="sb-score-wrap">
           <div class="sb-score"><span>${m.home_score??0}</span><span class="sb-sep">:</span><span>${m.away_score??0}</span></div>
-          <div class="sb-min">${m.match_minute?m.match_minute+"'":'مباشر'}</div>
+          <div class="sb-min">${liveMinuteLabel(m)||'مباشر'}</div>
         </div>
         <div class="sb-team">
           <div class="sb-circle" style="background:${teamBg(ac,ac2)}">${ini(an)}</div>

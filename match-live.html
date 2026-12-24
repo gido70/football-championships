@@ -839,7 +839,7 @@ async function init(){
 
   loadMatchTicker(m);
 
-  const rl={group:'دور المجموعات',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مباراة المركز الثالث',final:'النهائي'};
+  const rl={group:'دور المجموعات',playoff:'الملحق',round_of_16:'دور الـ16',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مباراة المركز الثالث',final:'النهائي'};
   document.getElementById('roundLbl').textContent=rl[m.round_name]||m.round_name||'';
 
   const sl=document.getElementById('statusLbl');
