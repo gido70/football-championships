@@ -54,6 +54,30 @@ select,input:not([type=color]),textarea{font-family:"Tajawal",sans-serif!importa
 .badge-archived{background:rgba(255,255,255,.05);color:#b7c6dc}
 .btn-edit{background:rgba(78,161,255,.15)!important;border-color:#4ea1ff!important;color:#4ea1ff!important;font-size:13px!important;padding:7px 14px!important}
 .btn-go{background:linear-gradient(135deg,#34d399,#059669)!important;font-size:13px!important;padding:7px 14px!important}
+
+.v37-tools{margin-top:14px;padding:14px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(255,255,255,.03)}
+.v37-h{font-size:14px;font-weight:800;color:#eef5ff;margin-bottom:8px}
+.v37-note{font-size:12.5px;color:#b7c6dc;line-height:1.7;margin:0 0 10px}
+.v37-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.v37-btn{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:10px 14px;font:800 13px Tajawal,sans-serif;cursor:pointer}
+.v37-msg{font-size:12.5px;color:#9fe3c8}
+.v37-swatches{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.v37-swatches button{width:38px;height:38px;border-radius:10px;border:2px solid rgba(255,255,255,.35);cursor:pointer}
+.v37-presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.v37-presets button{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#eef5ff;font:700 12.5px Tajawal,sans-serif;cursor:pointer;text-align:start}
+.v37-presets button.on{border-color:#ffd54f;box-shadow:0 0 0 2px rgba(255,213,79,.35)}
+.v37-presets i{flex:none;width:34px;height:34px;border-radius:9px;display:block}
+.v37-mini{border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.15);max-width:380px}
+.v37-mini-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:10px}
+.v37-mini-btn{font-size:11px;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:5px 8px;background:rgba(255,255,255,.1)}
+.v37-mini-brand{display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff}
+.v37-mini-brand img{height:46px;max-width:90px;object-fit:contain}
+.v37-mini-brand b{font-family:Amiri,serif;font-size:16px}
+.v37-mini-card{margin:0 10px 12px;padding:10px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;text-align:center}
+.v37-mini-card small{display:block;font-weight:800;margin-bottom:6px}
+.v37-mini-count{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.v37-mini-count i{font-style:normal;font-weight:800;font-size:18px;background:rgba(255,255,255,.1);border-radius:9px;padding:4px 0}
+.v37-mini-cta{display:inline-block;border-radius:999px;padding:5px 14px;font-weight:800;font-size:12px}
 </style>
 </head>
 <body>
@@ -244,6 +268,21 @@ select,input:not([type=color]),textarea{font-family:"Tajawal",sans-serif!importa
           <input id="secondary_color" type="color" value="#c9a84c" style="height:46px;cursor:pointer" oninput="updatePreview()">
         </div>
       </div>
+      <!-- V0.37.2: ألوان متناسقة + استخراج الألوان من الشعار + معاينة التصور الجديد -->
+      <div class="v37-tools">
+        <div class="v37-h">🪄 ألوان البطولة من الشعار</div>
+        <p class="v37-note">ارفع شعار الكأس في الأعلى: تُستخرج ألوانه وتُطبَّق تلقائيًا، وتُزال الخلفية البيضاء ليظهر الشعار في ترويسة البطولة. للشعار الحالي اضغط الزر.</p>
+        <div class="v37-row"><button type="button" class="v37-btn" onclick="v37FromCurrentLogo()">🎯 خذ الألوان من شعار الكأس الحالي</button><span id="v37LogoMsg" class="v37-msg"></span></div>
+        <div id="v37Swatches" class="v37-swatches"></div>
+        <div class="v37-h" style="margin-top:14px">🎨 ألوان متناسقة جاهزة</div>
+        <div id="v37Presets" class="v37-presets"></div>
+        <div class="v37-h" style="margin-top:14px">👁️ كيف ستظهر صفحة البطولة</div>
+        <div id="v37Mini" class="v37-mini">
+          <div class="v37-mini-top"><span class="v37-mini-btn">البطولات</span><span class="v37-mini-brand"><img id="v37MiniLogo" alt=""><b id="v37MiniName">اسم البطولة</b></span><span class="v37-mini-btn">⤴</span></div>
+          <div class="v37-mini-card"><small>المباراة القادمة</small><div class="v37-mini-count"><i>05</i><i>12</i><i>40</i><i>09</i></div><span class="v37-mini-cta">توقّع النتيجة</span></div>
+        </div>
+        <p class="v37-note">لا تنسَ الضغط على «حفظ» بعد اختيار الألوان.</p>
+      </div>
     </div>
 
     <div class="form-grid" style="margin-top:10px">
@@ -373,8 +412,9 @@ function updatePreview(){
 
 // رفع الصورة لـ Supabase Storage
 async function handleUpload(input,type){
-  const file=input.files[0];
+  let file=input.files[0];
   if(!file) return;
+  if(type==='cup') file=await v37PrepareLogo(file);
 
   const statusEl=document.getElementById(type+'-status');
   const previewEl=document.getElementById(type+'-preview');
@@ -395,6 +435,7 @@ async function handleUpload(input,type){
       document.getElementById('idCupLogo').src=e.target.result;
       document.getElementById('idCupLogo').style.display='block';
       document.getElementById('idCupPh').style.display='none';
+      try{v37Mini()}catch(_){}
     } else if(type==='committee'){
       document.getElementById('committee_logo_url').value=e.target.result;
       document.getElementById('idComLogo').src=e.target.result;
@@ -420,6 +461,7 @@ async function handleUpload(input,type){
     document.getElementById(type==='bg'?'bg_image_url':type==='cup'?'cup_logo_url':type==='committee'?'committee_logo_url':'report_header_image_url').value=u.publicUrl;
     statusEl.textContent='✅ تم';
     statusEl.style.color='#34d399';
+    try{v37Mini()}catch(_){}
   } catch(e){
     statusEl.textContent='⚠️ محفوظ محلياً';
     statusEl.style.color='#ffd54f';
@@ -482,6 +524,7 @@ async function editTour(id){
   document.getElementById('youtube_url').value=r.youtube_url||'';
   if(r.primary_color) document.getElementById('primary_color').value=r.primary_color;
   if(r.secondary_color) document.getElementById('secondary_color').value=r.secondary_color;
+  setTimeout(()=>{try{v37Mini()}catch(_){}},50);
   document.getElementById('logo_layout').value=r.logo_layout||'normal';
   document.getElementById('hide_logo_overlay').checked=!!r.hide_logo_overlay;
   document.getElementById('show_committee_logo').checked=r.show_committee_logo!==false;
@@ -776,6 +819,101 @@ if('serviceWorker' in navigator){
   });
   navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload());
 }
+
+// ===== V0.37.2: الهوية من الشعار + ألوان متناسقة =====
+const V37_PRESETS=[
+ ['ليل الملعب والذهبي','#0d1e35','#c9a84c'],['الفيروزي والذهبي','#0f4c5c','#e1bc68'],['أخضر الملعب','#14532d','#d9b45a'],
+ ['العنابي والذهبي','#5c1a2b','#e2b659'],['الأزرق الملكي والفضي','#1e3a8a','#cbd5e1'],['الكحلي والسماوي','#153b5b','#7fafc4'],
+ ['البنفسجي والذهبي','#3b2366','#e6c068'],['الرملي والبني','#5b4630','#e9cf96'],['الأحمر والأبيض','#8a1c1c','#f3f4f6'],['الأسود والذهبي الهادئ','#1f2933','#d4b36a']];
+const v37hex=c=>'#'+c.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+const v37rgb=h=>{h=String(h).replace('#','');return [0,2,4].map(i=>parseInt(h.substr(i,2),16))};
+const v37lum=c=>{const a=c.map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*a[0]+.7152*a[1]+.0722*a[2]};
+const v37sat=c=>{const mx=Math.max(...c),mn=Math.min(...c);return mx===0?0:(mx-mn)/mx};
+const v37mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+function v37Extract(canvas){
+  const ctx=canvas.getContext('2d');const {width:w,height:h}=canvas;const d=ctx.getImageData(0,0,w,h).data;const bins={};
+  const step=Math.max(1,Math.floor(Math.sqrt(w*h/20000)));
+  for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){const i=(y*w+x)*4;if(d[i+3]<140)continue;const c=[d[i],d[i+1],d[i+2]];const L=v37lum(c);if(L>.88)continue;
+    const k=(c[0]>>4)+'-'+(c[1]>>4)+'-'+(c[2]>>4);const b=bins[k]||(bins[k]={n:0,r:0,g:0,b:0});b.n++;b.r+=c[0];b.g+=c[1];b.b+=c[2];}
+  return Object.values(bins).sort((a,b)=>b.n-a.n).slice(0,12).map(b=>[b.r/b.n,b.g/b.n,b.b/b.n]);
+}
+function v37Pair(cols){
+  if(!cols.length)return null;
+  const colorful=cols.filter(c=>v37sat(c)>.25);
+  // الأساسي: أغمق لون غني، يُعتّم حتى يناسب الخلفية
+  let p=(colorful.filter(c=>v37lum(c)<.25)[0])||colorful[0]||cols[0];
+  while(v37lum(p)>.09)p=v37mix(p,[8,20,32],.25);
+  // الثانوي: أكثر لون حيوية وتباينًا مع الأساسي
+  let s=(colorful.filter(c=>v37lum(c)>.18).sort((a,b)=>v37sat(b)*(v37lum(b)+.2)-v37sat(a)*(v37lum(a)+.2))[0])||[201,168,76];
+  while(v37lum(s)<.3)s=v37mix(s,[255,255,255],.2);
+  return [v37hex(p),v37hex(s)];
+}
+function v37Apply(p,s,label){
+  document.getElementById('primary_color').value=p;document.getElementById('secondary_color').value=s;
+  updatePreview();v37Mini();
+  document.querySelectorAll('#v37Presets button').forEach(b=>b.classList.toggle('on',b.dataset.p===p&&b.dataset.s===s));
+  if(label)setMsg('🎨 '+label+' — اضغط «حفظ» لاعتمادها','ok');
+}
+function v37Mini(){
+  const p=document.getElementById('primary_color').value,s=document.getElementById('secondary_color').value;
+  const mini=document.getElementById('v37Mini');if(!mini)return;
+  mini.style.background=`linear-gradient(180deg,color-mix(in srgb,${p} 22%,#3a7391),color-mix(in srgb,${p} 30%,#26546f))`;
+  const cta=mini.querySelector('.v37-mini-cta');cta.style.background=s;cta.style.color=v37lum(v37rgb(s))>.4?'#10202c':'#fff';
+  document.getElementById('v37MiniName').textContent=document.getElementById('name')?.value||'اسم البطولة';
+  const lg=document.getElementById('cup_logo_url').value;const im=document.getElementById('v37MiniLogo');if(lg){im.src=lg;im.style.display=''}else im.style.display='none';
+}
+function v37Swatches(cols){
+  const box=document.getElementById('v37Swatches');if(!box)return;
+  box.innerHTML=cols.slice(0,8).map(c=>`<button type="button" title="${v37hex(c)}" style="background:${v37hex(c)}" data-c="${v37hex(c)}"></button>`).join('')+(cols.length?'<span class="v37-msg" style="align-self:center">اضغط لونًا مرة ليصبح الثانوي، ومرتين ليصبح الأساسي</span>':'');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('#v37Swatches button');if(!b)return;document.getElementById('secondary_color').value=b.dataset.c;updatePreview();v37Mini();});
+document.addEventListener('dblclick',e=>{const b=e.target.closest('#v37Swatches button');if(!b)return;let c=v37rgb(b.dataset.c);while(v37lum(c)>.09)c=v37mix(c,[8,20,32],.25);document.getElementById('primary_color').value=v37hex(c);updatePreview();v37Mini();});
+function v37LoadImg(src,cors){return new Promise((res,rej)=>{const im=new Image();if(cors)im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=rej;im.src=src;})}
+function v37Canvas(im,max=600){const r=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*r));c.height=Math.max(1,Math.round(im.naturalHeight*r));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c;}
+// إزالة الخلفية الموحّدة (البيضاء غالبًا) بالتعبئة من الحواف ثم قصّ الفراغ
+function v37RemoveBg(c){
+  const ctx=c.getContext('2d'),w=c.width,h=c.height,img=ctx.getImageData(0,0,w,h),d=img.data;
+  const px=(x,y)=>{const i=(y*w+x)*4;return [d[i],d[i+1],d[i+2],d[i+3]]};
+  const corners=[px(0,0),px(w-1,0),px(0,h-1),px(w-1,h-1)];
+  if(corners.some(k=>k[3]<250))return false;
+  const ref=corners[0];const dist=k=>Math.abs(k[0]-ref[0])+Math.abs(k[1]-ref[1])+Math.abs(k[2]-ref[2]);
+  if(corners.some(k=>dist(k)>45))return false;
+  const seen=new Uint8Array(w*h),st=[];for(let x=0;x<w;x++){st.push(x,0,x,h-1)}for(let y=0;y<h;y++){st.push(0,y,w-1,y)}
+  let removed=0;
+  while(st.length){const y=st.pop(),x=st.pop();if(x<0||y<0||x>=w||y>=h)continue;const k=y*w+x;if(seen[k])continue;seen[k]=1;const i=k*4;
+    const dd=Math.abs(d[i]-ref[0])+Math.abs(d[i+1]-ref[1])+Math.abs(d[i+2]-ref[2]);if(dd>90)continue;
+    d[i+3]=dd<55?0:Math.round(255*(dd-55)/35);removed++;st.push(x+1,y,x-1,y,x,y+1,x,y-1);}
+  if(removed<w*h*.08)return false;
+  ctx.putImageData(img,0,0);
+  let x0=w,y0=h,x1=0,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  if(x1<=x0||y1<=y0)return false;
+  const t=document.createElement('canvas');t.width=x1-x0+1;t.height=y1-y0+1;t.getContext('2d').drawImage(c,x0,y0,t.width,t.height,0,0,t.width,t.height);
+  c.width=t.width;c.height=t.height;c.getContext('2d').drawImage(t,0,0);return true;
+}
+async function v37PrepareLogo(file){
+  try{
+    const url=URL.createObjectURL(file);const im=await v37LoadImg(url);const c=v37Canvas(im,700);URL.revokeObjectURL(url);
+    const cleaned=/png|svg|webp/i.test(file.type)?false:v37RemoveBg(c);
+    const cols=v37Extract(c);v37Swatches(cols);const pair=v37Pair(cols);
+    if(pair)v37Apply(pair[0],pair[1],'أُخذت الألوان من الشعار'+(cleaned?' وأُزيلت خلفيته':''));
+    document.getElementById('v37LogoMsg').textContent=cleaned?'✅ أُزيلت الخلفية وصار الشعار شفافًا':'✅ أُخذت الألوان من الشعار';
+    if(!cleaned)return file;
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    return new File([blob],'cup_logo.png',{type:'image/png'});
+  }catch(_){return file}
+}
+async function v37FromCurrentLogo(){
+  const src=document.getElementById('cup_logo_url').value;const msg=document.getElementById('v37LogoMsg');
+  if(!src){msg.textContent='ارفع شعار الكأس أولًا';return}
+  try{const im=await v37LoadImg(src,true);const c=v37Canvas(im,500);const cols=v37Extract(c);v37Swatches(cols);const pair=v37Pair(cols);
+    if(pair){v37Apply(pair[0],pair[1],'أُخذت الألوان من الشعار الحالي');msg.textContent='✅ تم'}else msg.textContent='لم أجد ألوانًا واضحة في الشعار';}
+  catch(_){msg.textContent='تعذّر قراءة الشعار الحالي — ارفعه من جديد'}
+}
+(function(){const box=document.getElementById('v37Presets');if(!box)return;
+  box.innerHTML=V37_PRESETS.map(([n,p,s])=>`<button type="button" data-p="${p}" data-s="${s}"><i style="background:linear-gradient(135deg,${p} 55%,${s} 55%)"></i>${n}</button>`).join('');
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)v37Apply(b.dataset.p,b.dataset.s,'اخترت «'+b.textContent.trim()+'»')});
+  ['primary_color','secondary_color','name'].forEach(id=>document.getElementById(id)?.addEventListener('input',v37Mini));
+  setTimeout(v37Mini,800);})();
 </script>
 </body>
 </html>

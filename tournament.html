@@ -1094,7 +1094,13 @@ async function loadTournament(){
   const appTitle=document.getElementById('appTitle');if(appTitle)appTitle.content=appName;
   document.getElementById('navName').textContent=name;
   const navLogo=document.querySelector('.platform-mini-logo');
-  if(navLogo)navLogo.src=TOURNAMENT_HEADER_ICONS[TID]||t.cup_logo_url||t.logo_url||'icon-app.png';
+  // V0.37.2: شعار الترويسة من «إعدادات البطولة» إذا كان شفافًا (PNG/SVG/WebP)، وإلا الشعار الافتراضي
+  const v37Logo=t.cup_logo_url||t.logo_url||'';
+  const v37Transparent=/\.(png|svg|webp)(\?|$)/i.test(v37Logo);
+  if(navLogo){
+    navLogo.src=(v37Transparent?v37Logo:'')||TOURNAMENT_HEADER_ICONS[TID]||v37Logo||'icon-app.png';
+    if(v37Transparent&&/أبطال أوروبا|دوري الأبطال|champions league/i.test(name))navLogo.style.filter='brightness(0) invert(1) drop-shadow(0 4px 10px rgba(0,0,0,.25))';
+  }
   document.getElementById('installBannerText').textContent='📲 ثبّت '+name+' كتطبيق مستقل على هاتفك';
   if(t.public_notice){
     const nEl=document.getElementById('scopeNotice');
