@@ -478,30 +478,18 @@ table.st tr.po .pos::before{content:"";position:absolute;inset-inline-start:0;to
 .pnum{position:absolute;bottom:-4px;inset-inline-start:-4px;color:#fff;border-radius:8px;font-size:11px;font-weight:700;padding:0 5px;border:2px solid var(--surface)}
 .inj{color:var(--live);font-size:12px}
 .menu-list a{display:block;text-align:start;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2);min-height:56px;text-decoration:none;color:var(--ink)}
-/* بطاقات اللاعبين: لاعب واحد بحضور ثلاثي الأبعاد، تُسحب للتالي */
-.pcards{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:8px 14px 18px;scrollbar-width:none;perspective:1000px}
-.pcards::-webkit-scrollbar{display:none}
-.pcard{scroll-snap-align:center;flex:0 0 74%;max-width:290px;border:0;border-radius:26px;padding:18px 14px 14px;color:#fff;position:relative;overflow:hidden;text-align:center;cursor:pointer;font:inherit;
-  background:radial-gradient(120% 80% at 80% 0%,color-mix(in srgb,var(--tc) 85%,#ffffff 8%) 0,color-mix(in srgb,var(--tc) 55%,var(--brand)) 55%,var(--brand) 100%);
-  box-shadow:0 2px 0 rgba(255,255,255,.18) inset,0 20px 34px rgba(0,0,0,.38),0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent);transform:rotateY(-5deg) rotateX(2deg);transition:transform .25s}
-.pcard:active{transform:scale(.98)}
-.pcard::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 22px);pointer-events:none}
-.pcard::after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--accent) 35%,transparent);left:-110px;bottom:-140px;pointer-events:none}
-.pc-num{position:absolute;top:10px;inset-inline-start:16px;font-size:46px;font-weight:700;line-height:1;color:color-mix(in srgb,var(--accent) 80%,#fff);text-shadow:0 4px 12px rgba(0,0,0,.4)}
-.pc-photo{position:relative;z-index:1;display:block;width:150px;height:172px;margin:4px auto 12px;border-radius:24px;overflow:hidden;background:rgba(255,255,255,.12);
-  box-shadow:0 16px 26px rgba(0,0,0,.4),0 0 0 3px rgba(255,255,255,.9),0 0 0 7px color-mix(in srgb,var(--accent) 75%,transparent);transform:translateZ(30px)}
-.pc-photo img,.pc-photo svg{width:100%;height:100%;object-fit:cover;display:block}
-.pcard b{position:relative;z-index:1;display:block;font-family:var(--display);font-size:20px;line-height:1.25}
-.pcard small{position:relative;z-index:1;display:block;font-size:12.5px;opacity:.85;margin-top:2px}
-.pc-st{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
-.pc-st>span{background:rgba(0,0,0,.22);border-radius:12px;padding:6px 2px;font-size:19px;font-weight:700;line-height:1.1}
-.pc-st i{display:block;font-style:normal;font-size:10.5px;font-weight:500;opacity:.85}
-@media(min-width:1000px){.pcards{margin:0;padding-inline:0}.pcard{flex-basis:240px}}
+/* صورة اللاعب داخل إطار الدرع نفسه في شعارات الفرق، بحافة ذهبية — واضحة ومتناسقة */
+.av.pav{position:relative;border-radius:0;overflow:visible;background:linear-gradient(160deg,#f3dc97,var(--accent) 45%,#9c7a2c);box-shadow:none;
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 72'><path d='M32 2 60 10v24c0 18-14 30-28 36C18 64 4 52 4 34V10Z'/></svg>") center/100% 100% no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 72'><path d='M32 2 60 10v24c0 18-14 30-28 36C18 64 4 52 4 34V10Z'/></svg>") center/100% 100% no-repeat;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+.av.pav .pav-in{position:absolute;inset:2px;background:color-mix(in srgb,var(--tc) 30%,var(--surface-2));
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 72'><path d='M32 2 60 10v24c0 18-14 30-28 36C18 64 4 52 4 34V10Z'/></svg>") center/100% 100% no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 72'><path d='M32 2 60 10v24c0 18-14 30-28 36C18 64 4 52 4 34V10Z'/></svg>") center/100% 100% no-repeat}
+.av.pav .pav-in img,.av.pav .pav-in svg{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
+.ps-av{display:inline-block}
+.ps-av .pav-in{inset:3px}
 /* بطاقة اللاعب المنبثقة */
 .ps-head{position:relative;margin:-16px -16px 0;padding:22px 16px 16px;border-radius:24px 24px 0 0;color:#fff;text-align:center}
-.ps-photo{display:inline-block;width:118px;height:132px;border-radius:24px;overflow:hidden;background:rgba(255,255,255,.12);box-shadow:0 0 0 4px rgba(255,255,255,.92),0 0 0 8px color-mix(in srgb,var(--accent) 70%,transparent),0 14px 26px rgba(0,0,0,.35)}
-.ps-photo img,.ps-photo svg{width:100%;height:100%;object-fit:cover;display:block}
-.ps-head h3{font-size:25px;margin-top:12px}
+.home-more,.home-more *{display:none!important}
+.ps-head h3{font-size:25px;margin-top:10px}
 .ps-team{display:flex;justify-content:center;align-items:center;gap:8px;font-size:13.5px;opacity:.9;margin-top:2px}
 .ps-num{position:absolute;top:14px;inset-inline-start:16px;background:rgba(255,255,255,.16);border-radius:12px;padding:2px 10px;font-size:20px;font-weight:700}
 .ps-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px;text-align:center}
@@ -582,18 +570,21 @@ table.st tr.po .pos::before{content:"";position:absolute;inset-inline-start:0;to
     <div class="sub-line" id="todaySub"></div>
     <div id="todayList"></div>
   </div>
+  <div class="sec">
+    <div class="sec-h"><h2>الفرق المشاركة</h2><button type="button" data-go="teams">كل الفرق</button></div>
+    <div class="trow" id="teamStrip"></div>
+  </div>
+  <!-- البساطة: الترتيب والأرقام في صفحاتها (الشريط السفلي) لا في الرئيسية -->
+  <div class="home-more" hidden>
   <div class="sec" id="miniSec" hidden>
     <div class="sec-h"><h2>الترتيب</h2><button type="button" data-go="standings">الجدول الكامل</button></div>
     <div class="card" id="miniTable"></div>
   </div>
   <div class="sec">
-    <div class="sec-h"><h2>الفرق المشاركة</h2><button type="button" data-go="teams">كل الفرق</button></div>
-    <div class="trow" id="teamStrip"></div>
-  </div>
-  <div class="sec">
     <div class="sec-h"><h2>بالأرقام</h2><button type="button" data-go="stats">كل الإحصائيات</button></div>
     <div class="kpis" id="kpisMini"></div>
     <div id="miniScorers" style="margin-top:10px"></div>
+  </div>
   </div>
 </section>
 
@@ -704,7 +695,7 @@ const pPhoto=p=>p?.jersey_photo_url||p?.photo_url||p?.image||'';
 const pName=p=>p?(p.full_name_ar||p.name||''):'';
 const pNum=p=>p?.shirt_number??p?.number??'';
 const avSVG=(c,n)=>`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="${esc(c)}" fill-opacity=".18"/><path d="M6 66c2-15 13-21 26-21s24 6 26 21Z" fill="${esc(c)}"/><rect x="28" y="36" width="8" height="9" rx="3" fill="#d7a982"/><circle cx="32" cy="26" r="12" fill="#d7a982"/><path d="M20 25c0-9 6-13 12-13s12 4 12 13c-2-4-6-6-12-6s-10 2-12 6Z" fill="#2b1d14"/>${n!==''?`<text x="32" y="62" text-anchor="middle" font-family="IBM Plex Sans Arabic,sans-serif" font-weight="700" font-size="10" fill="#fff">${esc(n)}</text>`:''}</svg>`;
-const av=(p,sz)=>{const t=TEAMS[p?.team_id],c=tColor(t),ph=pPhoto(p);return `<span class="av" data-player="${p?.id||''}" style="width:${sz}px;height:${sz}px;--tc:${esc(c)}" role="img" aria-label="${esc(pName(p))}">${ph?`<img src="${esc(ph)}" alt="" loading="lazy" onerror="this.replaceWith(document.createRange().createContextualFragment(this.parentNode.dataset.fb||''))">`:avSVG(c,'')}</span>`};
+const av=(p,sz)=>{const t=TEAMS[p?.team_id],c=tColor(t),ph=pPhoto(p);return `<span class="av pav" data-player="${p?.id||''}" style="width:${sz}px;height:${Math.round(sz*1.12)}px;--tc:${esc(c)}" role="img" aria-label="${esc(pName(p))}"><span class="pav-in">${ph?`<img src="${esc(ph)}" alt="" loading="lazy" onerror="this.remove()">`:avSVG(c,'')}</span></span>`};
 const posOfPlayer=p=>{const raw=String(p?.position||'').trim().toLowerCase();let f=POS_FULL[raw]||POS_FULL[p?.position];if(!f&&p?.is_goalkeeper)f='حارس مرمى';return f||''};
 const t12=t=>{if(!t)return '';const [h,m]=String(t).slice(0,5).split(':').map(Number);return `${((h+11)%12)+1}:${String(m).padStart(2,'0')}`};
 const ampm=t=>t?(+String(t).slice(0,2)>=12?'مساءً':'صباحًا'):'';
@@ -929,24 +920,20 @@ async function drawTeam(){const t=TEAMS[curTeam];if(!t)return;const g=standings(
     <div class="th-stats num"><div><b>${r.p}</b><span>لعب</span></div><div><b>${r.w}</b><span>فوز</span></div><div><b>${r.d}</b><span>تعادل</span></div><div><b>${r.l}</b><span>خسارة</span></div><div><b>${r.w*3+r.d}</b><span>نقاط</span></div></div></div>
     ${t.coach_name||t.manager_name?`<div class="staff">${t.coach_name?`<div class="card"><small>المدرب</small><b>${esc(t.coach_name)}</b></div>`:''}${t.manager_name?`<div class="card"><small>الإداري</small><b>${esc(t.manager_name)}</b></div>`:''}</div>`:''}
     <div class="sec-h" style="margin-top:18px"><h2 style="font-size:20px">اللاعبون</h2><span class="muted-s" id="squadCount"></span></div>
-    <div class="pcards" id="pCards"><div class="card empty-c">جاري التحميل…</div></div>
-    <div class="card plist" id="pList"></div>
+    <div class="card plist" id="pList"><div class="empty-c">جاري التحميل…</div></div>
     <div class="sec-h" style="margin-top:18px"><h2 style="font-size:20px">مباريات الفريق</h2></div>${tm.length?tm.map(matchCard).join(''):'<div class="card empty-c">تظهر مباريات الفريق هنا</div>'}
     <a class="btn btn-line" style="width:100%;margin-top:12px" href="${scope('team.html?id='+t.id)}">الصفحة الكاملة للفريق</a>`;
   const sq=await loadPlayers(t.id);if(curTeam!==t.id)return;
   $('squadCount').textContent=sq.length?sq.length+' لاعبًا':'';
-  if(!sq.length){$('pCards').innerHTML='<div class="card empty-c">تظهر قائمة اللاعبين بعد اعتمادها</div>';$('pList').style.display='none';return}
-  // بطاقات تُسحب: لاعب واحد بحضور كامل
-  $('pCards').innerHTML=sq.map(p=>{const s=playerStats(p),pos=posOfPlayer(p),ph=pPhoto(p);
-    return `<button type="button" class="pcard" data-player="${p.id}" style="--tc:${esc(tColor(t))}"><span class="pc-num num">${esc(pNum(p))}</span><span class="pc-photo">${ph?`<img src="${esc(ph)}" alt="" loading="lazy">`:avSVG(tColor(t),'')}</span><b>${esc(pName(p))}</b><small>${esc([pos,p.nationality].filter(Boolean).join(' · ')||teamName(t))}</small><span class="pc-st num"><span>${s.g}<i>أهداف</i></span><span>${s.y}<i>صفراء</i></span><span>${s.motm}<i>أفضل لاعب</i></span></span></button>`}).join('');
+  if(!sq.length){$('pList').innerHTML='<div class="empty-c">تظهر قائمة اللاعبين بعد اعتمادها</div>';return}
   // القائمة حسب المركز
   const groups=[['gk','حراس المرمى'],['df','الدفاع'],['mf','الوسط'],['fw','الهجوم'],['xx','اللاعبون']];
   const gOf=p=>POS_GROUP[posOfPlayer(p)]||'xx';
   const pr=p=>{const s=playerStats(p);return `<button type="button" class="prow" data-player="${p.id}"><span style="pointer-events:none;position:relative">${av(p,46)}${pNum(p)!==''?`<span class="num pnum" style="background:${esc(tColor(t))}">${esc(pNum(p))}</span>`:''}</span><span><b>${esc(pName(p))}</b><small>${esc([posOfPlayer(p),p.nationality].filter(Boolean).join(' · '))}</small></span><span class="tags">${s.g?`<span class="num">${s.g}</span>⚽︎`:''}${s.y?'<span class="ycard"></span>':''}${s.r?'<span class="rcard"></span>':''}${p.is_injured?'<span class="inj">مصاب</span>':''}</span></button>`};
-  $('pList').style.display='';$('pList').innerHTML=groups.map(([k,l])=>{const a=sq.filter(p=>gOf(p)===k);return a.length?`<h3>${l}</h3>${a.map(pr).join('')}`:''}).join('')}
+  $('pList').innerHTML=groups.map(([k,l])=>{const a=sq.filter(p=>gOf(p)===k);return a.length?`<h3>${l}</h3>${a.map(pr).join('')}`:''}).join('')}
 function openPlayer(id){const p=PLAYER_BY_ID[id];if(!p)return;const t=TEAMS[p.team_id],s=playerStats(p),pos=posOfPlayer(p),ph=pPhoto(p);
   $('pSheet').innerHTML=`<div class="ps-head" style="background:linear-gradient(160deg,${esc(tColor(t))},var(--brand))">
-    <span class="ps-photo">${ph?`<img src="${esc(ph)}" alt="">`:avSVG(tColor(t),pNum(p))}</span><h3>${esc(pName(p))}</h3>
+    <span class="av pav ps-av" style="width:96px;height:108px;--tc:${esc(tColor(t))}"><span class="pav-in">${ph?`<img src="${esc(ph)}" alt="">`:avSVG(tColor(t),'')}</span></span><h3>${esc(pName(p))}</h3>
     <div class="ps-team">${mb(t,22)}<span>${esc(teamName(t))}</span></div>${pNum(p)!==''?`<span class="num ps-num">${esc(pNum(p))}</span>`:''}</div>
     <div class="ps-info"><div class="card"><small>الجنسية</small><b>${esc(p.nationality||'—')}</b></div><div class="card"><small>المركز</small><b>${esc(pos||'—')}</b></div></div>
     <div style="display:flex;justify-content:center;margin:8px 0"><span class="ps-status ${p.is_injured?'inj':''}">الحالة: ${p.is_injured?'مصاب':'جاهز'}</span></div>
