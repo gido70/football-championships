@@ -5,16 +5,17 @@
    تنسيق فقط — لا يغيّر أي وظيفة.
    ===================================================================== */
 body.v37a{
-  --v-bg:#26546f;--v-bg2:#3a7391;--v-solid:#2c5f7b;--v-solid2:#336a87;
-  --v-surface:rgba(255,255,255,.10);--v-surface2:rgba(255,255,255,.15);
-  --v-line:rgba(220,235,245,.24);--v-ink:#f7f4ec;--v-muted:#d3e1e9;
+  /* ألوان النموذج المعتمد «ليل الملعب» مع تفتيح بسيط — أسطح صلبة */
+  --v-bg:#0d2433;--v-bg2:#173d53;--v-solid:#16364a;--v-solid2:#1c4058;
+  --v-surface:#14324a;--v-surface2:#1a3c55;
+  --v-line:#2e5168;--v-ink:#f5f2e9;--v-muted:#bacbd4;
   --v-accent:#e1bc68;--v-accent-ink:#f0d79a;--v-live:#ff6b74;--v-ok:#6fe0b8;
   --v-display:'Amiri','Traditional Arabic',serif;
   --v-ui:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;
   /* متغيرات admin.css */
   --bg:var(--v-bg);--panel:var(--v-solid);--text:var(--v-ink);--muted:var(--v-muted);--line:var(--v-line);
   --primary:#2f7fa8;--primary-2:#21627f;
-  background:linear-gradient(180deg,var(--v-bg2),var(--v-bg) 560px)!important;background-color:var(--v-bg)!important;
+  background:radial-gradient(ellipse at 85% -5%,#21506a 0,transparent 45%),radial-gradient(ellipse at 10% 30%,#12384a 0,transparent 42%),linear-gradient(160deg,var(--v-bg2),var(--v-bg) 55%)!important;background-color:var(--v-bg)!important;
   background-attachment:fixed!important;color:var(--v-ink);
 }
 /* ---------- الخطوط: توحيد كامل ---------- */
@@ -26,7 +27,7 @@ body.v37a :is(code,pre,kbd,.mono){font-family:ui-monospace,Menlo,Consolas,monosp
 
 /* ---------- الشريط العلوي ---------- */
 body.v37a :is(.topbar,.top,header.top,.header,.admin-header){
-  background:color-mix(in srgb,var(--v-bg) 88%,#0b2233)!important;border-bottom:1px solid var(--v-line)!important;
+  background:#0a1d2a!important;border-bottom:1px solid var(--v-line)!important;
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:none!important}
 body.v37a .page-icon{background:var(--v-surface2)!important;border-color:var(--v-line)!important}
 
@@ -43,7 +44,7 @@ body.v37a :is(.btn.secondary,button.btn.secondary){background:var(--v-surface)!i
 
 /* ---------- الحقول ---------- */
 body.v37a :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),select,textarea){
-  background:rgba(255,255,255,.12)!important;border:1px solid var(--v-line)!important;color:var(--v-ink)!important;border-radius:13px}
+  background:#0f2a3c!important;border:1px solid var(--v-line)!important;color:var(--v-ink)!important;border-radius:13px}
 body.v37a :is(input,textarea)::placeholder{color:color-mix(in srgb,var(--v-muted) 80%,transparent)!important}
 body.v37a :is(input,select,textarea):focus{border-color:var(--v-accent)!important;outline:2px solid color-mix(in srgb,var(--v-accent) 35%,transparent);outline-offset:1px}
 body.v37a select,body.v37a select option{background-color:var(--v-solid)!important;color:var(--v-ink)!important}
@@ -51,7 +52,7 @@ body.v37a label{color:var(--v-muted)}
 
 /* ---------- الجداول ---------- */
 body.v37a .table-wrap{border-color:var(--v-line)!important;background:rgba(255,255,255,.04)}
-body.v37a th{background:rgba(255,255,255,.08)!important;color:var(--v-ink)!important}
+body.v37a th{background:#1a3c55!important;color:var(--v-ink)!important}
 body.v37a td{color:var(--v-ink)!important;border-color:var(--v-line)!important}
 
 /* ---------- الحالات والرسائل ---------- */
@@ -62,7 +63,7 @@ body.v37a .badge{background:color-mix(in srgb,var(--v-accent) 14%,transparent)!i
 body.v37a :is(.modal-box,.modal-content,.modal .box,.dialog,.sheet,.popup,.modal-card,[role=dialog]>div){background:var(--v-solid)!important;border-color:var(--v-line)!important}
 
 /* ---------- رفع الملفات: منطقة إفلات واضحة ---------- */
-.v37-drop{position:relative;display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px;border:2px dashed color-mix(in srgb,var(--v-accent,#e1bc68) 55%,rgba(255,255,255,.3));border-radius:16px;background:rgba(255,255,255,.06);cursor:pointer;transition:background .15s,border-color .15s;color:var(--v-ink,#fff);text-align:start}
+.v37-drop{position:relative;display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px;border:2px dashed color-mix(in srgb,var(--v-accent,#e1bc68) 55%,rgba(255,255,255,.3));border-radius:16px;background:#0f2a3c;cursor:pointer;transition:background .15s,border-color .15s;color:var(--v-ink,#fff);text-align:start}
 .v37-drop:hover,.v37-drop.over{background:color-mix(in srgb,var(--v-accent,#e1bc68) 14%,transparent);border-color:var(--v-accent,#e1bc68)}
 .v37-drop .v37-drop-ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:color-mix(in srgb,var(--v-accent,#e1bc68) 18%,transparent)}
 .v37-drop b{display:block;font-size:14.5px;font-weight:700}
@@ -79,7 +80,7 @@ body.v37a :is([style*="background:#0b2038"],[style*="background: #0b2038"],[styl
 body.v37a #testModeRow,body.v37a #testModeRow *:not(button){color:#1f2d36!important}
 body.v37a :is([style*="background:#fff4e0"],[style*="background:#e7f6ec"],[style*="background:#fff"],[style*="background:#ffffff"],[style*="background:white"]):not(img){color:#1f2d36}
 /* مناطق الرفع الجاهزة في بعض الصفحات (مثل استيراد Excel) */
-body.v37a label.drop{display:block!important;background:rgba(255,255,255,.06)!important;border:2px dashed color-mix(in srgb,var(--v-accent) 55%,rgba(255,255,255,.3))!important;border-radius:16px!important;color:var(--v-ink)!important}
+body.v37a label.drop{display:block!important;background:#0f2a3c!important;border:2px dashed color-mix(in srgb,var(--v-accent) 55%,rgba(255,255,255,.3))!important;border-radius:16px!important;color:var(--v-ink)!important}
 body.v37a label.drop:hover{background:color-mix(in srgb,var(--v-accent) 14%,transparent)!important}
 body.v37a label.drop .sub{color:var(--v-muted)!important}
 body.v37a #testModeTxt{flex:1 1 230px!important;min-width:0}
@@ -89,4 +90,4 @@ body.v37a :is(.page-title,.card-title,.section-title,.step-title,.panel-title,h1
 /* إدارة المباراة: النتيجة في الشريط السريع على سطر واحد دائمًا */
 body.v37a #qbScore{white-space:nowrap!important;display:inline-block}
 /* لا يظهر لون داكن أسفل الصفحات القصيرة */
-html:has(body.v37a){background:#26546f}
+html:has(body.v37a){background:#0d2433}
