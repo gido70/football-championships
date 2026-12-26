@@ -14,6 +14,7 @@ body.v37{
   --v-ink:#f5f2e9;
   --v-muted:#d3e1e9;
   --v-accent:var(--theme-secondary,#e1bc68);
+  --v-accent-ink:color-mix(in srgb,var(--theme-secondary,#e1bc68) 62%,#ffffff);
   --v-live:#ff5a64;
   --v-win:#5fd6a8;
   --v-display:'Amiri','Traditional Arabic',serif;
@@ -239,6 +240,28 @@ body.v37.public-tournament .sc-team{color:var(--v-muted)!important}
 body.v37.public-tournament .sec-hd{color:var(--v-ink)!important;border-bottom-color:var(--v-line)!important}
 body.v37.public-tournament .nav-title{color:var(--v-ink)!important;max-width:none!important}
 
+/* ---------- جدول الترتيب كاملًا داخل شاشة الجوال ---------- */
+@media(max-width:620px){
+  body.v37.public-tournament .st-table{min-width:0!important;width:100%!important}
+  body.v37.public-tournament .st-scroll{overflow:visible}
+  body.v37.public-tournament .st-table th,body.v37.public-tournament .st-table td{padding:9px 4px!important;font-size:13px!important}
+  body.v37.public-tournament .st-table :is(th,td):nth-child(7),body.v37.public-tournament .st-table :is(th,td):nth-child(8){display:none}
+  body.v37.public-tournament .st-table :is(th,td):nth-child(1){width:34px;padding-inline:6px 2px!important}
+  body.v37.public-tournament .st-table :is(th,td):nth-child(2){max-width:none!important;white-space:normal!important;overflow:visible!important;width:auto}
+  body.v37.public-tournament .st-table .t-name{font-size:13.5px!important;line-height:1.35;white-space:normal}
+  body.v37.public-tournament .st-table .rk{width:26px;height:26px;font-size:12px}
+  body.v37.public-tournament .st-table .pts{font-size:15px}
+}
+
+/* ---------- V0.37.4: القسم كصفحة مستقلة ---------- */
+.v37-viewbar{display:none}
+body.v37.v37-view :is(#hero,#liveMatchSection,#nextMatchSection,#sponsorsTicker,#newsBanner,.qlinks-wrap,.notification-control,#infoHubSection,#newsHubSection,#followSection,#motdSection,#feedSection,#scopeNotice,#installBanner){display:none!important}
+body.v37.v37-view .v37-viewbar{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+body.v37 .v37-backhome{min-height:42px;padding:0 14px;border-radius:13px;border:1px solid var(--v-line);background:var(--v-surface);color:var(--v-ink);font:700 14px var(--v-ui);cursor:pointer}
+body.v37 #v37ViewTitle{font-family:var(--v-display)!important;font-size:24px;color:var(--v-ink)}
+body.v37.v37-view .main{padding-top:14px}
+body.v37.v37-view .tc .sec-hd{display:none}
+
 /* ---------- الشريط السفلي للجوال ---------- */
 .v37-tabbar{display:none}
 @media(max-width:999px){
@@ -260,3 +283,6 @@ body.v37.public-tournament .nav-title{color:var(--v-ink)!important;max-width:non
   .v37-tabbar .mid{color:var(--v-ink)}
 }
 @media(prefers-reduced-motion:reduce){body.v37 *{animation:none!important;transition:none!important}}
+
+/* عناوين بلون الهوية بتباين أعلى على الخلفية الفاتحة */
+body.v37.public-tournament :is(.g-title,.m-round,.pts,.sc-rank,.sc-gn,.v37-next-h b,.motd-head h3,.hv-head h3,.bulletin-head){color:var(--v-accent-ink)!important}

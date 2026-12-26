@@ -366,7 +366,7 @@ img[src=""], img:not([src]) { display:none !important; }
 @media(max-width:620px){.notification-control{margin:9px 8px;align-items:stretch;flex-direction:column;text-align:center}.notification-control button{width:100%}}
 </style>
 <link rel="stylesheet" href="public-ui.css?v=20260912-6">
-<link rel="stylesheet" href="theme-v37.css?v=37.1">
+<link rel="stylesheet" href="theme-v37.css?v=37.4">
 <script>
 (()=>{
   const params=new URLSearchParams(location.search);
@@ -508,6 +508,7 @@ img[src=""], img:not([src]) { display:none !important; }
 </div>
 
 <div class="main" id="mainContent">
+  <div class="v37-viewbar"><button type="button" class="v37-backhome" onclick="v37Home()">→ الرئيسية</button><b id="v37ViewTitle"></b></div>
   <div class="tc" id="tc-st"><div id="stWrap"><div class="skeleton" style="height:180px;margin-bottom:10px"></div><div class="skeleton" style="height:180px"></div></div></div>
   <div class="tc" id="tc-ma"><div id="maWrap"><div class="skeleton" style="height:80px;margin-bottom:8px"></div><div class="skeleton" style="height:80px;margin-bottom:8px"></div><div class="skeleton" style="height:80px"></div></div></div>
   <div class="tc" id="tc-sc"><div id="scWrap"><div class="skeleton" style="height:64px;margin-bottom:8px"></div><div class="skeleton" style="height:64px;margin-bottom:8px"></div><div class="skeleton" style="height:64px"></div></div></div>
@@ -1594,7 +1595,9 @@ async function bootstrapTournament(){
   if('requestIdleCallback' in window)requestIdleCallback(later,{timeout:1400});
   else setTimeout(later,450);
 
+  const v37Hash=(location.hash||'').slice(1);
   if(REQUESTED_TAB)setTimeout(()=>jumpToTab(REQUESTED_TAB),150);
+  else if(['ma','st','sc','tm'].includes(v37Hash))setTimeout(()=>jumpToTab(v37Hash),150);
   startBackgroundRefresh();
   startLiveRealtime();
 }
@@ -1654,9 +1657,33 @@ window.loadLiveMatch=loadLiveMatch;
   const setOn=k=>bar.querySelectorAll('[data-v37]').forEach(b=>b.classList.toggle('on',b.dataset.v37===k));
   bar.addEventListener('click',e=>{const b=e.target.closest('[data-v37]');if(!b)return;const k=b.dataset.v37;
     if(k==='pred'){e.preventDefault();const href=document.getElementById('qlinkPredictions')?.getAttribute('href');if(href&&href!=='#')location.href=href;return;}
-    if(k==='home'){setOn('home');window.scrollTo({top:0,behavior:'smooth'});return;}
+    if(k==='home'){v37Home();return;}
     setOn(k);jumpToTab(k);});
 })();
+
+// ===== V0.37.4: كل قسم صفحة مستقلة (بساطة: افتح، نفّذ، ارجع) =====
+const V37_TITLES={ma:'المباريات',st:'الترتيب',sc:'الهدافون',tm:'الفرق'};
+const v37JumpBase=jumpToTab;
+jumpToTab=function(name){
+  v37JumpBase(name);
+  if(!ACCESS_GRANTED)return;
+  document.body.classList.add('v37-view');
+  const tt=document.getElementById('v37ViewTitle');if(tt)tt.textContent=V37_TITLES[name]||'';
+  document.querySelectorAll('.v37-tabbar [data-v37]').forEach(b=>b.classList.toggle('on',b.dataset.v37===name));
+  if(location.hash!=='#'+name)history.pushState({v37:name},'','#'+name);
+  window.scrollTo(0,0);
+};
+window.jumpToTab=jumpToTab;
+function v37Home(fromPop){
+  document.body.classList.remove('v37-view');
+  document.getElementById('mainContent')?.classList.remove('shown');
+  document.querySelectorAll('.v37-tabbar [data-v37]').forEach(b=>b.classList.toggle('on',b.dataset.v37==='home'));
+  if(!fromPop&&location.hash)history.pushState({},'',location.pathname+location.search);
+  window.scrollTo(0,0);
+}
+window.v37Home=v37Home;
+window.addEventListener('popstate',e=>{const v=e.state&&e.state.v37;if(v&&V37_TITLES[v])jumpToTab(v);else v37Home(true);});
+window.addEventListener('hashchange',()=>{const h=(location.hash||'').slice(1);if(V37_TITLES[h]&&!document.body.classList.contains('v37-view'))jumpToTab(h);});
 
 bootstrapTournament();
 </script>
