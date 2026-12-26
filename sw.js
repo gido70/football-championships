@@ -1,5 +1,5 @@
 // sw.js — network-first public shell + Web Push — v36.22
-const VERSION = 'football-shell-v36-34';
+const VERSION = 'football-shell-v37-0';
 const CORE = [
   './',
   './index.html',
@@ -24,6 +24,8 @@ const CORE = [
   './team.html',
   './player.html',
   './public-ui.css',
+  './theme-v37.css',
+  './logo-cup-trophy.png',
   './public-navigation.css',
   './public-navigation.js',
   './tournament-theme.css',

@@ -21,7 +21,7 @@
 </script>
 <link rel="stylesheet" href="tournament-theme.css?v=20261105-1">
 <link rel="stylesheet" href="public-navigation.css?v=20260911-1">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <script src="vendor/supabase.min.js?v=20260910-1"></script>
 <script src="uefa-player-images.js?v=20260913-2"></script>
 <script src="playstation-logo-2027.js?v=20260916-1"></script>
@@ -366,6 +366,7 @@ img[src=""], img:not([src]) { display:none !important; }
 @media(max-width:620px){.notification-control{margin:9px 8px;align-items:stretch;flex-direction:column;text-align:center}.notification-control button{width:100%}}
 </style>
 <link rel="stylesheet" href="public-ui.css?v=20260912-6">
+<link rel="stylesheet" href="theme-v37.css?v=37.0">
 <script>
 (()=>{
   const params=new URLSearchParams(location.search);
@@ -379,7 +380,7 @@ img[src=""], img:not([src]) { display:none !important; }
 })();
 </script>
 </head>
-<body class="public-tournament">
+<body class="public-tournament v37">
 <div id="accessGateOverlay" style="display:none;position:fixed;inset:0;background:#0F2A4A;z-index:9999;align-items:center;justify-content:center;padding:20px">
   <div style="background:#1B3A5C;border-radius:20px;padding:32px 24px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)">
     <div style="font-size:44px;margin-bottom:10px">🔒</div>
@@ -425,24 +426,20 @@ img[src=""], img:not([src]) { display:none !important; }
     </div>
   </div>
 <nav class="nav" data-platform-brand>
+  <div class="v37-side v37-start"><a href="index.html" class="nav-back" aria-label="جميع البطولات">→ <span class="v37-long">جميع البطولات</span><span class="v37-short">البطولات</span></a>
+    <span class="v37-dnav"><button type="button" onclick="jumpToTab('ma')">المباريات</button><button type="button" onclick="jumpToTab('st')">الترتيب</button><button type="button" onclick="jumpToTab('sc')">الهدافون</button><button type="button" onclick="jumpToTab('tm')">الفرق</button><button type="button" onclick="document.querySelector('.v37-tabbar [data-v37=pred]').click()">التوقعات</button></span></div>
   <div class="nav-title" data-platform-brand>
     <img src="icon-app.png" alt="" class="platform-mini-logo">
     <span id="navName">البطولة</span>
-    <span class="nav-status" id="navStatus"></span>
-    <span id="liveHeaderBadge" onclick="jumpToTab('ma')" style="display:none;cursor:pointer;align-items:center;gap:6px;background:rgba(255,59,59,.15);border:1px solid rgba(255,59,59,.4);color:#ff5c5c;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:800;margin-right:8px">
-      <span style="width:8px;height:8px;border-radius:50%;background:#ff3b3b;display:inline-block;animation:livepulse 1.5s infinite"></span>
-      🔴 مباشر الآن
-    </span>
+    <span class="v37-sub"><span class="nav-status" id="navStatus"></span>
+    <span id="liveHeaderBadge" onclick="jumpToTab('ma')" style="display:none;cursor:pointer;align-items:center;gap:6px;background:rgba(255,59,59,.15);border:1px solid rgba(255,59,59,.4);color:#ff5c5c;padding:2px 10px;border-radius:20px;font-size:11.5px;font-weight:700">
+      <span style="width:7px;height:7px;border-radius:50%;background:#ff3b3b;display:inline-block;animation:livepulse 1.5s infinite"></span>
+      مباشر الآن
+    </span></span>
   </div>
-  <a href="index.html" class="nav-back">← جميع البطولات</a>
+  <div class="v37-side v37-end"><button type="button" class="v37-icon" onclick="shareTournament()" aria-label="مشاركة البطولة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div>
 </nav>
 <div id="scopeNotice" style="display:none;background:rgba(184,134,11,.1);border-bottom:2px solid #b8860b;color:#8a6d2f;text-align:center;padding:10px 16px;font-size:13px;font-weight:700"></div>
-<section class="notification-control" aria-label="تنبيهات البطولة">
-  <button type="button" id="installAppButton" class="install-app" onclick="handleInstallClick()">📲 تثبيت تطبيق البطولة</button>
-  <button type="button" id="notificationToggle">🔔 فعّل تنبيهات البطولة</button>
-  <button type="button" id="shareTournamentButton" class="share-tournament" onclick="shareTournament()">📤 مشاركة هذه البطولة</button>
-  <small>بداية المباراة، الأهداف، البطاقات الصفراء والحمراء، ونهاية المباراة. يستخدم الهاتف صوت الإشعار المعتاد.</small>
-</section>
 
 <div class="hero" id="hero">
   <div class="hero-bg" id="heroBg"></div>
@@ -469,6 +466,7 @@ img[src=""], img:not([src]) { display:none !important; }
 </div>
 
 <div id="liveMatchSection"></div>
+<div id="nextMatchSection"></div>
 
 <div id="sponsorsTicker"></div>
 <div id="newsBanner"></div>
@@ -486,6 +484,13 @@ img[src=""], img:not([src]) { display:none !important; }
     <a class="qlink qlink--gold" id="qlinkPredictions" href="#"><span class="qlink-orb"><span class="qlink-ic">🥇</span></span><span class="qlink-label">توقعات الأصدقاء</span></a>
   </div>
 </div>
+
+<section class="notification-control" aria-label="تنبيهات البطولة">
+  <button type="button" id="installAppButton" class="install-app" onclick="handleInstallClick()">📲 تثبيت تطبيق البطولة</button>
+  <button type="button" id="notificationToggle">🔔 فعّل تنبيهات البطولة</button>
+  <button type="button" id="shareTournamentButton" class="share-tournament" onclick="shareTournament()">📤 مشاركة هذه البطولة</button>
+  <small>بداية المباراة، الأهداف، البطاقات الصفراء والحمراء، ونهاية المباراة. يستخدم الهاتف صوت الإشعار المعتاد.</small>
+</section>
 
 <div id="infoHubSection"></div>
 
@@ -509,6 +514,14 @@ img[src=""], img:not([src]) { display:none !important; }
   <div class="tc" id="tc-tm"><div id="tmWrap"><div class="skeleton" style="height:100px"></div></div></div>
 </div>
 
+<nav class="v37-tabbar" aria-label="التنقل">
+  <button type="button" data-v37="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg>الرئيسية</button>
+  <button type="button" data-v37="ma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>المباريات</button>
+  <a href="#" data-v37="pred" class="mid"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></span>التوقعات</a>
+  <button type="button" data-v37="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>الترتيب</button>
+  <button type="button" data-v37="sc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 4.5h-5L8 10Z"/></svg>الهدافون</button>
+</nav>
+
 <script src="supabase-config.js"></script>
 <script src="tournament-scope.js?v=20260922-1"></script>
 <script src="public-navigation.js?v=20260911-1"></script>
@@ -526,8 +539,8 @@ const TOURNAMENT_SHARE_PAGES={
   'eee33333-5d2a-4f3b-a981-d4b8f5f86143':'share-uefa-2027.html'
 };
 const TOURNAMENT_HEADER_ICONS={
-  'aaaaaaaa-0000-0000-0000-000000000001':'logo-cup-2026-black-v3-192.png',
-  'c983ee0c-4434-470d-b0a2-6e6efe1ad650':'logo-cup-2027-192.png?v=20260914-2',
+  'aaaaaaaa-0000-0000-0000-000000000001':'logo-cup-trophy.png?v=37',
+  'c983ee0c-4434-470d-b0a2-6e6efe1ad650':'logo-cup-trophy.png?v=37',
   'eee33333-5d2a-4f3b-a981-d4b8f5f86143':'uefa-champions-app-192.png?v=20260914-2'
 };
 const TOURNAMENT_APP_NAMES={
@@ -1596,6 +1609,48 @@ document.addEventListener('visibilitychange',()=>{
   }
 });
 window.addEventListener('beforeunload',()=>{if(liveMatchesChannel)sb.removeChannel(liveMatchesChannel);});
+
+// ===== V0.37: المباراة القادمة مع العد التنازلي + الشريط السفلي =====
+let v37Timer=null;
+function v37Crest(t){
+  const nm=t?.name_ar||t?.name||'؟';const c=t?.primary_color||t?.color||'var(--theme-primary,#1b4b66)';
+  const logo=t?.logo_url||t?.logo||'';
+  return `<span class="v37-crest" style="background:${motdEsc(c)}">${logo?`<img src="${motdEsc(logo)}" alt="" onerror="this.remove()">`:motdEsc(nm.replace(/^(فريق|نادي)\s+/,'').trim().charAt(0))}</span>`;
+}
+async function loadNextMatch(){
+  const sec=document.getElementById('nextMatchSection');if(!sec)return;
+  if(document.getElementById('liveMatchSection')?.innerHTML.trim()){sec.innerHTML='';clearInterval(v37Timer);return;}
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dubai'}).format(new Date());
+  const {data,error}=await sb.from('matches').select('id,match_date,match_time,status,round_name,group_code,home_slot,away_slot,ht:teams!matches_home_team_id_fkey(name,name_ar,logo_url,logo,primary_color,color),at:teams!matches_away_team_id_fkey(name,name_ar,logo_url,logo,primary_color,color)')
+    .eq('tournament_id',TID).gte('match_date',today).not('status','in','(completed,live,cancelled,postponed)').order('match_date').order('match_time').limit(1);
+  if(error||!data?.length){sec.innerHTML='';clearInterval(v37Timer);return;}
+  const m=data[0];const time=String(m.match_time||'00:00').slice(0,5);
+  const at=new Date(`${m.match_date}T${time}:00+04:00`);
+  const nm=(t,slot)=>motdEsc(t?.name_ar||t?.name||(slot||'يُحدد لاحقًا'));
+  const dayTxt=new Intl.DateTimeFormat('ar-AE',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Dubai'}).format(at);
+  const [h,mi]=time.split(':').map(Number);const t12=`${((h+11)%12)+1}:${String(mi).padStart(2,'0')} ${h>=12?'مساءً':'صباحًا'}`;
+  sec.innerHTML=`<div class="v37-next"><a class="v37-next-card" href="${scopeUrl('match-live.html?id='+m.id+'&scope_tid='+TID)}">
+    <div class="v37-next-h"><b>المباراة القادمة</b><span>${motdEsc(m.group_code?('المجموعة '+m.group_code):'')}</span></div>
+    <div class="v37-next-teams"><div class="v37-next-team">${v37Crest(m.ht)}${nm(m.ht,m.home_slot)}</div><span class="v37-vs">ضد</span><div class="v37-next-team">${v37Crest(m.at)}${nm(m.at,m.away_slot)}</div></div>
+    <div class="v37-count" id="v37Count"><div><b>0</b><span>يوم</span></div><div><b>0</b><span>ساعة</span></div><div><b>0</b><span>دقيقة</span></div><div><b>0</b><span>ثانية</span></div></div>
+    <div class="v37-next-when">${dayTxt} · ${t12} (بتوقيت الإمارات)</div></a></div>`;
+  const tick=()=>{const el=document.getElementById('v37Count');if(!el){clearInterval(v37Timer);return;}
+    let d=Math.max(0,Math.floor((at-Date.now())/1000));const v=[Math.floor(d/86400),Math.floor(d%86400/3600),Math.floor(d%3600/60),d%60];
+    el.querySelectorAll('b').forEach((b,i)=>b.textContent=String(v[i]).padStart(2,'0'));
+    if(d===0){clearInterval(v37Timer);setTimeout(()=>{loadLiveMatch()},30000);}};
+  clearInterval(v37Timer);tick();v37Timer=setInterval(tick,1000);
+}
+const v37LoadLive=loadLiveMatch;
+loadLiveMatch=async function(){await v37LoadLive();try{await loadNextMatch()}catch(_){}};
+window.loadLiveMatch=loadLiveMatch;
+(function(){
+  const bar=document.querySelector('.v37-tabbar');if(!bar)return;
+  const setOn=k=>bar.querySelectorAll('[data-v37]').forEach(b=>b.classList.toggle('on',b.dataset.v37===k));
+  bar.addEventListener('click',e=>{const b=e.target.closest('[data-v37]');if(!b)return;const k=b.dataset.v37;
+    if(k==='pred'){e.preventDefault();const href=document.getElementById('qlinkPredictions')?.getAttribute('href');if(href&&href!=='#')location.href=href;return;}
+    if(k==='home'){setOn('home');window.scrollTo({top:0,behavior:'smooth'});return;}
+    setOn(k);jumpToTab(k);});
+})();
 
 bootstrapTournament();
 </script>

@@ -1,0 +1,262 @@
+/* =====================================================================
+   هوية التصور الجديد V0.37 — منصة البطولات
+   ملف مشترك للصفحات العامة. الألوان تأتي من «إعدادات البطولة» في لوحة التحكم
+   (اللون الأساسي واللون الثانوي والشعار والخلفية) عبر tournament-scope.js:
+     --theme-primary / --theme-secondary / --theme-primary-deep ...
+   لتغيير هوية بطولة: عدّل ألوانها وشعارها من إعدادات البطولة فقط.
+   ===================================================================== */
+body.v37{
+  --v-bg:color-mix(in srgb,var(--theme-primary-deep,#0a1c2a) 78%,#050d14);
+  --v-bg2:color-mix(in srgb,var(--theme-primary,#12364b) 24%,#071520);
+  --v-surface:rgba(255,255,255,.055);
+  --v-surface2:rgba(255,255,255,.085);
+  --v-line:rgba(190,215,230,.16);
+  --v-ink:#f5f2e9;
+  --v-muted:#b8c9d3;
+  --v-accent:var(--theme-secondary,#e1bc68);
+  --v-live:#ff5a64;
+  --v-win:#5fd6a8;
+  --v-display:'Amiri','Traditional Arabic',serif;
+  --v-ui:'IBM Plex Sans Arabic','Tajawal','Segoe UI',Tahoma,sans-serif;
+  font-family:var(--v-ui);
+  color:var(--v-ink);
+  background:
+    radial-gradient(ellipse 90% 50% at 50% -10%,color-mix(in srgb,var(--theme-primary,#12364b) 35%,transparent),transparent 70%),
+    radial-gradient(ellipse 60% 40% at 100% 30%,color-mix(in srgb,var(--v-accent) 8%,transparent),transparent 70%),
+    linear-gradient(180deg,var(--v-bg2),var(--v-bg) 420px);
+  background-color:var(--v-bg);
+  background-attachment:fixed;
+}
+body.v37,body.v37 :where(p,span,a,button,input,select,textarea,label,small,strong,em,li,td,th,div,b){font-family:var(--v-ui)!important}
+body.v37 :where(h1,h2,h3,.sec-hd,.hero-title,.g-title,.m-round,.media-section-title,.bulletin-head,.motd-head h3,.hv-head h3){font-family:var(--v-display)!important}
+body.v37 .num,body.v37 .mt-score,body.v37 .hs-num,body.v37 .live-score-box,body.v37 .pts,body.v37 .sc-gn{font-family:var(--v-ui);font-variant-numeric:tabular-nums}
+
+/* ---------- الترويسة: الكأس في الوسط، الروابط يمينًا ---------- */
+body.v37 .nav{
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;
+  background:linear-gradient(180deg,rgba(5,14,22,.94),rgba(5,14,22,.78));
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--v-line);
+  padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;min-height:0;
+}
+body.v37 .v37-side{display:flex;align-items:center;gap:8px}
+body.v37 .v37-start{justify-content:flex-start}
+body.v37 .v37-end{justify-content:flex-end}
+body.v37 .nav .nav-title{max-width:none;min-width:0;overflow:visible;flex-direction:column;align-items:center;gap:3px;color:var(--v-ink);text-align:center}
+body.v37 .nav .platform-mini-logo{width:auto;height:72px;max-width:120px;object-fit:contain;border-radius:0;box-shadow:none;filter:drop-shadow(0 6px 16px color-mix(in srgb,var(--v-accent) 40%,transparent))}
+body.v37 #navName,body.v37 .mt-name,body.v37 .tm-name,body.v37 .live-team-name,body.v37 .v37-next-team,body.v37 .v37-next-h b,body.v37 .media-section-title,body.v37 .hero-title{font-family:var(--v-display)!important}
+body.v37 #navName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw;display:block;font-size:20px;font-weight:700;line-height:1.15}
+body.v37 .v37-sub{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-size:11.5px}
+body.v37 .nav-back,body.v37 .v37-icon{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 13px;
+  border-radius:13px;border:1px solid var(--v-line);background:var(--v-surface);color:var(--v-ink);
+  font:600 13.5px var(--v-ui);text-decoration:none;box-shadow:none;cursor:pointer;white-space:nowrap
+}
+body.v37 .v37-icon{width:42px;padding:0}
+body.v37 .v37-short{display:none}
+body.v37 .v37-dnav{display:none}
+@media(min-width:1000px){body.v37 .v37-dnav{display:flex;gap:2px;margin-inline-start:6px}
+ body.v37 .v37-dnav button{border:0;background:none;color:var(--v-muted);font:600 14.5px var(--v-ui);padding:10px 9px;border-bottom:2px solid transparent;cursor:pointer}
+ body.v37 .v37-dnav button:hover{color:var(--v-accent);border-bottom-color:var(--v-accent)}}
+body.v37 .v37-icon svg{width:20px;height:20px}
+body.v37 .nav-back:hover,body.v37 .v37-icon:hover{background:var(--v-surface2);color:var(--v-accent)}
+@media(max-width:560px){
+  body.v37 .nav{position:relative;padding-inline:10px}
+  body.v37 #navName{font-size:16.5px;max-width:56vw}
+  body.v37 .nav{grid-template-columns:auto minmax(0,1fr) auto}
+  body.v37 .nav-back{padding:0 10px}
+  body.v37 .nav-back .v37-long{display:none}
+  body.v37 .nav-back .v37-short{display:inline}
+  body.v37 .nav .platform-mini-logo{height:64px}
+  body.v37 #navName{font-size:18px}
+}
+@media(min-width:1000px){body.v37 .nav{position:sticky;top:0;z-index:100}body.v37 .nav .platform-mini-logo{height:66px}}
+body.v37.tournament-isolated .nav{background:linear-gradient(180deg,rgba(5,14,22,.94),rgba(5,14,22,.78))}
+body.v37.tournament-isolated .nav-title{font-size:inherit}
+body.v37.tournament-isolated .nav-back{display:none}
+
+/* ---------- الواجهة ---------- */
+body.v37 .hero{padding:18px 16px 18px;border-bottom:1px solid var(--v-line)}
+body.v37 .hero-overlay{background:linear-gradient(180deg,color-mix(in srgb,var(--v-bg) 55%,transparent),var(--v-bg) 96%)}
+body.v37 .hero-content{min-height:0}
+body.v37 #cupLogoWrap{display:none}
+body.v37 #heroLogosRow{padding:0 4px 6px!important;justify-content:center!important}
+body.v37 .hero-side-logo{width:56px;height:56px}
+body.v37 .hero-title{font-size:clamp(24px,4vw,40px);font-weight:700;margin-bottom:6px}
+body.v37 .hero-season{font:600 15px var(--v-ui);letter-spacing:1px;color:var(--v-accent);background:color-mix(in srgb,var(--v-accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--v-accent) 35%,transparent);padding:3px 18px;margin-bottom:14px}
+body.v37 .hero-stats{gap:8px;max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+body.v37 .hs{border:1px solid var(--v-line);background:rgba(4,12,20,.45);border-radius:14px;padding:9px 4px}
+body.v37 .hs:last-child{border-left:1px solid var(--v-line)}
+body.v37 .hs-num{font-size:24px;font-weight:700;color:var(--v-ink)!important}
+body.v37 .hs-lbl{color:var(--v-muted);font-size:12px}
+
+/* ---------- المباراة الجارية ---------- */
+body.v37 .live-card{background:linear-gradient(150deg,var(--v-surface2),rgba(4,12,20,.5));border:1px solid color-mix(in srgb,var(--v-live) 45%,var(--v-line));border-radius:22px}
+body.v37 .live-screen{border:0;border-radius:16px;aspect-ratio:auto;min-height:170px;padding:16px 10px;background:
+  linear-gradient(180deg,rgba(4,12,20,.2),rgba(4,12,20,.75)),
+  repeating-linear-gradient(90deg,#1d6b4d 0 34px,#1a6247 34px 68px)}
+body.v37 .live-team-name{font-family:var(--v-display);font-size:17px}
+body.v37 .live-score-box{font-size:30px;border-radius:14px}
+body.v37 .live-vote-btn{border-radius:14px;font:700 14.5px var(--v-ui)}
+
+/* ---------- المباراة القادمة + العد التنازلي ---------- */
+.v37-next{max-width:900px;margin:0 auto;padding:12px 16px 4px}
+.v37-next-card{display:block;text-decoration:none;color:var(--v-ink);background:linear-gradient(150deg,var(--v-surface2),rgba(4,12,20,.45));border:1px solid var(--v-line);border-radius:22px;padding:14px 14px 16px}
+.v37-next-h{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--v-muted);margin-bottom:12px}
+.v37-next-h b{color:var(--v-accent);font-family:var(--v-display);font-size:17px}
+.v37-next-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center}
+.v37-next-team{display:flex;flex-direction:column;align-items:center;gap:7px;font-family:var(--v-display);font-size:16px;font-weight:700;line-height:1.3}
+.v37-crest{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:700 19px var(--v-ui);color:#fff;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.18)}
+.v37-crest img{width:100%;height:100%;object-fit:contain;background:#fff;padding:4px}
+.v37-vs{font:600 13px var(--v-ui);color:var(--v-muted)}
+.v37-count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px;direction:ltr}
+.v37-count div{background:rgba(4,12,20,.5);border:1px solid var(--v-line);border-radius:14px;padding:8px 2px;text-align:center}
+.v37-count b{display:block;font:700 26px var(--v-ui);font-variant-numeric:tabular-nums;color:var(--v-ink)}
+.v37-count span{font-size:11.5px;color:var(--v-muted);direction:rtl;display:block}
+.v37-next-when{margin-top:10px;text-align:center;font-size:12.5px;color:var(--v-muted)}
+
+/* ---------- أزرار التنبيهات والتثبيت والمشاركة ---------- */
+body.v37 .notification-control{background:transparent;border:0;box-shadow:none;max-width:900px;flex-wrap:wrap;gap:8px;padding:8px 16px;margin:4px auto;color:var(--v-muted)}
+body.v37 .notification-control button{min-height:42px;border-radius:999px;padding:8px 15px;font:600 13px var(--v-ui);box-shadow:none;background:var(--v-surface);border:1px solid var(--v-line);color:var(--v-ink)}
+body.v37 .notification-control button.enabled{background:color-mix(in srgb,var(--v-win) 18%,transparent);border-color:color-mix(in srgb,var(--v-win) 45%,transparent)}
+body.v37 .notification-control .share-tournament{background:color-mix(in srgb,var(--v-accent) 16%,transparent);border-color:color-mix(in srgb,var(--v-accent) 45%,transparent);color:var(--v-ink)}
+body.v37 .notification-control small{flex-basis:100%;text-align:center;color:var(--v-muted)}
+@media(max-width:620px){body.v37 .notification-control{flex-direction:row;margin:4px 0}body.v37 .notification-control button{width:auto;flex:1 1 auto}}
+
+/* ---------- الأقسام السريعة ---------- */
+body.v37 .qlinks-wrap{max-width:900px;padding:14px 16px 4px}
+body.v37 .qlinks-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+@media(min-width:700px){body.v37 .qlinks-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+body.v37 .qlink{flex-direction:column;justify-content:center;gap:6px;min-height:84px;padding:10px 6px;border-radius:16px;background:var(--v-surface)!important;border:1px solid var(--v-line);box-shadow:none;color:var(--v-ink);font:600 13px var(--v-ui);text-align:center}
+body.v37 .qlink:hover{background:var(--v-surface2)!important;border-color:color-mix(in srgb,var(--v-accent) 50%,var(--v-line))}
+body.v37 .qlink .qlink-orb{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--v-accent) 15%,transparent);box-shadow:none}
+body.v37 .qlink span.qlink-ic{font-size:19px}
+
+body.v37.public-tournament .qlink-orb{width:40px;height:40px;flex:0 0 40px;border-radius:12px;border:0;background:color-mix(in srgb,var(--v-accent) 16%,transparent);box-shadow:none;filter:none;transform:none}
+body.v37.public-tournament .qlink-orb::after{display:none}
+body.v37.public-tournament .qlink-ic{font-size:20px;filter:none;transform:none}
+body.v37.public-tournament .qlink-label{color:var(--v-ink);font-size:13px;font-weight:600}
+body.v37.public-tournament .qlink:hover .qlink-orb{transform:none;box-shadow:none}
+body.v37 #heroTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- أشرطة الأخبار والرعاة ---------- */
+body.v37 .ticker-line,body.v37 .sponsors-ticker-line{background:var(--v-surface);border-color:var(--v-line);box-shadow:none}
+body.v37 .ticker-line::before{display:none}
+body.v37 .ticker-track{color:var(--v-ink)}
+body.v37 .ticker-item{background:rgba(255,255,255,.06);border-color:var(--v-line)}
+body.v37 .ticker-toggle{background:transparent;border-color:var(--v-line);color:var(--v-muted)}
+body.v37 .ticker-sponsor-item{background:rgba(255,255,255,.92);box-shadow:none}
+
+/* ---------- الأقسام القابلة للفتح (الأخبار، الصور، الملفات) ---------- */
+body.v37 .media-section-head,
+body.v37 .media-section[open] .media-section-head,
+body.v37 :is(.media-section--resources,.media-section--news,.media-section--photos,.media-section--coverage,.media-section--videos) .media-section-head{
+  background:var(--v-surface)!important;border:1px solid var(--v-line)!important;box-shadow:none!important;color:var(--v-ink)}
+body.v37 .media-section-title{color:var(--v-ink);font-size:18px}
+body.v37 .media-section-count{background:rgba(255,255,255,.08);border-color:var(--v-line);color:var(--v-muted)}
+body.v37 .info-hub-card{background:var(--v-surface)!important;border-color:var(--v-line)!important;color:var(--v-ink)!important;box-shadow:none!important}
+body.v37 .info-hub-card *{color:inherit}
+body.v37 .feed-post{background:var(--v-surface);border-color:var(--v-line);box-shadow:none}
+body.v37 .feed-post-title{color:var(--v-ink)}
+body.v37 .feed-post-cap,body.v37 .feed-post-ic{color:var(--v-muted)}
+body.v37 .modern-media-title{color:var(--v-ink)}
+body.v37 .hv-title{color:var(--v-ink)}
+body.v37 .motd-card,body.v37 .bulletin-card{background:var(--v-surface);border-color:var(--v-line)}
+body.v37 .motd-head h3,body.v37 .hv-head h3,body.v37 .bulletin-head{color:var(--v-accent);font-size:19px}
+body.v37 .section-launch{border:1px solid var(--v-line)}
+body.v37 .sponsors-label{color:var(--v-muted)}
+body.v37 .sponsors-label::before,body.v37 .sponsors-label::after{background:var(--v-line)}
+body.v37 .follow-tile{border-radius:18px}
+body.v37 .feed-lightbox{background:rgba(4,10,16,.94)}
+body.v37 .feed-lightbox-body{background:rgba(255,255,255,.04);border-color:var(--v-line)}
+body.v37 .feed-lightbox-close{background:var(--v-surface2);border-color:var(--v-line);color:var(--v-ink);box-shadow:none}
+body.v37 #scopeNotice{background:color-mix(in srgb,var(--v-accent) 12%,transparent)!important;color:var(--v-ink)!important;border-color:color-mix(in srgb,var(--v-accent) 45%,transparent)!important}
+
+/* ---------- المحتوى: الترتيب والمباريات والهدافون والفرق ---------- */
+body.v37 .main{padding:20px 16px 28px;scroll-margin-top:96px}
+body.v37 .sec-hd{color:var(--v-ink);font-size:24px;font-weight:700;border-bottom-color:var(--v-line)}
+body.v37 .st-wrap{background:var(--v-surface);border-color:var(--v-line);border-radius:18px}
+body.v37 .g-title{background:rgba(255,255,255,.05);color:var(--v-accent);border-bottom-color:var(--v-line);font-size:18px;letter-spacing:0}
+body.v37 .st-table th{background:rgba(4,12,20,.35);color:var(--v-muted);border-bottom-color:var(--v-line)}
+body.v37 .st-table td{border-bottom-color:var(--v-line);color:var(--v-ink)}
+body.v37 .st-table tr:hover td{background:rgba(255,255,255,.035)}
+body.v37 .st-table tbody tr:first-child td,
+body.v37 .st-table tbody tr:first-child td:nth-child(1),
+body.v37 .st-table tbody tr:first-child td:nth-child(2){background:color-mix(in srgb,var(--v-accent) 8%,transparent)}
+body.v37 .t-name{color:var(--v-ink)}
+body.v37 .nc{color:var(--v-muted)}
+body.v37 .rk{background:rgba(255,255,255,.08);color:var(--v-muted)}
+body.v37 .pts{color:var(--v-accent)}
+body.v37 .gd-p{color:var(--v-win)}
+body.v37 .m-round{color:var(--v-accent);font-size:19px}
+body.v37 .m-card{background:linear-gradient(155deg,var(--v-surface2),rgba(4,12,20,.35));border:1px solid var(--v-line);border-top:3px solid color-mix(in srgb,var(--v-accent) 70%,transparent);box-shadow:none;border-radius:18px}
+body.v37 .m-card:hover{border-color:color-mix(in srgb,var(--v-accent) 60%,var(--v-line))}
+body.v37 .m-card.live{border-color:var(--v-live);background:color-mix(in srgb,var(--v-live) 7%,transparent)}
+body.v37 .m-info,body.v37 .ms-sub{color:var(--v-muted)}
+body.v37 .mt,body.v37 .mt-name,body.v37 .mt-score{color:var(--v-ink)}
+body.v37 .mt-name{font-family:var(--v-display);font-size:15.5px;font-weight:700}
+body.v37 .ms-sep{color:var(--v-muted)}
+body.v37 .b-done{background:rgba(255,255,255,.07);color:var(--v-muted);border-color:var(--v-line)}
+body.v37 .match-report-link{background:color-mix(in srgb,var(--v-accent) 16%,transparent);border:1px solid color-mix(in srgb,var(--v-accent) 45%,transparent);color:var(--v-ink);box-shadow:none;border-radius:12px}
+body.v37 .sc-item{background:var(--v-surface);border-color:var(--v-line);border-radius:14px}
+body.v37 .sc-item:hover{background:var(--v-surface2)}
+body.v37 .sc-name{color:var(--v-ink);font-size:13.5px}
+body.v37 .sc-team,body.v37 .sc-gl{color:var(--v-muted)}
+body.v37 .sc-rank,body.v37 .sc-gn{color:var(--v-accent)}
+body.v37 .sc-ph,body.v37 .sc-photo{background:rgba(255,255,255,.08);border-color:var(--v-line);color:var(--v-muted)}
+body.v37 .tm-card{background:linear-gradient(150deg,var(--v-surface2),rgba(4,12,20,.4));border-color:var(--v-line);border-radius:18px;box-shadow:none}
+body.v37 .tm-name{font-family:var(--v-display);font-size:16px;font-weight:700}
+body.v37 .tm-cnt{color:var(--v-muted)}
+body.v37 .empty{color:var(--v-muted)}
+body.v37 .skeleton{background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.09) 50%,rgba(255,255,255,.04) 75%);background-size:200% 100%}
+body.v37 .float-back{display:none!important}
+
+
+/* ---------- تثبيت ألوان المحتوى فوق الأنماط القديمة (public-ui.css) ---------- */
+body.v37.public-tournament .st-wrap{background:var(--v-surface)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37.public-tournament .g-title{background:rgba(255,255,255,.05)!important;color:var(--v-accent)!important}
+body.v37.public-tournament .st-table{background:transparent!important;color:var(--v-ink)!important}
+body.v37.public-tournament .st-table thead,body.v37.public-tournament .st-table th{background:rgba(4,12,20,.4)!important;color:var(--v-muted)!important;border-color:var(--v-line)!important}
+body.v37.public-tournament .st-table td{background:transparent!important;color:var(--v-ink)!important;border-color:var(--v-line)!important}
+body.v37.public-tournament .st-table tbody tr:nth-child(even) td{background:rgba(255,255,255,.025)!important}
+body.v37.public-tournament .st-table tbody tr:first-child td{background:color-mix(in srgb,var(--v-accent) 9%,transparent)!important}
+body.v37.public-tournament .st-table .t-name{color:var(--v-ink)!important}
+body.v37.public-tournament .m-round{color:var(--v-accent)!important}
+body.v37.public-tournament .m-card{background:linear-gradient(155deg,var(--v-surface2),rgba(4,12,20,.35))!important;border-color:var(--v-line)!important;box-shadow:none!important;color:var(--v-ink)!important}
+body.v37.public-tournament .m-card.live{border-color:var(--v-live)!important}
+body.v37.public-tournament .mt-name,body.v37.public-tournament .mt-score{color:var(--v-ink)!important}
+body.v37.public-tournament .mt-badge{background:rgba(255,255,255,.1)!important}
+body.v37.public-tournament .m-info,body.v37.public-tournament .ms-sub,body.v37.public-tournament .ms-sep{color:var(--v-muted)!important}
+body.v37.public-tournament .b-done{background:rgba(255,255,255,.08)!important;color:var(--v-muted)!important;border-color:var(--v-line)!important}
+body.v37.public-tournament .b-sched{background:color-mix(in srgb,var(--v-accent) 14%,transparent)!important;color:var(--v-accent)!important;border-color:color-mix(in srgb,var(--v-accent) 35%,transparent)!important}
+body.v37.public-tournament .tm-card{background:linear-gradient(150deg,var(--v-surface2),rgba(4,12,20,.4))!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37.public-tournament .tm-card::after{background:transparent!important}
+body.v37.public-tournament .tm-grp{background:rgba(255,255,255,.1)!important;color:var(--v-ink)!important}
+body.v37.public-tournament .sc-item{background:var(--v-surface)!important;border-color:var(--v-line)!important;box-shadow:none!important;color:var(--v-ink)!important}
+body.v37.public-tournament .sc-item:hover{background:var(--v-surface2)!important}
+body.v37.public-tournament .sc-name{color:var(--v-ink)!important}
+body.v37.public-tournament .sc-team{color:var(--v-muted)!important}
+body.v37.public-tournament .sec-hd{color:var(--v-ink)!important;border-bottom-color:var(--v-line)!important}
+body.v37.public-tournament .nav-title{color:var(--v-ink)!important;max-width:none!important}
+
+/* ---------- الشريط السفلي للجوال ---------- */
+.v37-tabbar{display:none}
+@media(max-width:999px){
+  body.v37{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .v37-tabbar{
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;
+    position:fixed;inset-inline:0;bottom:0;z-index:150;
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));
+    background:rgba(5,14,22,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-top:1px solid var(--v-line)
+  }
+  .v37-tabbar a,.v37-tabbar button{
+    display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;justify-content:center;
+    border:0;background:none;color:var(--v-muted);font:600 11.5px var(--v-ui);text-decoration:none;cursor:pointer;padding:0
+  }
+  .v37-tabbar svg{width:23px;height:23px}
+  .v37-tabbar .on{color:var(--v-accent)}
+  .v37-tabbar .mid span.ic{width:50px;height:50px;margin-top:-22px;border-radius:50%;display:grid;place-items:center;background:var(--v-accent);color:#0b1b27;box-shadow:0 6px 18px color-mix(in srgb,var(--v-accent) 45%,transparent);border:4px solid var(--v-bg)}
+  .v37-tabbar .mid{color:var(--v-ink)}
+}
+@media(prefers-reduced-motion:reduce){body.v37 *{animation:none!important;transition:none!important}}
