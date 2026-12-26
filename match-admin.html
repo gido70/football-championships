@@ -237,6 +237,36 @@ body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!impor
 .undo-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .undo-bar button{flex:none;min-height:42px;padding:0 14px;border-radius:10px;border:0;background:#c9a84c;color:#0d1e35;font-weight:900;cursor:pointer}
 @media(max-width:420px){.ev-types{grid-template-columns:repeat(3,1fr)}}
+
+/* V0.38.5 — الفار */
+.vr-panel{display:grid;gap:12px}
+.vr-counts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vr-cnt{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px;text-align:center;display:grid;gap:2px}
+.vr-cnt.out{opacity:.55}
+.vr-dots{color:#c9a84c;font-size:20px;letter-spacing:4px;line-height:1.2}
+.vr-cnt small,.vr-teams small{opacity:.8;font-size:12px}
+.vr-live{background:rgba(255,193,7,.14);border:1px solid rgba(255,193,7,.5);border-radius:12px;padding:10px 12px;font-weight:800}
+.vr-live button{margin-inline-start:8px;min-height:38px;padding:0 12px;border-radius:10px;border:0;background:#c9a84c;color:#0d1e35;font-weight:900;cursor:pointer}
+.vr-start{min-height:54px;border-radius:14px;border:0;background:linear-gradient(135deg,#7c3aed,#4c1d95);color:#fff;font-size:17px;font-weight:900;cursor:pointer}
+.vr-row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.04);border-radius:10px;padding:6px 10px;margin-bottom:6px;font-size:13.5px}
+.vr-empty{opacity:.7;font-size:13px;text-align:center}
+.vr-quick{background:#6d28d9!important;color:#fff!important}
+.vr-teams{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.vr-teams button{min-height:78px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;display:grid;place-items:center;gap:2px;padding:6px;cursor:pointer;font-size:14px}
+.vr-teams button.on,.vr-types button.on{background:#c9a84c;color:#0d1e35;border-color:#c9a84c}
+.vr-teams button.on .vr-dots{color:#0d1e35}
+.vr-teams button:disabled{opacity:.35;cursor:not-allowed}
+.vr-types{grid-template-columns:repeat(3,1fr)!important}
+.vr-status{margin-top:14px;background:rgba(255,193,7,.14);border-radius:10px;padding:8px 10px;font-weight:800;text-align:center}
+.vr-dec{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vr-dec button{min-height:64px;border-radius:14px;border:0;color:#fff;font-size:16px;font-weight:900;cursor:pointer}
+.vr-dec .yes{background:#2ea043}.vr-dec .no{background:#d1242f}
+.vr-cancel{width:100%;margin-top:10px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font-weight:700;cursor:pointer}
+.vr-done{text-align:center;padding:10px 0;display:grid;gap:6px}
+.vr-big{font-size:26px;font-weight:900}
+.vr-follow{margin-top:12px;background:rgba(255,255,255,.06);border:1px solid rgba(201,168,76,.5);border-radius:12px;padding:12px;display:grid;gap:8px;font-size:14px}
+.vr-follow button{min-height:48px;border-radius:12px;border:0;background:#c9a84c;color:#0d1e35;font-weight:900;font-size:15px;cursor:pointer}
+@media(max-width:400px){.vr-teams button{min-height:70px;font-size:13px}}
 </style>
 <script src="admin-ux.js?v=37.6" defer></script>
 </head>
@@ -279,6 +309,7 @@ body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!impor
         <button class="btn-quick" style="background:#ff6b6b" onclick="quickOpen('h','red_card')">🟥</button>
         <span class="quick-sep" style="width:1px;background:rgba(255,255,255,.2);margin:0 4px"></span>
         <button class="btn-quick" style="background:#34d399" onclick="quickOpen('a','goal')">⚽ هدف للثاني</button>
+        <button class="btn-quick vr-quick" type="button" onclick="openVar()">📺 فار</button>
         <button class="btn-quick" style="background:#6d28a8" onclick="quickOpen('a','own_goal')">↩️ عكسي على الثاني</button>
         <button class="btn-quick" style="background:#ffd54f;color:#0d1117" onclick="quickOpen('a','yellow_card')">🟨</button>
         <button class="btn-quick" style="background:#ff6b6b" onclick="quickOpen('a','red_card')">🟥</button>
@@ -477,7 +508,14 @@ body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!impor
         <span>📺 حالة الفار (VAR) <span class="collapsible-summary" id="varSummary"></span></span>
         <span class="chev">▾</span>
       </div>
-      <div class="collapsible-body" id="varPanel">
+      <div class="collapsible-body open" id="varPanel">
+      <div class="vr-panel">
+        <div class="vr-counts" id="vrCounts"></div>
+        <div class="vr-live" id="vrLive" hidden></div>
+        <button type="button" class="vr-start" onclick="openVar()">📺 مراجعة فار جديدة</button>
+        <div class="vr-log" id="vrLog"></div>
+      </div>
+      <div class="vr-legacy" hidden>
       <div class="meta-field" style="margin-bottom:12px">
         <label style="color:#b7c6dc;font-size:13px">الفريق المعني بالمراجعة (اختياري)</label>
         <select id="varTeamSel" style="width:100%"><option value="">— بدون تحديد فريق —</option></select>
@@ -517,6 +555,7 @@ body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!impor
         <div id="varLogMsg" style="font-size:12px;margin-top:8px"></div>
         <div id="varLogList" style="margin-top:12px"></div>
       </div>
+      </div><!-- /vr-legacy -->
       </div>
     </div>
 
@@ -637,6 +676,13 @@ body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!impor
     <div class="ev-min"><button type="button" onclick="evMin(-1)">−</button><input id="evMinute" type="number" inputmode="numeric" min="0" max="180"><button type="button" onclick="evMin(1)">+</button></div>
     <div class="ev-lbl">اللاعب</div><div class="ev-players" id="evPlayers"></div>
     <div class="ev-actions"><button type="button" class="ev-save" id="evSave" onclick="saveEvSheet()">💾 حفظ</button><button type="button" class="ev-cancel" onclick="closeEvSheet()">إلغاء</button></div>
+  </div>
+</div>
+<!-- V0.38.5: معالج الفار -->
+<div class="ev-sheet" id="vrSheet" hidden>
+  <div class="ev-card vr-card" role="dialog" aria-modal="true" aria-labelledby="vrTitle">
+    <div class="ev-head"><b id="vrTitle">📺 مراجعة الفار</b><button type="button" class="ev-x" onclick="closeVar()" aria-label="إغلاق">✕</button></div>
+    <div id="vrBody"></div>
   </div>
 </div>
 <div class="undo-bar" id="undoBar" hidden><span id="undoText"></span><button type="button" id="undoBtn">↩️ تراجع</button></div>
@@ -948,6 +994,7 @@ async function loadVarLog(){
   if(!cur)return;
   const {data}=await sb.from('match_var_events').select('*').eq('match_id',cur.id).order('created_at');
   const list=document.getElementById('varLogList');
+  window.__VAR=data||[];vrRender();
   if(!data||!data.length){list.innerHTML='';return;}
   const typeMap={penalty:'ضربة جزاء',goal:'هدف',red_card:'بطاقة حمراء',other:'أخرى'};
   const resMap={awarded:'✅ تم احتسابه',cancelled:'❌ أُلغي',confirmed:'☑️ تأكيد قرار الحكم'};
@@ -2203,7 +2250,7 @@ function updateCollapsedSummaries(){
 
   const varStatusText=document.querySelector('.var-btn[data-var].active')?.textContent;
   const varSum=document.getElementById('varSummary');
-  if(varSum)varSum.textContent=(varStatusText&&varStatusText!=='بدون مراجعة')?'('+varStatusText+')':'';
+  if(typeof vrRender==='function')vrRender();
 }
 window.updateCollapsedSummaries=updateCollapsedSummaries;
 
@@ -2233,6 +2280,110 @@ async function loadReactResults(matchId){
 
 init();
 
+
+/* ===== V0.38.5: الفار — معالج سريع: من طلب؟ ما الحالة؟ ما القرار؟ ===== */
+const VR_TYPES={goal:{l:'⚽ هدف',live:'checking',yes:['✅ هدف صحيح','confirmed'],no:['❌ إلغاء الهدف','cancelled']},
+  penalty:{l:'🎯 ضربة جزاء',live:'penalty_review',yes:['✅ احتساب ضربة جزاء','awarded'],no:['❌ لا ضربة جزاء','cancelled']},
+  red_card:{l:'🟥 بطاقة حمراء',live:'red_card_review',yes:['🟥 الطرد قائم','confirmed'],no:['❌ إلغاء الطرد','cancelled']}};
+const VR_RES={awarded:'✅ احتُسب',cancelled:'❌ أُلغي',confirmed:'☑️ تأكيد'};
+let vr=null,vrResetT=null;
+function vrLimit(){return Number(window.__varLimit)||2}
+function vrUsed(tid){return (window.__VAR||[]).filter(e=>e.team_id===tid).length}
+function vrTeamName(tid){return tid===cur?.home_team_id?(cur.ht?.name_ar||cur.ht?.name||'الأول'):tid===cur?.away_team_id?(cur.at?.name_ar||cur.at?.name||'الثاني'):'الحكم'}
+function vrDots(tid){const L=vrLimit(),u=Math.min(vrUsed(tid),L);return '●'.repeat(L-u)+'○'.repeat(u)}
+function vrRender(){
+  if(!cur)return;
+  const c=document.getElementById('vrCounts');
+  if(c)c.innerHTML=[cur.home_team_id,cur.away_team_id].map(t=>{const left=Math.max(0,vrLimit()-vrUsed(t));return `<div class="vr-cnt ${left?'':'out'}"><b>${vrTeamName(t)}</b><span class="vr-dots">${vrDots(t)}</span><small>${left?left+' متبقية':'انتهت الفرص'}</small></div>`}).join('');
+  const live=document.getElementById('vrLive'),st=cur.live_status||'none';
+  if(live){const on=['checking','penalty_review','red_card_review'].includes(st);live.hidden=!on;
+    if(on)live.innerHTML=`⏳ مراجعة جارية الآن${cur.var_team_id?' — بطلب '+vrTeamName(cur.var_team_id):''} <button type="button" onclick="openVar(true)">أكمل القرار</button>`}
+  const lg=document.getElementById('vrLog');
+  if(lg)lg.innerHTML=(window.__VAR||[]).map((e,i)=>`<div class="vr-row"><span>${i+1}) ${e.minute?e.minute+"' · ":''}${vrTeamName(e.team_id)} · ${(VR_TYPES[e.var_type]?.l)||'أخرى'} · ${VR_RES[e.var_result]||''}</span><button type="button" class="evt-del" onclick="vrDel('${e.id}',this)" aria-label="حذف">🗑</button></div>`).join('')||'<div class="vr-empty">لا مراجعات في هذه المباراة</div>';
+  const sum=document.getElementById('varSummary');
+  if(sum)sum.textContent='('+vrTeamName(cur.home_team_id)+' '+Math.max(0,vrLimit()-vrUsed(cur.home_team_id))+' · '+vrTeamName(cur.away_team_id)+' '+Math.max(0,vrLimit()-vrUsed(cur.away_team_id))+')';
+}
+async function openVar(resume){
+  if(!cur)return;
+  if(cur.status!=='live'){setMsg('🔒 الفار يعمل أثناء المباراة المباشرة','warn');return}
+  if(window.__varLimit===undefined){const {data}=await sb.from('tournaments').select('var_limit_per_team').eq('id',cur.tournament_id).maybeSingle();window.__varLimit=data?.var_limit_per_team||2}
+  const st=cur.live_status||'none';
+  const running=['checking','penalty_review','red_card_review'].includes(st);
+  vr={team:running?(cur.var_team_id||'ref'):null,type:running?({checking:'goal',penalty_review:'penalty',red_card_review:'red_card'}[st]):null,
+      started:running,done:null,minute:parseInt(document.getElementById('minInput')?.value)||0};
+  vrDraw();document.getElementById('vrSheet').hidden=false;
+}
+function vrDraw(){
+  const b=document.getElementById('vrBody');if(!vr||!b)return;
+  if(vr.done){b.innerHTML=vrDoneHtml();return}
+  const teams=[cur.home_team_id,cur.away_team_id].map(t=>{const left=vrLimit()-vrUsed(t);
+    return `<button type="button" class="${vr.team===t?'on':''}" ${left<=0&&vr.team!==t?'disabled':''} onclick="vrSet('team','${t}')"><b>${vrTeamName(t)}</b><span class="vr-dots">${vrDots(t)}</span><small>${left>0?left+' متبقية':'انتهت الفرص'}</small></button>`}).join('')+
+    `<button type="button" class="${vr.team==='ref'?'on':''}" onclick="vrSet('team','ref')"><b>🧑‍⚖️ الحكم</b><small>لا تُحسب من الفرص</small></button>`;
+  const types=Object.entries(VR_TYPES).map(([k,v])=>`<button type="button" class="${vr.type===k?'on':''}" onclick="vrSet('type','${k}')">${v.l}</button>`).join('');
+  let dec='';
+  if(vr.team&&vr.type){const T=VR_TYPES[vr.type];
+    dec=`<div class="vr-status">⏳ المراجعة ظاهرة للجمهور الآن</div>
+      <div class="ev-lbl">القرار النهائي</div>
+      <div class="vr-dec"><button type="button" class="yes" onclick="vrDecide('${T.yes[1]}')">${T.yes[0]}</button><button type="button" class="no" onclick="vrDecide('${T.no[1]}')">${T.no[0]}</button></div>
+      <button type="button" class="vr-cancel" onclick="vrCancel()">إلغاء المراجعة (بدون تسجيل)</button>`}
+  b.innerHTML=`<div class="ev-lbl">1) من طلب المراجعة؟</div><div class="vr-teams">${teams}</div>
+    <div class="ev-lbl">2) ما الحالة؟</div><div class="ev-seg vr-types">${types}</div>
+    <div class="ev-lbl">الدقيقة</div><div class="ev-min"><button type="button" onclick="vrMin(-1)">−</button><input id="vrMinute" type="number" inputmode="numeric" value="${vr.minute}" onchange="vr.minute=parseInt(this.value)||0"><button type="button" onclick="vrMin(1)">+</button></div>
+    ${dec}`;
+}
+function vrMin(n){vr.minute=Math.max(0,Math.min(150,(parseInt(document.getElementById('vrMinute').value)||0)+n));document.getElementById('vrMinute').value=vr.minute}
+async function vrSet(k,v){
+  vr[k]=v;vrDraw();
+  if(vr.team&&vr.type){ // يبدأ تلقائيًا ويظهر للجمهور
+    const status=VR_TYPES[vr.type].live,tid=vr.team==='ref'?null:vr.team;
+    const {error}=await sb.from('matches').update({live_status:status,var_team_id:tid}).eq('id',cur.id);
+    if(error){setMsg('❌ تعذّر إظهار المراجعة: '+error.message,'err');return}
+    cur.live_status=status;cur.var_team_id=tid;vr.started=true;fillVAR(cur);vrRender();
+  }
+}
+async function vrCancel(){
+  await sb.from('matches').update({live_status:'none',var_team_id:null}).eq('id',cur.id);
+  cur.live_status='none';cur.var_team_id=null;fillVAR(cur);vrRender();closeVar();setMsg('أُلغيت المراجعة ولم تُسجَّل','ok');
+}
+async function vrDecide(result){
+  const tid=vr.team==='ref'?null:vr.team,type=vr.type,minute=Math.max(0,parseInt(document.getElementById('vrMinute')?.value)||vr.minute||0)||null;
+  if(tid&&vrUsed(tid)>=vrLimit()){setMsg('⚠️ هذا الفريق استنفد فرصه ('+vrLimit()+')','warn');return}
+  const {data:row,error}=await sb.from('match_var_events').insert({match_id:cur.id,tournament_id:cur.tournament_id,team_id:tid,var_type:type,var_result:result,minute}).select('id').single();
+  if(error){setMsg('❌ فشل تسجيل قرار الفار: '+error.message,'err');return}
+  const fin=type==='goal'?(result==='cancelled'?'goal_disallowed':'goal_confirmed'):'none';
+  await sb.from('matches').update({live_status:fin,var_team_id:fin==='none'?null:tid}).eq('id',cur.id);
+  cur.live_status=fin;cur.var_team_id=fin==='none'?null:tid;fillVAR(cur);
+  clearTimeout(vrResetT);if(fin!=='none')vrResetT=setTimeout(async()=>{if(cur.live_status===fin){await sb.from('matches').update({live_status:'none',var_team_id:null}).eq('id',cur.id);cur.live_status='none';fillVAR(cur);vrRender()}},60000);
+  const T=VR_TYPES[type],label=(result===T.yes[1]?T.yes[0]:T.no[0]);
+  pushNews('📺 الفار'+(minute?' ('+minute+"')":'')+': '+label+(tid?' — بطلب '+vrTeamName(tid):''));
+  vr.done={id:row.id,type,result,tid,label};
+  await loadVarLog();vrDraw();
+  showUndo('الفار: '+label,async()=>{await sb.from('match_var_events').delete().eq('id',row.id);await sb.from('matches').update({live_status:'none',var_team_id:null}).eq('id',cur.id);cur.live_status='none';fillVAR(cur);loadVarLog();setMsg('↩️ أُلغي قرار الفار','ok')});
+}
+function vrLastEvent(pred){const ev=(window.__EVTS||[]).filter(pred);ev.sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||''))||(a.minute||0)-(b.minute||0));return ev[ev.length-1]||null}
+function vrDoneHtml(){
+  const d=vr.done;let follow='';
+  if(d.type==='goal'&&d.result==='cancelled'){const g=vrLastEvent(e=>e.event_type==='goal');
+    follow=g?`<div class="vr-follow">هل أحذف الهدف من السجل؟ <b>${evLabel(g)}</b><button type="button" onclick="vrRemoveEvt('${g.id}')">🗑 احذف هذا الهدف</button></div>`:'<div class="vr-follow">لا يوجد هدف مسجل لحذفه.</div>'}
+  if(d.type==='red_card'&&d.result==='cancelled'){const r=vrLastEvent(e=>e.event_type==='red_card');
+    follow=r?`<div class="vr-follow">هل أحذف البطاقة الحمراء من السجل؟ <b>${evLabel(r)}</b><button type="button" onclick="vrRemoveEvt('${r.id}')">🗑 احذف البطاقة</button></div>`:''}
+  if(d.type==='penalty'&&d.result==='awarded')follow=`<div class="vr-follow">بعد تنفيذ الضربة: <button type="button" onclick="closeVar();editEvt(null);evDraft.kind='penalty';${d.tid?`evDraft.team='${d.tid}';`:''}drawEvSheet()">⚽ سجّل هدف الجزاء</button><small>إن أُهدرت فلا شيء عليك.</small></div>`;
+  if(d.type==='goal'&&d.result==='confirmed'&&!vrLastEvent(e=>e.event_type==='goal'))follow=`<div class="vr-follow">الهدف غير مسجل بعد: <button type="button" onclick="closeVar();editEvt(null)">⚽ سجّل الهدف</button></div>`;
+  return `<div class="vr-done"><div class="vr-big">${d.label}</div><div>${d.tid?'بطلب '+vrTeamName(d.tid)+' — متبقٍ له '+Math.max(0,vrLimit()-vrUsed(d.tid)):'بقرار الحكم'}</div></div>${follow}<button type="button" class="ev-save" style="width:100%;margin-top:14px" onclick="closeVar()">تم</button>`;
+}
+async function vrRemoveEvt(id){armedEventDeletes.set(id,0);await delEvt(id,'','','',null);const f=document.querySelector('.vr-follow');if(f)f.innerHTML='✅ حُذف من السجل والنتيجة تعدّلت'}
+function closeVar(){document.getElementById('vrSheet').hidden=true;vr=null}
+const vrArm=new Map();
+async function vrDel(id,btn){
+  if(!vrArm.has(id)){vrArm.set(id,setTimeout(()=>{vrArm.delete(id);btn.textContent='🗑'},5000));btn.textContent='⚠️ تأكيد';return}
+  clearTimeout(vrArm.get(id));vrArm.delete(id);
+  const old=(window.__VAR||[]).find(e=>e.id===id);
+  const {error}=await sb.from('match_var_events').delete().eq('id',id);
+  if(error){setMsg('❌ فشل الحذف: '+error.message,'err');return}
+  loadVarLog();
+  if(old)showUndo('حُذفت مراجعة فار',async()=>{const {id:_,created_at,...r}=old;await sb.from('match_var_events').insert(r);loadVarLog()});
+}
+Object.assign(window,{openVar,closeVar,vrSet,vrDecide,vrCancel,vrMin,vrDel,vrRemoveEvt});
 /* ===== V0.38.4: إدارة سريعة للأحداث — إضافة / تعديل / حذف / تراجع ===== */
 function canFixEvents(){return cur&&['live','completed'].includes(String(cur.status||'').toLowerCase())}
 function applyScore(r){
