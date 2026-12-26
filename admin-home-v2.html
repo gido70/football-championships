@@ -35,6 +35,7 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.2}
 .tsel{margin-inline-start:auto;display:flex;gap:8px;align-items:center}
 .tsel select{height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;padding:0 12px;max-width:62vw}
 .tsel select option{color:#111}
+@media(max-width:560px){.tsel{flex:1 1 100%}.tsel select{flex:1;min-width:0;max-width:none;font-size:15px}}
 .out{height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.1);color:#fff;padding:0 12px;cursor:pointer}
 
 main{max-width:1180px;margin:0 auto;padding:14px 14px 40px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
@@ -44,6 +45,7 @@ main{max-width:1180px;margin:0 auto;padding:14px 14px 40px;display:grid;grid-tem
 .h h2{font-size:22px}
 .h small{color:var(--muted);font-size:13px}
 
+[hidden]{display:none!important}
 .banner{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 14px;border-radius:14px;font-size:14px;font-weight:600}
 .banner span{flex:1 1 220px}
 .banner.test{background:color-mix(in srgb,var(--warn) 16%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 40%,transparent)}
@@ -165,7 +167,7 @@ main{max-width:1180px;margin:0 auto;padding:14px 14px 40px;display:grid;grid-tem
 
 <script>
 {
-const sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+let sb=null;try{sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY)}catch(_){sb=null}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const I={
@@ -233,7 +235,8 @@ const fmtDay=d=>new Intl.DateTimeFormat('ar-AE',{weekday:'long',day:'numeric',mo
 const t12=t=>{if(!t)return '—';const [h,m]=t.split(':').map(Number);return `${((h+11)%12)+1}:${String(m).padStart(2,'0')}`};
 const ampm=t=>t?(+t.split(':')[0]>=12?'مساءً':'صباحًا'):'';
 
-async function load(){
+async function load(){try{await loadInner()}catch(e){$('dot').className='dot err';$('conn').textContent='انقطع الاتصال — أعد تحميل الصفحة';$('dayList').innerHTML='<div class="empty">تعذر تحميل البيانات. تأكد من الإنترنت ثم أعد تحميل الصفحة.</div>';$('alerts').innerHTML='<div class="empty">—</div>'}}
+async function loadInner(){
  const tour=TOURS.find(t=>t.id===TID)||{};
  $('testBanner').hidden=!tour.test_mode;$('testLink').href=withTid('tournament-import.html');
  $('lnkDesk').href=withTid('live-desk.html');$('lnkMatch').href=withTid('match-admin.html');drawGroups();
@@ -275,9 +278,11 @@ async function load(){
  $('alerts').innerHTML=shown.length?shown.map(a=>`<div class="al ${a[0]}"><i></i><span>${esc(a[1])}</span><a href="${esc(a[2])}">${a[3]}</a></div>`).join('')+(A.length>8?`<div class="al"><span style="color:var(--muted)">و${A.length-8} تنبيهات أخرى</span></div>`:''):'<div class="al o"><i></i><span>كل شيء على ما يرام</span></div>';
 }
 
-(async()=>{
+const fail=msg=>{$('dot').className='dot err';$('conn').textContent=msg;$('dayList').innerHTML='<div class="empty">'+msg+'. الأدوات بالأسفل تعمل، وتفتح الصفحات مباشرة.</div>';$('alerts').innerHTML='<div class="empty">—</div>'};
+(async()=>{try{
+ if(!sb){fail('تعذر تحميل مكتبة قاعدة البيانات');return}
  const {data,error}=await sb.from('tournaments').select('id,name,season_label,status,test_mode,is_public').order('created_at',{ascending:false});
- if(error){$('dot').className='dot err';$('conn').textContent='تعذر الاتصال بقاعدة البيانات';return}
+ if(error){fail('تعذر الاتصال بقاعدة البيانات');return}
  $('dot').className='dot ok';$('conn').textContent='متصل · البيانات مباشرة';
  TOURS=(data||[]).filter(t=>t.status!=='archived');
  let saved=null;try{saved=localStorage.getItem('adminTournamentId')}catch(_){}
@@ -287,7 +292,7 @@ async function load(){
  $('tsel').value=TID;
  $('tsel').onchange=()=>{TID=$('tsel').value;try{localStorage.setItem('adminTournamentId',TID)}catch(_){}load()};
  if(TID)load();
-})();
+}catch(e){fail('تعذر الاتصال بقاعدة البيانات')}})();
 }
 </script>
 <script>
