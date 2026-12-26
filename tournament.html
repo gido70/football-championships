@@ -366,7 +366,7 @@ img[src=""], img:not([src]) { display:none !important; }
 @media(max-width:620px){.notification-control{margin:9px 8px;align-items:stretch;flex-direction:column;text-align:center}.notification-control button{width:100%}}
 </style>
 <link rel="stylesheet" href="public-ui.css?v=20260912-6">
-<link rel="stylesheet" href="theme-v37.css?v=37.7">
+<link rel="stylesheet" href="theme-v37.css?v=37.8">
 <script>
 (()=>{
   const params=new URLSearchParams(location.search);
@@ -442,6 +442,11 @@ img[src=""], img:not([src]) { display:none !important; }
 <div id="newsBanner" class="v37-news-top"></div>
 <div id="scopeNotice" style="display:none;background:rgba(184,134,11,.1);border-bottom:2px solid #b8860b;color:#8a6d2f;text-align:center;padding:10px 16px;font-size:13px;font-weight:700"></div>
 
+<div class="v37-home-top"><div id="liveMatchSection"></div>
+<div id="nextMatchSection"></div></div>
+<div id="v37Quick"></div>
+<div id="v37Promo"></div>
+<div id="v37Today"></div>
 <div class="hero" id="hero">
   <div class="hero-bg" id="heroBg"></div>
   <div class="hero-overlay"></div>
@@ -466,8 +471,6 @@ img[src=""], img:not([src]) { display:none !important; }
   </div>
 </div>
 
-<div id="liveMatchSection"></div>
-<div id="nextMatchSection"></div>
 
 <div id="sponsorsTicker"></div>
 
@@ -1031,7 +1034,7 @@ let liveRefreshTimer=null,liveMatchesChannel=null;
 async function loadLiveMatch(){
   const sec=document.getElementById('liveMatchSection');
   const badge=document.getElementById('liveHeaderBadge');
-  const {data:matches,error}=await sb.from('matches').select('*,ht:teams!matches_home_team_id_fkey(name,name_ar),at:teams!matches_away_team_id_fkey(name,name_ar)').eq('tournament_id',TID).eq('status','live').limit(30);
+  const {data:matches,error}=await sb.from('matches').select('*,ht:teams!matches_home_team_id_fkey(name,name_ar,logo_url,logo,primary_color,color),at:teams!matches_away_team_id_fkey(name,name_ar,logo_url,logo,primary_color,color)').eq('tournament_id',TID).eq('status','live').limit(30);
   if(error)return;
   // Show at most 4 live matches; when more are live, prefer the biggest clubs, then earliest kick-off.
   const BIG={'real madrid':10,'barcelona':10,'manchester city':10,'bayern':10,'paris saint':10,'liverpool':9,'arsenal':9,'inter':8,'atletico':8,'manchester united':8,'chelsea':8,'juventus':8,'dortmund':7,'milan':7,'napoli':7,'roma':6,'tottenham':6,'leverkusen':6,'benfica':6,'porto':6,'sporting':5,'ajax':5,'galatasaray':5,'fenerbahce':5,'aston villa':5,'psv':4,'feyenoord':4,'lazio':4,'atalanta':4,'leipzig':4,'newcastle':4,'marseille':4};
@@ -1040,25 +1043,37 @@ async function loadLiveMatch(){
   matches?.sort((a,b)=>rank(b)-rank(a)||String(a.match_time||'').localeCompare(String(b.match_time||'')));
   if(matches&&matches.length>4)matches.length=4;
   if(badge)badge.style.display=matches?.length?'inline-flex':'none';
-  if(!matches?.length){sec.innerHTML='';return;}
+  if(!matches?.length){sec.innerHTML='';window.__v37Live=null;return;}
 
-  sec.innerHTML=`<div class="live-wrap">${matches.map(m=>`
-    <div class="live-card" style="margin-bottom:14px">
-      <a href="match-live.html?id=${m.id}&scope_tid=${TID}" style="display:block;color:inherit;text-decoration:none">
-        <div class="live-screen">
-          <div class="live-badge-row"><span class="dot"></span><span class="txt">على الهواء الآن</span></div>
-          <div class="live-teams-row">
-            <div class="live-team-name">${motdEsc(m.ht?.name_ar||m.ht?.name||'')}</div>
-            <div class="live-score-box">${m.home_score??0} - ${m.away_score??0}</div>
-            <div class="live-team-name">${motdEsc(m.at?.name_ar||m.at?.name||'')}</div>
-          </div>
-          <div class="live-cta">▶ افتح شاشة المباراة والبث المباشر</div>
+  window.__v37Live=matches[0];
+  // الهدافون في المباريات الجارية
+  let gl={};try{const ids=matches.map(m=>m.id);const {data:ev}=await sb.from('match_events').select('match_id,team_id,minute,event_type,manual_player_name,player:players!match_events_player_id_fkey(name,full_name_ar)').in('match_id',ids).in('event_type',['goal','penalty_goal','own_goal']);(ev||[]).forEach(e=>{(gl[e.match_id]=gl[e.match_id]||[]).push(e)})}catch(_){}
+  const yt=(TOURNAMENT_CACHE&&TOURNAMENT_CACHE.youtube_url)||'';
+  const RN={group:'دور المجموعات',round_of_16:'دور الـ16',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'المركز الثالث',final:'النهائي'};
+  sec.innerHTML=`<div class="v37-live-wrap">${matches.map(m=>{
+    const link=scopeUrl('match-live.html?id='+m.id+'&scope_tid='+TID);
+    const sc=(gl[m.id]||[]).sort((a,b)=>(a.minute||0)-(b.minute||0));
+    const nm=e=>motdEsc(e.player?.full_name_ar||e.player?.name||e.manual_player_name||'')+(e.minute?` <span class="num">${e.minute}′</span>`:'');
+    const side=t=>sc.filter(e=>e.team_id===t).map(nm).filter(Boolean).join('، ');
+    const stream=m.stream_url||yt;
+    const minute=(typeof liveMinuteLabel==='function'?liveMinuteLabel(m):'');
+    return `<article class="v37-hero">
+      <div class="v37-field" aria-hidden="true"></div>
+      <div class="v37-hero-in">
+        <div class="v37-hero-top"><span class="v37-live-pill"><i></i>مباشر</span><span>${motdEsc(RN[m.round_name]||m.round_name||'')}${m.group_code?' · المجموعة '+motdEsc(m.group_code):''}</span></div>
+        <a class="v37-board" href="${link}">
+          <span class="v37-team">${v37Crest(m.ht,62)}<b>${motdEsc(m.ht?.name_ar||m.ht?.name||'')}</b></span>
+          <span><span class="v37-score num">${m.home_score??0} - ${m.away_score??0}</span>${minute?`<span class="v37-minute num">الدقيقة ${minute}</span>`:''}</span>
+          <span class="v37-team">${v37Crest(m.at,62)}<b>${motdEsc(m.at?.name_ar||m.at?.name||'')}</b></span>
+        </a>
+        ${sc.length?`<div class="v37-scorers"><div>${side(m.home_team_id)}</div><div>${side(m.away_team_id)}</div></div>`:''}
+        <a class="v37-vote-strip" href="${scopeUrl('match-live.html?id='+m.id+'&scope_tid='+TID+'&tab=vote')}"><span class="vd"></span><span>التصويت لأفضل لاعب مفتوح الآن</span><b>صوّت</b></a>
+        <div class="v37-hero-cta">
+          ${stream?`<a class="v37-btn v37-btn-yt" href="${motdEsc(stream)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="m10 9 5 3-5 3Z" fill="#f3424b"/></svg>مشاهدة البث</a>`:''}
+          <a class="v37-btn v37-btn-gold" href="${link}">تفاصيل المباراة</a>
+          <button type="button" class="v37-btn v37-btn-ghost" aria-label="مشاركة" onclick="shareTournament()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
         </div>
-        <div class="live-tv-bar"><span>شاشة البطولة المباشرة</span><i class="live-tv-light"></i></div>
-      </a>
-      <a href="match-live.html?id=${m.id}&scope_tid=${TID}&tab=vote" class="live-vote-btn">🗳️ صوّت الآن لاختيار أفضل لاعب في المباراة</a>
-    </div>
-  `).join('')}</div>`;
+      </div></article>`}).join('')}</div>`;
 }
 
 function jumpToTab(name){
@@ -1621,19 +1636,18 @@ window.addEventListener('beforeunload',()=>{if(liveMatchesChannel)sb.removeChann
 
 // ===== V0.37: المباراة القادمة مع العد التنازلي + الشريط السفلي =====
 let v37Timer=null;
-function v37Crest(t){
+function v37Crest(t,sz){
   const nm=t?.name_ar||t?.name||'؟';const c=t?.primary_color||t?.color||'var(--theme-primary,#1b4b66)';
   const logo=t?.logo_url||t?.logo||'';
-  return `<span class="v37-crest" style="background:${motdEsc(c)}">${logo?`<img src="${motdEsc(logo)}" alt="" onerror="this.remove()">`:motdEsc(nm.replace(/^(فريق|نادي)\s+/,'').trim().charAt(0))}</span>`;
+  return `<span class="v37-crest" style="background:${motdEsc(c)}${sz?`;width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.38)}px`:''}">${logo?`<img src="${motdEsc(logo)}" alt="" onerror="this.remove()">`:motdEsc(nm.replace(/^(فريق|نادي)\s+/,'').trim().charAt(0))}</span>`;
 }
 async function loadNextMatch(){
   const sec=document.getElementById('nextMatchSection');if(!sec)return;
-  if(document.getElementById('liveMatchSection')?.innerHTML.trim()){sec.innerHTML='';clearInterval(v37Timer);return;}
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dubai'}).format(new Date());
   const {data,error}=await sb.from('matches').select('id,match_date,match_time,status,round_name,group_code,home_slot,away_slot,ht:teams!matches_home_team_id_fkey(name,name_ar,logo_url,logo,primary_color,color),at:teams!matches_away_team_id_fkey(name,name_ar,logo_url,logo,primary_color,color)')
     .eq('tournament_id',TID).gte('match_date',today).not('status','in','(completed,live,cancelled,postponed)').order('match_date').order('match_time').limit(1);
-  if(error||!data?.length){sec.innerHTML='';clearInterval(v37Timer);return;}
-  const m=data[0];const time=String(m.match_time||'00:00').slice(0,5);
+  if(error||!data?.length){sec.innerHTML='';window.__v37Next=null;clearInterval(v37Timer);return;}
+  const m=data[0];window.__v37Next=m;const time=String(m.match_time||'00:00').slice(0,5);
   const at=new Date(`${m.match_date}T${time}:00+04:00`);
   const nm=(t,slot)=>motdEsc(t?.name_ar||t?.name||(slot||'يُحدد لاحقًا'));
   const dayTxt=new Intl.DateTimeFormat('ar-AE',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Dubai'}).format(at);
@@ -1649,8 +1663,65 @@ async function loadNextMatch(){
     if(d===0){clearInterval(v37Timer);setTimeout(()=>{loadLiveMatch()},30000);}};
   clearInterval(v37Timer);tick();v37Timer=setInterval(tick,1000);
 }
+
+// ===== V0.37.8: أجزاء النموذج المعتمد في الرئيسية: أزرار سريعة، مساحة ترويج، مباريات اليوم =====
+const V37_IC={
+ match:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 4.5h-5L8 10Z"/></svg>',
+ pred:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>',
+ star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5 15 9l7 .8-5.2 4.8 1.4 7L12 18l-6.2 3.6 1.4-7L2 9.8 9 9Z"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3Z"/></svg>'};
+let v37LastDone=null,v37HomeBusy=false;
+async function v37BuildHome(){
+  if(v37HomeBusy)return;v37HomeBusy=true;
+  try{
+    const live=window.__v37Live,next=window.__v37Next;
+    if(!v37LastDone){try{const {data}=await sb.from('matches').select('id').eq('tournament_id',TID).eq('status','completed').order('match_date',{ascending:false}).order('match_time',{ascending:false}).limit(1);v37LastDone=data?.[0]||null}catch(_){}}
+    const ml=id=>scopeUrl('match-live.html?id='+id+'&scope_tid='+TID);
+    const centre=live?ml(live.id):next?ml(next.id):null;
+    const star=live?ml(live.id)+'&tab=vote':v37LastDone?ml(v37LastDone.id)+'&tab=vote':null;
+    const pred=document.getElementById('qlinkPredictions')?.getAttribute('href');
+    const vids=document.getElementById('qlinkVideos')?.getAttribute('href');
+    const q=[
+      [centre,'match','مركز المباراة',live?'الأحداث لحظة بلحظة':'المباراة القادمة',"jumpToTab('ma')"],
+      [pred&&pred!=='#'?pred:null,'pred','توقّع النتيجة','اجمع النقاط',null],
+      [star,'star','نجم المباراة',live?'صوّت الآن':'نتيجة التصويت',null],
+      [vids&&vids!=='#'?vids:null,'play','البث والإعادة','أرشيف المباريات',null]];
+    document.getElementById('v37Quick').innerHTML=`<div class="v37-quick">${q.map(([h,ic,t,sm,alt])=>h?`<a class="v37-qa" href="${motdEsc(h)}"><span class="qi">${V37_IC[ic]}</span><b>${t}</b><small>${sm}</small></a>`:(alt?`<button type="button" class="v37-qa" onclick="${alt}"><span class="qi">${V37_IC[ic]}</span><b>${t}</b><small>جدول المباريات</small></button>`:'')).join('')}</div>`;
+  }finally{v37HomeBusy=false}
+}
+async function v37BuildPromo(){
+  const t=TOURNAMENT_CACHE||{};const slides=[];
+  const name=t.name_ar||t.name||'';
+  slides.push(`<button type="button" class="v37-slide s0" style="${t.bg_image_url?`background-image:linear-gradient(180deg,transparent 35%,rgba(5,14,22,.8)),url('${motdEsc(t.bg_image_url)}')`:''}" onclick="shareTournament()"><small>${motdEsc(t.season_label||'')}</small><b>${motdEsc(name)}</b><span>شارك البطولة مع أصدقائك</span></button>`);
+  try{const {data:sp}=await sb.from('sponsors').select('name,logo_url,website_url').eq('tournament_id',TID).order('sort_order').limit(3);(sp||[]).forEach(x=>{slides.push(`<a class="v37-slide s1" ${x.website_url?`href="${motdEsc(x.website_url)}" target="_blank" rel="noopener"`:''}>${x.logo_url?`<img src="${motdEsc(x.logo_url)}" alt="" onerror="this.remove()">`:''}<small>الراعي الرسمي</small><b>${motdEsc(x.name||'')}</b></a>`)})}catch(_){}
+  try{const {data:v}=await sb.from('videos').select('title,thumbnail_url,video_url').eq('tournament_id',TID).neq('is_visible',false).order('is_featured',{ascending:false}).order('created_at',{ascending:false}).limit(1);const x=v?.[0];const vids=document.getElementById('qlinkVideos')?.getAttribute('href');
+    if(x)slides.push(`<a class="v37-slide s2" href="${motdEsc(vids||'#')}" style="${x.thumbnail_url?`background-image:linear-gradient(180deg,transparent 30%,rgba(5,14,22,.85)),url('${motdEsc(x.thumbnail_url)}')`:''}"><small>فيديو</small><b>${motdEsc(x.title||'فيديوهات البطولة')}</b><span>شاهد الآن</span></a>`)}catch(_){}
+  const pred=document.getElementById('qlinkPredictions')?.getAttribute('href');
+  if(pred&&pred!=='#')slides.push(`<a class="v37-slide s3" href="${motdEsc(pred)}"><small>تحدي التوقعات</small><b>توقّع النتائج واجمع النقاط</b><span>ادخل بكودك الشخصي</span></a>`);
+  const box=document.getElementById('v37Promo');
+  box.innerHTML=`<div class="v37-promo" id="v37PromoRow">${slides.join('')}</div>${slides.length>1?`<div class="v37-dots">${slides.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}`;
+  const row=document.getElementById('v37PromoRow');
+  row.addEventListener('scroll',()=>{const w=(row.firstElementChild?.offsetWidth||1)+10;const i=Math.round(Math.abs(row.scrollLeft)/w);box.querySelectorAll('.v37-dots i').forEach((d,j)=>d.classList.toggle('on',j===i))},{passive:true});
+}
+async function v37BuildToday(){
+  const box=document.getElementById('v37Today');if(!box)return;
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dubai'}).format(new Date());
+  const sel='id,match_date,match_time,status,home_score,away_score,home_slot,away_slot,home_team_id,away_team_id,round_name,group_code,ht:teams!matches_home_team_id_fkey(name,name_ar,logo_url,logo,primary_color,color),at:teams!matches_away_team_id_fkey(name,name_ar,logo_url,logo,primary_color,color)';
+  let {data}=await sb.from('matches').select(sel).eq('tournament_id',TID).eq('match_date',today).order('match_time').limit(8);
+  let title='مباريات اليوم';
+  if(!data?.length){const r=await sb.from('matches').select('match_date').eq('tournament_id',TID).gt('match_date',today).order('match_date').limit(1);const d=r.data?.[0]?.match_date;
+    if(d){({data}=await sb.from('matches').select(sel).eq('tournament_id',TID).eq('match_date',d).order('match_time').limit(8));title='أقرب يوم مباريات · '+new Intl.DateTimeFormat('ar-AE',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'))}}
+  if(!data?.length){box.innerHTML='';return;}
+  const nm=(t,slot)=>motdEsc(t?.name_ar||t?.name||slot||'يُحدد لاحقًا');
+  const t12=t=>{if(!t)return '';const [h,m]=String(t).slice(0,5).split(':').map(Number);return `${((h+11)%12)+1}:${String(m).padStart(2,'0')}`};
+  box.innerHTML=`<div class="v37-sec"><div class="v37-sec-h"><h2>${title.split(' · ')[0]}</h2><button type="button" onclick="jumpToTab('ma')">كل المباريات</button></div>${title.includes(' · ')?`<div class="v37-sub">${title.split(' · ')[1]}</div>`:''}<div class="v37-today">${data.map(m=>{
+    const lv=m.status==='live',dn=m.status==='completed';
+    const mid=(lv||dn)?`<span class="s num">${m.home_score??0} - ${m.away_score??0}</span><span class="k${lv?' live':''}">${lv?'مباشر':'انتهت'}</span>`:`<span class="s num" style="font-size:18px">${t12(m.match_time)}</span><span class="k">${Number(String(m.match_time||'0').slice(0,2))>=12?'مساءً':'صباحًا'}</span>`;
+    return `<a class="v37-mcard" href="${scopeUrl('match-live.html?id='+m.id+'&scope_tid='+TID)}"><span class="t">${v37Crest(m.ht,36)}<span>${nm(m.ht,m.home_slot)}</span></span><span class="m-mid">${mid}</span><span class="t">${v37Crest(m.at,36)}<span>${nm(m.at,m.away_slot)}</span></span></a>`}).join('')}</div></div>`;
+}
 const v37LoadLive=loadLiveMatch;
-loadLiveMatch=async function(){await v37LoadLive();try{await loadNextMatch()}catch(_){}};
+loadLiveMatch=async function(){await v37LoadLive();try{await loadNextMatch()}catch(_){}try{await v37BuildHome()}catch(_){}try{await v37BuildToday()}catch(_){}};
+let v37PromoDone=false;setTimeout(function v37P(){if(v37PromoDone)return;if(!TOURNAMENT_CACHE){setTimeout(v37P,400);return}v37PromoDone=true;v37BuildPromo().catch(()=>{})},600);
 window.loadLiveMatch=loadLiveMatch;
 (function(){
   const bar=document.querySelector('.v37-tabbar');if(!bar)return;
