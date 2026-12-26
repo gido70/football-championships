@@ -199,6 +199,44 @@ body.v37a .evt-panel{background:var(--v-surface)!important}
 body.v37a .evts-log{background:var(--v-surface)!important}
 body.v37a .evt-mn{background:var(--v-surface)!important}
 body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!important}
+
+/* V0.38.4 — أدوات التعديل السريع للأحداث */
+.ev-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px 4px}
+.evts-log .sync-warn{margin:6px 14px}
+.ev-add{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:#c9a84c;color:#0d1e35;font-weight:900;font-size:15px;cursor:pointer}
+.ev-hint{font-size:12px;opacity:.8}
+.sync-warn{background:rgba(248,81,73,.14);border:1px solid rgba(248,81,73,.5);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px;line-height:1.7}
+.sync-warn button{margin-inline-start:6px;min-height:36px;padding:0 12px;border-radius:10px;border:0;background:#f85149;color:#fff;font-weight:800;cursor:pointer}
+.evt-item{align-items:center}
+.evt-edit,.evt-del{min-width:44px;min-height:44px;border-radius:12px;font-size:18px;cursor:pointer}
+.evt-edit{border:1px solid rgba(201,168,76,.6);background:rgba(201,168,76,.14);margin-inline-start:6px}
+.evt-edit:disabled,.evt-del:disabled{opacity:.35;cursor:not-allowed}
+.ev-sheet{position:fixed;inset:0;z-index:1000;background:rgba(3,10,18,.72);display:flex;align-items:flex-end;justify-content:center}
+.ev-sheet[hidden]{display:none}
+.ev-card{width:min(560px,100%);max-height:92vh;overflow:auto;background:#14324a;color:#fff;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.4)}
+.ev-head{display:flex;justify-content:space-between;align-items:center;font-size:19px;margin-bottom:6px}
+.ev-x{width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:18px;cursor:pointer}
+.ev-lbl{font-size:13px;opacity:.8;margin:12px 0 6px;font-weight:700}
+.ev-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ev-types{grid-template-columns:repeat(5,1fr)}
+.ev-seg button,.ev-players button{min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-weight:800;font-size:14px;cursor:pointer;padding:4px 6px}
+.ev-seg button.on,.ev-players button.on{background:#c9a84c;color:#0d1e35;border-color:#c9a84c}
+.ev-min{display:grid;grid-template-columns:56px 1fr 56px;gap:8px}
+.ev-min button{min-height:50px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:24px;font-weight:900;cursor:pointer}
+.ev-min input{min-height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#0d2433;color:#fff;text-align:center;font-size:22px;font-weight:900}
+.ev-players{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:34vh;overflow:auto}
+.ev-players button{display:flex;align-items:center;gap:8px;text-align:start}
+.ev-players .n{min-width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(0,0,0,.25);font-size:13px}
+.ev-empty{opacity:.7;font-size:13px}
+.ev-actions{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:16px;position:sticky;bottom:0}
+.ev-save{min-height:52px;border-radius:14px;border:0;background:#2ea043;color:#fff;font-size:17px;font-weight:900;cursor:pointer}
+.ev-save:disabled{background:#3b4b5a;cursor:not-allowed}
+.ev-cancel{min-height:52px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font-weight:800;cursor:pointer}
+.undo-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:1001;display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);background:#0b1b27;color:#fff;border:1px solid #c9a84c;border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 8px 24px rgba(0,0,0,.45);font-weight:700;font-size:14px}
+.undo-bar[hidden]{display:none}
+.undo-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.undo-bar button{flex:none;min-height:42px;padding:0 14px;border-radius:10px;border:0;background:#c9a84c;color:#0d1e35;font-weight:900;cursor:pointer}
+@media(max-width:420px){.ev-types{grid-template-columns:repeat(3,1fr)}}
 </style>
 <script src="admin-ux.js?v=37.6" defer></script>
 </head>
@@ -583,10 +621,25 @@ body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!impor
     <!-- سجل الأحداث -->
     <div class="evts-log">
       <div class="evts-log-hd">📋 أحداث المباراة</div>
+      <div class="ev-tools"><button type="button" class="ev-add" onclick="editEvt(null)">➕ إضافة حدث</button><span class="ev-hint">✏️ للتعديل · 🗑 للحذف — والنتيجة تتعدّل وحدها</span></div>
+      <div id="syncWarn" class="sync-warn" hidden></div>
       <div id="evtsList"><div class="no-evts">لا توجد أحداث بعد</div></div>
     </div>
   </div>
 </main>
+<!-- V0.38.4: نافذة إضافة/تعديل حدث سريعة -->
+<div class="ev-sheet" id="evSheet" hidden>
+  <div class="ev-card" role="dialog" aria-modal="true" aria-labelledby="evTitle">
+    <div class="ev-head"><b id="evTitle">تعديل الحدث</b><button type="button" class="ev-x" onclick="closeEvSheet()" aria-label="إغلاق">✕</button></div>
+    <div class="ev-lbl">الفريق</div><div class="ev-seg" id="evTeams"></div>
+    <div class="ev-lbl">النوع</div><div class="ev-seg ev-types" id="evTypes"></div>
+    <div class="ev-lbl">الدقيقة</div>
+    <div class="ev-min"><button type="button" onclick="evMin(-1)">−</button><input id="evMinute" type="number" inputmode="numeric" min="0" max="180"><button type="button" onclick="evMin(1)">+</button></div>
+    <div class="ev-lbl">اللاعب</div><div class="ev-players" id="evPlayers"></div>
+    <div class="ev-actions"><button type="button" class="ev-save" id="evSave" onclick="saveEvSheet()">💾 حفظ</button><button type="button" class="ev-cancel" onclick="closeEvSheet()">إلغاء</button></div>
+  </div>
+</div>
+<div class="undo-bar" id="undoBar" hidden><span id="undoText"></span><button type="button" id="undoBtn">↩️ تراجع</button></div>
 
 
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
@@ -1028,6 +1081,19 @@ async function chScore(side,d){
     quickOpen(side==='home'?'h':'a','goal');
     return;
   }
+  // V0.38.4: (−) يحذف آخر هدف لهذا الفريق من السجل فتبقى النتيجة مطابقة للأهداف
+  const last=lastGoalFor(side);
+  if(last){
+    const btn=event?.currentTarget;
+    if(!window.__minusArm||window.__minusArm.id!==last.id){
+      clearTimeout(window.__minusArm?.t);
+      window.__minusArm={id:last.id,t:setTimeout(()=>{window.__minusArm=null;setMsg('')},5000)};
+      setMsg('⚠️ اضغط (−) مرة ثانية خلال 5 ثوانٍ لحذف آخر هدف: '+evLabel(last),'warn');return;
+    }
+    clearTimeout(window.__minusArm.t);window.__minusArm=null;
+    armedEventDeletes.set(last.id,0);
+    return delEvt(last.id,last.event_type,last.team_id,last.event_subtype||'',null);
+  }
   const f=side==='home'?'home_score':'away_score';
   const v=Math.max(0,(cur[f]||0)+d);
   const {error}=await sb.from('matches').update({[f]:v}).eq('id',cur.id);
@@ -1211,6 +1277,7 @@ async function quickLog(side,type,playerId,playerName){
   document.getElementById('qbScore').textContent=cur.home_score+' - '+cur.away_score;
   quickClose();
   loadEvts();
+  if(created?.event_id)offerUndoCreate(created.event_id,({goal:'هدف',own_goal:'هدف عكسي',yellow_card:'بطاقة صفراء',red_card:'بطاقة حمراء'}[type]||type)+' — '+playerName);
   const baseMsg='✅ تم تسجيل '+({goal:'هدف',own_goal:'هدف عكسي',yellow_card:'بطاقة صفراء',red_card:'بطاقة حمراء'}[type]||type)+' — '+playerName;
 
   const tn=side==='h'?(cur.ht?.name_ar||cur.ht?.name):(cur.at?.name_ar||cur.at?.name);
@@ -1498,6 +1565,7 @@ async function submitEvt(side){
   document.getElementById('qbScore').textContent=cur.home_score+' - '+cur.away_score;
   closeEvt(side);
   loadEvts();
+  if(created?.event_id)offerUndoCreate(created.event_id,(EL[type]||type)+' — '+playerLabel);
   const baseMsg='✅ تم تسجيل '+(EL[type]||type)+(isPenalty?' (ركلة جزاء)':'')+' — '+playerLabel;
 
   const tn2=side==='h'?(cur.ht?.name_ar||cur.ht?.name):(cur.at?.name_ar||cur.at?.name);
@@ -1522,19 +1590,22 @@ async function loadEvts(){
   if(cur?.id!==matchId)return;
   const list=document.getElementById('evtsList');
   if(error){list.innerHTML='<div class="no-evts">⚠️ تعذر تحميل الأحداث — حاول تنشيط الصفحة.</div>';return;}
+  window.__EVTS=data||[];checkScoreSync();
   if(!data||!data.length){list.innerHTML='<div class="no-evts">لا توجد أحداث بعد</div>';return;}
   list.innerHTML=data.map(e=>`
     <div class="evt-item">
       <span class="evt-mn">${e.minute||0}'</span>
       <span class="evt-ic">${e.event_subtype==='own_goal'?'↩️':(EI[e.event_type]||'📌')}</span>
       <div class="evt-dt"><div class="evt-pl">${e.player?.full_name_ar||e.player?.name||'—'}</div><div>${e.team?.name_ar||e.team?.name||''} — ${e.event_subtype==='own_goal'?'هدف عكسي (لصالح المنافس)':(EL[e.event_type]||e.event_type)}</div></div>
-      <button class="evt-del" ${cur.status==='live'?'':'disabled'} onclick="delEvt('${e.id}','${e.event_type}','${e.team_id}','${e.event_subtype||''}',this)">🗑</button>
+      ${['goal','yellow_card','red_card'].includes(e.event_type)?`<button class="evt-edit" ${canFixEvents()?'':'disabled'} onclick="editEvt('${e.id}')" aria-label="تعديل">✏️</button>`:''}
+      <button class="evt-del" ${canFixEvents()?'':'disabled'} onclick="delEvt('${e.id}','${e.event_type}','${e.team_id}','${e.event_subtype||''}',this)" aria-label="حذف">🗑</button>
     </div>`).join('');
 }
 
 const armedEventDeletes=new Map();
 async function delEvt(id,type,teamId,subtype,btn){
-  if(!ensureLiveMatch())return;
+  if(!canFixEvents()){setMsg('🔒 الحذف متاح أثناء المباراة أو بعد نهايتها','warn');return;}
+  const evBefore=(window.__EVTS||[]).find(x=>x.id===id);
   if(!armedEventDeletes.has(id)){
     armedEventDeletes.set(id,setTimeout(()=>{
       armedEventDeletes.delete(id);
@@ -1548,12 +1619,17 @@ async function delEvt(id,type,teamId,subtype,btn){
   armedEventDeletes.delete(id);
   const {data,error}=await sb.rpc('delete_live_match_event_admin',{p_match_id:cur.id,p_event_id:id});
   if(error){setMsg('❌ فشل حذف الحدث: '+error.message,'err');return;}
-  cur.home_score=Number(data?.home_score??cur.home_score??0);
-  cur.away_score=Number(data?.away_score??cur.away_score??0);
-  document.getElementById('hScore').textContent=cur.home_score;
-  document.getElementById('aScore').textContent=cur.away_score;
-  document.getElementById('qbScore').textContent=cur.home_score+' - '+cur.away_score;
+  applyScore(data);
   loadEvts();
+  const lbl=evLabel(evBefore);
+  setMsg('🗑 حُذف: '+lbl,'ok');
+  if(evBefore&&['goal','yellow_card','red_card'].includes(evBefore.event_type)&&evBefore.player_id){
+    showUndo('حُذف: '+lbl,async()=>{
+      const {data:r,error:e2}=await sb.rpc('save_live_match_event_admin',{p_match_id:cur.id,p_event_id:null,p_team_id:evBefore.team_id,p_player_id:evBefore.player_id,p_event_type:evBefore.event_type,p_minute:evBefore.minute||0,p_event_subtype:evBefore.event_subtype||null});
+      if(e2){setMsg('❌ تعذّر التراجع: '+e2.message,'err');return}
+      applyScore(r);loadEvts();setMsg('↩️ أُعيد: '+lbl,'ok');
+    });
+  }
 }
 
 async function loadLineupAdmin(m){
@@ -2156,6 +2232,94 @@ async function loadReactResults(matchId){
 }
 
 init();
+
+/* ===== V0.38.4: إدارة سريعة للأحداث — إضافة / تعديل / حذف / تراجع ===== */
+function canFixEvents(){return cur&&['live','completed'].includes(String(cur.status||'').toLowerCase())}
+function applyScore(r){
+  cur.home_score=Number(r?.home_score??cur.home_score??0);cur.away_score=Number(r?.away_score??cur.away_score??0);
+  document.getElementById('hScore').textContent=cur.home_score;document.getElementById('aScore').textContent=cur.away_score;
+  const q=document.getElementById('qbScore');if(q)q.textContent=cur.home_score+' - '+cur.away_score;
+}
+function evLabel(e){if(!e)return'الحدث';const t=e.event_subtype==='own_goal'?'هدف عكسي':e.event_subtype==='penalty'?'هدف (جزاء)':(EL[e.event_type]||e.event_type);
+  return t+' — '+(e.player?.full_name_ar||e.player?.name||e.manual_player_name||'')+' '+(e.minute||0)+"'"}
+function scoringSide(e){if(e.event_type!=='goal')return null;const home=e.team_id===cur.home_team_id;return e.event_subtype==='own_goal'?(home?'away':'home'):(home?'home':'away')}
+function lastGoalFor(side){const g=(window.__EVTS||[]).filter(e=>scoringSide(e)===side);
+  g.sort((a,b)=>(a.minute||0)-(b.minute||0)||String(a.created_at||'').localeCompare(String(b.created_at||'')));return g[g.length-1]||null}
+function checkScoreSync(){
+  const box=document.getElementById('syncWarn');if(!box||!cur)return;
+  const ev=window.__EVTS||[];const h=ev.filter(e=>scoringSide(e)==='home').length,a=ev.filter(e=>scoringSide(e)==='away').length;
+  const sh=Number(cur.home_score||0),sa=Number(cur.away_score||0);
+  if(h===sh&&a===sa){box.hidden=true;return}
+  box.hidden=false;
+  const hn=cur.ht?.name_ar||cur.ht?.name||'الأول',an=cur.at?.name_ar||cur.at?.name||'الثاني',sc=(x,y)=>`<b>${hn} ${x}</b> · <b>${an} ${y}</b>`;
+  box.innerHTML=`⚠️ النتيجة المعروضة ${sc(sh,sa)}<br>والأهداف المسجلة ${sc(h,a)}`+
+    (canFixEvents()?`<br><button type="button" onclick="syncScoreToEvents()">اجعل النتيجة مطابقة للأهداف المسجلة</button>`:'');
+}
+async function syncScoreToEvents(){
+  const ev=window.__EVTS||[];const h=ev.filter(e=>scoringSide(e)==='home').length,a=ev.filter(e=>scoringSide(e)==='away').length;
+  const {error}=await sb.from('matches').update({home_score:h,away_score:a}).eq('id',cur.id);
+  if(error){setMsg('❌ تعذّر ضبط النتيجة: '+error.message,'err');return}
+  applyScore({home_score:h,away_score:a});checkScoreSync();setMsg('✅ النتيجة الآن مطابقة للأهداف المسجلة','ok');
+}
+let undoTimer=null;
+function showUndo(text,fn){
+  const bar=document.getElementById('undoBar'),btn=document.getElementById('undoBtn');if(!bar)return;
+  document.getElementById('undoText').textContent=text;bar.hidden=false;
+  btn.disabled=false;btn.onclick=async()=>{btn.disabled=true;bar.hidden=true;clearTimeout(undoTimer);await fn()};
+  clearTimeout(undoTimer);undoTimer=setTimeout(()=>{bar.hidden=true},10000);
+}
+function offerUndoCreate(eventId,label){
+  showUndo('تم: '+label,async()=>{
+    const {data,error}=await sb.rpc('delete_live_match_event_admin',{p_match_id:cur.id,p_event_id:eventId});
+    if(error){setMsg('❌ تعذّر التراجع: '+error.message,'err');return}
+    applyScore(data);loadEvts();setMsg('↩️ أُلغي: '+label,'ok');
+  });
+}
+const EV_TYPES=[['goal','⚽ هدف'],['penalty','🎯 جزاء'],['own_goal','↩️ عكسي'],['yellow_card','🟨 أصفر'],['red_card','🟥 أحمر']];
+let evDraft=null;
+function editEvt(id){
+  if(!canFixEvents()){setMsg('🔒 التعديل متاح أثناء المباراة أو بعد نهايتها','warn');return}
+  const e=id?(window.__EVTS||[]).find(x=>x.id===id):null;
+  if(id&&!e)return;
+  const kind=e?(e.event_subtype==='own_goal'?'own_goal':e.event_subtype==='penalty'?'penalty':e.event_type):'goal';
+  const curMin=parseInt(document.getElementById('minInput')?.value)||0;
+  evDraft={id:id||null,team:e?e.team_id:cur.home_team_id,kind,minute:e?(e.minute||0):curMin,player:e?e.player_id:null};
+  document.getElementById('evTitle').textContent=id?'✏️ تعديل الحدث':'➕ إضافة حدث';
+  drawEvSheet();document.getElementById('evSheet').hidden=false;
+}
+function drawEvSheet(){
+  const d=evDraft,tn=t=>t?.name_ar||t?.name||'';
+  document.getElementById('evTeams').innerHTML=[[cur.home_team_id,tn(cur.ht)],[cur.away_team_id,tn(cur.at)]].map(([tid,n])=>`<button type="button" class="${d.team===tid?'on':''}" onclick="evDraft.team='${tid}';evDraft.player=null;drawEvSheet()">${n}</button>`).join('');
+  document.getElementById('evTypes').innerHTML=EV_TYPES.map(([k,l])=>`<button type="button" class="${d.kind===k?'on':''}" onclick="evDraft.kind='${k}';drawEvSheet()">${l}</button>`).join('');
+  document.getElementById('evMinute').value=d.minute;
+  const pl=d.team===cur.home_team_id?hPl:aPl;
+  document.getElementById('evPlayers').innerHTML=(pl||[]).map(p=>`<button type="button" class="${d.player===p.id?'on':''}" onclick="evDraft.player='${p.id}';drawEvSheet()"><span class="n">${p.number||'—'}</span>${p.full_name_ar||p.name}</button>`).join('')||'<span class="ev-empty">لا يوجد لاعبون لهذا الفريق</span>';
+  const s=document.getElementById('evSave');s.disabled=!d.player;s.textContent=d.player?'💾 حفظ':'اختر اللاعب';
+}
+function evMin(n){const i=document.getElementById('evMinute');evDraft.minute=Math.max(0,Math.min(180,(parseInt(i.value)||0)+n));i.value=evDraft.minute}
+function closeEvSheet(){document.getElementById('evSheet').hidden=true;evDraft=null}
+async function saveEvSheet(){
+  const d=evDraft;if(!d||!d.player)return;
+  d.minute=Math.max(0,Math.min(180,parseInt(document.getElementById('evMinute').value)||0));
+  const type=['goal','penalty','own_goal'].includes(d.kind)?'goal':d.kind;
+  const sub=d.kind==='own_goal'?'own_goal':d.kind==='penalty'?'penalty':null;
+  const before=d.id?(window.__EVTS||[]).find(x=>x.id===d.id):null;
+  const btn=document.getElementById('evSave');btn.disabled=true;btn.textContent='جارٍ الحفظ…';
+  const {data,error}=await sb.rpc('save_live_match_event_admin',{p_match_id:cur.id,p_event_id:d.id,p_team_id:d.team,p_player_id:d.player,p_event_type:type,p_minute:d.minute,p_event_subtype:sub});
+  if(error){btn.disabled=false;btn.textContent='💾 حفظ';setMsg('❌ فشل الحفظ: '+error.message,'err');return}
+  applyScore(data);closeEvSheet();await loadEvts();
+  const after=(window.__EVTS||[]).find(x=>x.id===data?.event_id);
+  setMsg((d.id?'✅ عُدّل: ':'✅ أُضيف: ')+evLabel(after),'ok');
+  if(d.id&&before){
+    showUndo('عُدّل: '+evLabel(after),async()=>{
+      const {data:r,error:e2}=await sb.rpc('save_live_match_event_admin',{p_match_id:cur.id,p_event_id:before.id,p_team_id:before.team_id,p_player_id:before.player_id,p_event_type:before.event_type,p_minute:before.minute||0,p_event_subtype:before.event_subtype||null});
+      if(e2){setMsg('❌ تعذّر التراجع: '+e2.message,'err');return}
+      applyScore(r);loadEvts();setMsg('↩️ أُعيد كما كان: '+evLabel(before),'ok');
+    });
+  }else if(data?.event_id){offerUndoCreate(data.event_id,evLabel(after))}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('evSheet')?.hidden)closeEvSheet()});
+Object.assign(window,{editEvt,closeEvSheet,saveEvSheet,evMin,syncScoreToEvents,canFixEvents});
 </script>
 
 <script>
