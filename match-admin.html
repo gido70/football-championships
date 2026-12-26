@@ -267,6 +267,24 @@ body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!impor
 .vr-follow{margin-top:12px;background:rgba(255,255,255,.06);border:1px solid rgba(201,168,76,.5);border-radius:12px;padding:12px;display:grid;gap:8px;font-size:14px}
 .vr-follow button{min-height:48px;border-radius:12px;border:0;background:#c9a84c;color:#0d1e35;font-weight:900;font-size:15px;cursor:pointer}
 @media(max-width:400px){.vr-teams button{min-height:70px;font-size:13px}}
+
+/* V0.38.6 — دقة النتائج */
+.act-bar{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;border-color:#f0b429!important}
+.act-bar button{background:#d1242f!important;color:#fff!important}
+.ev-audit{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(201,168,76,.6);background:transparent;color:#fff;font-weight:800;cursor:pointer}
+.audit-box{margin:6px 14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px 12px;font-size:14px;display:grid;gap:6px}
+.audit-box[hidden]{display:none}
+.er-score{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.er-score>div{background:rgba(255,255,255,.05);border-radius:14px;padding:10px}
+.er-score span{display:block;font-size:40px;font-weight:900;line-height:1.1}
+.er-score ul{list-style:none;padding:0;margin:6px 0 0;font-size:13px;display:grid;gap:3px}
+.er-score .muted{opacity:.5}
+.er-cards{text-align:center;margin:10px 0;opacity:.9}
+.er-ok{background:rgba(46,160,67,.18);border:1px solid rgba(46,160,67,.6);border-radius:12px;padding:10px;text-align:center;font-weight:800}
+.er-issues{background:rgba(248,81,73,.12);border:1px solid rgba(248,81,73,.5);border-radius:12px;padding:10px;display:grid;gap:8px}
+.er-i{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px}
+.er-i button{flex:none;min-height:40px;padding:0 12px;border-radius:10px;border:0;background:#c9a84c;color:#0d1e35;font-weight:900;cursor:pointer}
+.er-note{font-size:12px;opacity:.75;text-align:center;margin:10px 0 0}
 </style>
 <script src="admin-ux.js?v=37.6" defer></script>
 </head>
@@ -660,8 +678,9 @@ body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!impor
     <!-- سجل الأحداث -->
     <div class="evts-log">
       <div class="evts-log-hd">📋 أحداث المباراة</div>
-      <div class="ev-tools"><button type="button" class="ev-add" onclick="editEvt(null)">➕ إضافة حدث</button><span class="ev-hint">✏️ للتعديل · 🗑 للحذف — والنتيجة تتعدّل وحدها</span></div>
+      <div class="ev-tools"><button type="button" class="ev-add" onclick="editEvt(null)">➕ إضافة حدث</button><button type="button" class="ev-audit" onclick="auditTournament()">🔎 فحص دقة نتائج البطولة</button><span class="ev-hint">✏️ للتعديل · 🗑 للحذف — والنتيجة تتعدّل وحدها</span></div>
       <div id="syncWarn" class="sync-warn" hidden></div>
+      <div id="auditBox" class="audit-box" hidden></div>
       <div id="evtsList"><div class="no-evts">لا توجد أحداث بعد</div></div>
     </div>
   </div>
@@ -685,6 +704,7 @@ body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!impor
     <div id="vrBody"></div>
   </div>
 </div>
+<div class="undo-bar act-bar" id="actBar" hidden><span id="actText"></span><button type="button" id="actBtn"></button></div>
 <div class="undo-bar" id="undoBar" hidden><span id="undoText"></span><button type="button" id="undoBtn">↩️ تراجع</button></div>
 
 
@@ -1152,8 +1172,9 @@ async function chScore(side,d){
 
 let clockTimer=null;
 
-async function setMatchStatus(st){
+async function setMatchStatus(st,force){
   if(!cur)return;
+  if(st==='completed'&&!force){openEndReview();return;}
   setMsg('جاري التحديث...');
   const {data,error}=await sb.rpc('set_live_match_status_admin',{
     p_match_id:cur.id,p_status:st,
@@ -1297,6 +1318,9 @@ function quickSelect(side,type,playerId,playerName,button){
 function quickConfirm(){
   if(!quickPending)return;
   const p=quickPending;
+  const dup=!p.dupOk&&recentDuplicate(p.side==='h'?cur.home_team_id:cur.away_team_id,p.playerId,p.type);
+  if(dup){quickPending={...p,dupOk:true};const b=document.getElementById('quickPickerConfirm');b.disabled=false;
+    b.textContent='⚠️ سجّلت هذا قبل قليل ('+(dup.minute||0)+"') — اضغط مجددًا إن كان حدثًا جديدًا";setMsg('⚠️ تنبيه تكرار: نفس اللاعب ونفس الحدث مسجّل قبل قليل','warn');return;}
   quickPending=null;
   document.getElementById('quickPickerConfirm').disabled=true;
   quickLog(p.side,p.type,p.playerId,p.playerName);
@@ -1325,6 +1349,7 @@ async function quickLog(side,type,playerId,playerName){
   quickClose();
   loadEvts();
   if(created?.event_id)offerUndoCreate(created.event_id,({goal:'هدف',own_goal:'هدف عكسي',yellow_card:'بطاقة صفراء',red_card:'بطاقة حمراء'}[type]||type)+' — '+playerName);
+  if(type==='yellow_card')setTimeout(()=>checkSecondYellow(tid,playerId,playerName),900);
   const baseMsg='✅ تم تسجيل '+({goal:'هدف',own_goal:'هدف عكسي',yellow_card:'بطاقة صفراء',red_card:'بطاقة حمراء'}[type]||type)+' — '+playerName;
 
   const tn=side==='h'?(cur.ht?.name_ar||cur.ht?.name):(cur.at?.name_ar||cur.at?.name);
@@ -2281,6 +2306,63 @@ async function loadReactResults(matchId){
 init();
 
 
+
+/* ===== V0.38.6: دقة النتائج — تنبيه التكرار، الإنذار الثاني، مراجعة قبل الإنهاء، فحص البطولة ===== */
+function recentDuplicate(teamId,playerId,type){
+  const t=type==='own_goal'?'goal':type,sub=type==='own_goal'?'own_goal':null;
+  const min=parseInt(document.getElementById('minInput')?.value)||0,now=Date.now();
+  return (window.__EVTS||[]).find(e=>e.player_id===playerId&&e.team_id===teamId&&e.event_type===t&&((e.event_subtype==='own_goal')===(sub==='own_goal'))&&
+    (Math.abs((e.minute||0)-min)<=2||(e.created_at&&now-new Date(e.created_at).getTime()<120000)))||null;
+}
+let actT=null;
+function showAction(text,label,fn){
+  const bar=document.getElementById('actBar');if(!bar)return;
+  document.getElementById('actText').textContent=text;const b=document.getElementById('actBtn');b.textContent=label;b.disabled=false;
+  b.onclick=async()=>{b.disabled=true;bar.hidden=true;await fn()};bar.hidden=false;clearTimeout(actT);actT=setTimeout(()=>bar.hidden=true,15000);
+}
+async function checkSecondYellow(teamId,playerId,name){
+  await loadEvts();
+  const ev=window.__EVTS||[];
+  const y=ev.filter(e=>e.player_id===playerId&&e.event_type==='yellow_card').length,r=ev.some(e=>e.player_id===playerId&&e.event_type==='red_card');
+  if(y>=2&&!r)showAction('🟨🟨 إنذار ثانٍ لـ '+name+' — يُطرد بحسب القانون','🟥 سجّل الطرد',()=>quickLog(teamId===cur.home_team_id?'h':'a','red_card',playerId,name));
+}
+function matchIssues(){
+  const ev=window.__EVTS||[],issues=[];
+  const h=ev.filter(e=>scoringSide(e)==='home').length,a=ev.filter(e=>scoringSide(e)==='away').length;
+  if(h!==Number(cur.home_score||0)||a!==Number(cur.away_score||0))issues.push({t:`النتيجة ${cur.home_score||0}-${cur.away_score||0} لا تطابق الأهداف المسجلة ${h}-${a}`,fix:'sync'});
+  ev.filter(e=>['goal','yellow_card','red_card'].includes(e.event_type)&&!e.player_id&&!e.manual_player_name).forEach(e=>issues.push({t:(EL[e.event_type]||'حدث')+' بدون اسم لاعب ('+(e.minute||0)+"')",fix:'edit',id:e.id}));
+  ev.filter(e=>['goal','yellow_card','red_card'].includes(e.event_type)&&!(e.minute>0)).forEach(e=>issues.push({t:evLabel(e)+' — الدقيقة غير محددة',fix:'edit',id:e.id}));
+  const byP={};ev.forEach(e=>{if(e.player_id&&e.event_type==='yellow_card')byP[e.player_id]=(byP[e.player_id]||[]).concat(e)});
+  Object.entries(byP).forEach(([pid,list])=>{if(list.length>=2&&!ev.some(e=>e.player_id===pid&&e.event_type==='red_card'))issues.push({t:'إنذاران لـ '+(list[0].player?.full_name_ar||list[0].player?.name||'لاعب')+' بدون بطاقة حمراء',fix:'edit',id:list[1].id})});
+  return {issues,h,a};
+}
+async function openEndReview(){
+  await loadEvts();
+  const {issues}=matchIssues(),ev=window.__EVTS||[],tn=t=>t?.name_ar||t?.name||'';
+  const goals=side=>ev.filter(e=>scoringSide(e)===side).sort((x,y)=>(x.minute||0)-(y.minute||0)).map(e=>`<li>${e.minute||0}' ${e.player?.full_name_ar||e.player?.name||'—'}${e.event_subtype==='own_goal'?' (عكسي)':e.event_subtype==='penalty'?' (جزاء)':''}</li>`).join('')||'<li class="muted">—</li>';
+  const cards=ev.filter(e=>e.event_type==='yellow_card').length,reds=ev.filter(e=>e.event_type==='red_card').length;
+  document.getElementById('vrTitle').textContent='⏹ مراجعة قبل إنهاء المباراة';
+  document.getElementById('vrBody').innerHTML=`
+    <div class="er-score"><div><b>${tn(cur.ht)}</b><span>${cur.home_score||0}</span><ul>${goals('home')}</ul></div><div><b>${tn(cur.at)}</b><span>${cur.away_score||0}</span><ul>${goals('away')}</ul></div></div>
+    <div class="er-cards">🟨 ${cards} · 🟥 ${reds} · 📺 ${(window.__VAR||[]).length} مراجعة فار</div>
+    ${issues.length?`<div class="er-issues"><b>⚠️ يحتاج انتباهك قبل الإنهاء:</b>${issues.map(i=>`<div class="er-i"><span>${i.t}</span>${i.fix==='sync'?'<button type="button" onclick="syncScoreToEvents().then(openEndReview)">طابق النتيجة</button>':`<button type="button" onclick="closeVar();editEvt('${i.id}')">✏️ عدّل</button>`}</div>`).join('')}</div>`:'<div class="er-ok">✅ كل شيء مطابق: النتيجة = الأهداف المسجلة</div>'}
+    <div class="vr-dec" style="margin-top:14px"><button type="button" class="${issues.length?'no':'yes'}" onclick="closeVar();setMatchStatus('completed',true)">${issues.length?'أنهِ رغم التنبيه':'✅ أنهِ المباراة'}</button><button type="button" style="background:#3b4b5a" onclick="closeVar()">رجوع</button></div>
+    <p class="er-note">تستطيع التعديل بعد الإنهاء أيضًا من سجل الأحداث — والنتيجة والترتيب يتعدّلان تلقائيًا.</p>`;
+  document.getElementById('vrSheet').hidden=false;vr=null;
+}
+async function auditTournament(){
+  const tid=cur?.tournament_id||document.getElementById('selT')?.value;if(!tid){setMsg('اختر البطولة أولًا','warn');return}
+  const box=document.getElementById('auditBox');box.hidden=false;box.innerHTML='⏳ جارٍ الفحص…';
+  const {data:ms}=await sb.from('matches').select('id,home_team_id,away_team_id,home_score,away_score,status,match_no,ht:teams!matches_home_team_id_fkey(name,name_ar),at:teams!matches_away_team_id_fkey(name,name_ar)').eq('tournament_id',tid).in('status',['live','completed']);
+  const ids=(ms||[]).map(m=>m.id);if(!ids.length){box.innerHTML='لا مباريات منتهية أو جارية بعد.';return}
+  const {data:ev}=await sb.from('match_events').select('match_id,team_id,event_type,event_subtype').in('match_id',ids).eq('event_type','goal');
+  const bad=(ms||[]).filter(m=>{const g=(ev||[]).filter(e=>e.match_id===m.id);
+    const h=g.filter(e=>(e.event_subtype==='own_goal')?e.team_id===m.away_team_id:e.team_id===m.home_team_id).length,a=g.length-h;m._g=[h,a];
+    return h!==Number(m.home_score||0)||a!==Number(m.away_score||0)});
+  box.innerHTML=bad.length?`<b>⚠️ ${bad.length} مباراة نتيجتها لا تطابق أهدافها المسجلة (من ${ms.length}):</b>`+bad.map(m=>`<div class="er-i"><span>${m.match_no?'#'+m.match_no+' ':''}${m.ht?.name_ar||m.ht?.name} ${m.home_score||0}-${m.away_score||0} ${m.at?.name_ar||m.at?.name} · المسجل ${m._g[0]}-${m._g[1]}</span><button type="button" onclick="document.getElementById('selM').value='${m.id}';onMatchChange();document.getElementById('auditBox').hidden=true;scrollTo({top:0,behavior:'smooth'})">افتح</button></div>`).join('')
+    :`✅ كل ${ms.length} مباراة: النتيجة مطابقة للأهداف المسجلة.`;
+}
+Object.assign(window,{openEndReview,auditTournament,checkSecondYellow});
 /* ===== V0.38.5: الفار — معالج سريع: من طلب؟ ما الحالة؟ ما القرار؟ ===== */
 const VR_TYPES={goal:{l:'⚽ هدف',live:'checking',yes:['✅ هدف صحيح','confirmed'],no:['❌ إلغاء الهدف','cancelled']},
   penalty:{l:'🎯 ضربة جزاء',live:'penalty_review',yes:['✅ احتساب ضربة جزاء','awarded'],no:['❌ لا ضربة جزاء','cancelled']},
@@ -2311,6 +2393,7 @@ async function openVar(resume){
   const running=['checking','penalty_review','red_card_review'].includes(st);
   vr={team:running?(cur.var_team_id||'ref'):null,type:running?({checking:'goal',penalty_review:'penalty',red_card_review:'red_card'}[st]):null,
       started:running,done:null,minute:parseInt(document.getElementById('minInput')?.value)||0};
+  document.getElementById('vrTitle').textContent='📺 مراجعة الفار';
   vrDraw();document.getElementById('vrSheet').hidden=false;
 }
 function vrDraw(){
