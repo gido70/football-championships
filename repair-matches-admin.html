@@ -1,6 +1,15 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>تصحيح مباريات 8 سبتمبر</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="auth-guard.js"></script>
-<style>body{margin:0;background:#071426;color:#eef5ff;font-family:Tahoma,Arial,sans-serif}.wrap{max-width:760px;margin:40px auto;padding:20px}.card{background:#102846;border:1px solid #294866;border-radius:18px;padding:24px}h1{font-size:24px}.warn{background:#40222b;border:1px solid #a64c5d;border-radius:12px;padding:14px;line-height:1.7}.btn{width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:#c9a84c;color:#071426;font-size:17px;font-weight:800;cursor:pointer}.btn:disabled{opacity:.5}.log{white-space:pre-wrap;background:#06101e;border-radius:10px;padding:14px;margin-top:16px;min-height:70px;line-height:1.8}.ok{color:#45d483}.err{color:#ff7b7b}</style></head><body><main class="wrap"><div class="card"><h1>تصحيح مباريات 8 سبتمبر 2026</h1><div class="warn">هذه العملية تحذف أهداف المباريات الست القديمة فقط، ثم تضيف 21 هدفًا صحيحًا بأسماء اللاعبين والدقائق، وتصحح النتائج ونجم كل مباراة. البطاقات الموجودة لا تُحذف.</div><button class="btn" id="run">تنفيذ التصحيح والتحقق</button><div class="log" id="log">لم يبدأ التنفيذ.</div></div></main>
+<style>body{margin:0;background:#071426;color:#eef5ff;font-family:Tahoma,Arial,sans-serif}.wrap{max-width:760px;margin:40px auto;padding:20px}.card{background:#102846;border:1px solid #294866;border-radius:18px;padding:24px}h1{font-size:24px}.warn{background:#40222b;border:1px solid #a64c5d;border-radius:12px;padding:14px;line-height:1.7}.btn{width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:#c9a84c;color:#071426;font-size:17px;font-weight:800;cursor:pointer}.btn:disabled{opacity:.5}.log{white-space:pre-wrap;background:#06101e;border-radius:10px;padding:14px;margin-top:16px;min-height:70px;line-height:1.8}.ok{color:#45d483}.err{color:#ff7b7b}</style><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin-v37.css?v=37.6">
+<style id="v37a-auto">
+/* V0.37: تحويل آلي للألوان الداكنة في هذه الصفحة إلى الهوية الجديدة */
+body.v37a .card{background:var(--v-surface)!important}
+body.v37a .warn{background:var(--v-surface)!important}
+body.v37a .log{background:var(--v-surface)!important}
+</style>
+<script src="admin-ux.js?v=37.6" defer></script>
+</head><body class="v37a"><main class="wrap"><div class="card"><h1>تصحيح مباريات 8 سبتمبر 2026</h1><div class="warn">هذه العملية تحذف أهداف المباريات الست القديمة فقط، ثم تضيف 21 هدفًا صحيحًا بأسماء اللاعبين والدقائق، وتصحح النتائج ونجم كل مباراة. البطاقات الموجودة لا تُحذف.</div><button class="btn" id="run">تنفيذ التصحيح والتحقق</button><div class="log" id="log">لم يبدأ التنفيذ.</div></div></main>
 <script>
 const sb=supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);const tid='eee33333-5d2a-4f3b-a981-d4b8f5f86143';
 const mid=n=>`0cc20001-0000-0000-0000-${String(n).padStart(12,'0')}`,team=n=>`0cc10001-0000-0000-0000-${String(n).padStart(12,'0')}`;

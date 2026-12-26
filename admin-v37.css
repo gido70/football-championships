@@ -1,0 +1,92 @@
+/* =====================================================================
+   هوية التصور الجديد V0.37 — صفحات الإدارة الداخلية
+   الخط: أميري عريض للعناوين، IBM Plex Sans Arabic لكل النصوص (موحّد).
+   الألوان: الفيروزي الفاتح نفسه في الصفحات العامة (لا يطغى الداكن).
+   تنسيق فقط — لا يغيّر أي وظيفة.
+   ===================================================================== */
+body.v37a{
+  --v-bg:#26546f;--v-bg2:#3a7391;--v-solid:#2c5f7b;--v-solid2:#336a87;
+  --v-surface:rgba(255,255,255,.10);--v-surface2:rgba(255,255,255,.15);
+  --v-line:rgba(220,235,245,.24);--v-ink:#f7f4ec;--v-muted:#d3e1e9;
+  --v-accent:#e1bc68;--v-accent-ink:#f0d79a;--v-live:#ff6b74;--v-ok:#6fe0b8;
+  --v-display:'Amiri','Traditional Arabic',serif;
+  --v-ui:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;
+  /* متغيرات admin.css */
+  --bg:var(--v-bg);--panel:var(--v-solid);--text:var(--v-ink);--muted:var(--v-muted);--line:var(--v-line);
+  --primary:#2f7fa8;--primary-2:#21627f;
+  background:linear-gradient(180deg,var(--v-bg2),var(--v-bg) 560px)!important;background-color:var(--v-bg)!important;
+  background-attachment:fixed!important;color:var(--v-ink);
+}
+/* ---------- الخطوط: توحيد كامل ---------- */
+body.v37a,body.v37a :where(p,span,a,button,input,select,textarea,label,small,strong,em,li,td,th,div,b,i,option,summary,legend,caption,dd,dt){font-family:var(--v-ui)!important}
+body.v37a :is(h1,h2,h3,h4,.page-title h1,.panel h2,.panel h3,.card h2,.card h3,.feature-card h3,.section-title,.sec-title,.title h1,legend){
+  font-family:var(--v-display)!important;font-weight:700!important;letter-spacing:0;line-height:1.3}
+body.v37a h1{font-size:clamp(22px,4.5vw,28px)}
+body.v37a :is(code,pre,kbd,.mono){font-family:ui-monospace,Menlo,Consolas,monospace!important}
+
+/* ---------- الشريط العلوي ---------- */
+body.v37a :is(.topbar,.top,header.top,.header,.admin-header){
+  background:color-mix(in srgb,var(--v-bg) 88%,#0b2233)!important;border-bottom:1px solid var(--v-line)!important;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:none!important}
+body.v37a .page-icon{background:var(--v-surface2)!important;border-color:var(--v-line)!important}
+
+/* ---------- البطاقات واللوحات ---------- */
+body.v37a :is(.card,.panel,.feature-card,.box,.section,.block){
+  background:var(--v-surface)!important;border:1px solid var(--v-line)!important;box-shadow:none!important}
+body.v37a .feature-card:hover{border-color:color-mix(in srgb,var(--v-accent) 60%,var(--v-line))!important}
+body.v37a .feature-icon{background:color-mix(in srgb,var(--v-accent) 16%,transparent)!important;border-color:color-mix(in srgb,var(--v-accent) 35%,transparent)!important}
+
+/* ---------- الأزرار ---------- */
+body.v37a :is(.btn,button.btn){border-radius:13px!important;font-weight:700!important;box-shadow:none!important}
+body.v37a .btn:not(.secondary):not(.danger):not(.small-danger){background:linear-gradient(135deg,#2f7fa8,#21627f)!important;border-color:rgba(255,255,255,.18)!important;color:#fff!important}
+body.v37a :is(.btn.secondary,button.btn.secondary){background:var(--v-surface)!important;border-color:var(--v-line)!important;color:var(--v-ink)!important}
+
+/* ---------- الحقول ---------- */
+body.v37a :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),select,textarea){
+  background:rgba(255,255,255,.12)!important;border:1px solid var(--v-line)!important;color:var(--v-ink)!important;border-radius:13px}
+body.v37a :is(input,textarea)::placeholder{color:color-mix(in srgb,var(--v-muted) 80%,transparent)!important}
+body.v37a :is(input,select,textarea):focus{border-color:var(--v-accent)!important;outline:2px solid color-mix(in srgb,var(--v-accent) 35%,transparent);outline-offset:1px}
+body.v37a select,body.v37a select option{background-color:var(--v-solid)!important;color:var(--v-ink)!important}
+body.v37a label{color:var(--v-muted)}
+
+/* ---------- الجداول ---------- */
+body.v37a .table-wrap{border-color:var(--v-line)!important;background:rgba(255,255,255,.04)}
+body.v37a th{background:rgba(255,255,255,.08)!important;color:var(--v-ink)!important}
+body.v37a td{color:var(--v-ink)!important;border-color:var(--v-line)!important}
+
+/* ---------- الحالات والرسائل ---------- */
+body.v37a .status.ok{color:var(--v-ok)!important}
+body.v37a .badge{background:color-mix(in srgb,var(--v-accent) 14%,transparent)!important;border-color:color-mix(in srgb,var(--v-accent) 35%,transparent)!important;color:var(--v-accent-ink)!important}
+
+/* ---------- النوافذ المنبثقة: خلفية صلبة (ليست شفافة) ---------- */
+body.v37a :is(.modal-box,.modal-content,.modal .box,.dialog,.sheet,.popup,.modal-card,[role=dialog]>div){background:var(--v-solid)!important;border-color:var(--v-line)!important}
+
+/* ---------- رفع الملفات: منطقة إفلات واضحة ---------- */
+.v37-drop{position:relative;display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px;border:2px dashed color-mix(in srgb,var(--v-accent,#e1bc68) 55%,rgba(255,255,255,.3));border-radius:16px;background:rgba(255,255,255,.06);cursor:pointer;transition:background .15s,border-color .15s;color:var(--v-ink,#fff);text-align:start}
+.v37-drop:hover,.v37-drop.over{background:color-mix(in srgb,var(--v-accent,#e1bc68) 14%,transparent);border-color:var(--v-accent,#e1bc68)}
+.v37-drop .v37-drop-ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:color-mix(in srgb,var(--v-accent,#e1bc68) 18%,transparent)}
+.v37-drop b{display:block;font-size:14.5px;font-weight:700}
+.v37-drop small{display:block;font-size:12px;color:var(--v-muted,#d3e1e9);margin-top:2px;overflow-wrap:anywhere}
+.v37-drop.has b{color:var(--v-ok,#6fe0b8)}
+.v37-drop>input[type=file]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;cursor:pointer!important;margin:0!important;padding:0!important;border:0!important}
+@media(max-width:520px){.v37-drop{min-height:58px;padding:10px 12px}.v37-drop .v37-drop-ic{width:38px;height:38px}}
+@media(prefers-reduced-motion:reduce){body.v37a *{transition:none!important;animation:none!important}}
+
+/* ---------- ألوان داكنة مكتوبة داخل العناصر (inline) تُفتح أيضًا ---------- */
+body.v37a :is([style*="background:#0b2038"],[style*="background: #0b2038"],[style*="background:#0d1117"],[style*="background:#161b22"],[style*="background:#0F2A4A"],[style*="background:#0f2a4a"],[style*="background:#1B3A5C"],[style*="background:#1b3a5c"],[style*="background:#0b1c31"],[style*="background:#0a1628"],[style*="background:#102a45"],[style*="background:#0e2440"],[style*="background:#13294b"]):not(.no-print):not([style*="position:fixed"]){
+  background:var(--v-surface)!important;border-color:var(--v-line)!important}
+/* صناديق الحالة الفاتحة: نص غامق ليُقرأ */
+body.v37a #testModeRow,body.v37a #testModeRow *:not(button){color:#1f2d36!important}
+body.v37a :is([style*="background:#fff4e0"],[style*="background:#e7f6ec"],[style*="background:#fff"],[style*="background:#ffffff"],[style*="background:white"]):not(img){color:#1f2d36}
+/* مناطق الرفع الجاهزة في بعض الصفحات (مثل استيراد Excel) */
+body.v37a label.drop{display:block!important;background:rgba(255,255,255,.06)!important;border:2px dashed color-mix(in srgb,var(--v-accent) 55%,rgba(255,255,255,.3))!important;border-radius:16px!important;color:var(--v-ink)!important}
+body.v37a label.drop:hover{background:color-mix(in srgb,var(--v-accent) 14%,transparent)!important}
+body.v37a label.drop .sub{color:var(--v-muted)!important}
+body.v37a #testModeTxt{flex:1 1 230px!important;min-width:0}
+body.v37a #testModeRow .btn{flex:1 1 auto}
+/* عناوين كانت بلون كحلي غامق (var(--primary)) فصارت باهتة على الخلفية الجديدة */
+body.v37a :is(.page-title,.card-title,.section-title,.step-title,.panel-title,h1,h2,h3,h4):not([style*="color"]){color:var(--v-ink)!important}
+/* إدارة المباراة: النتيجة في الشريط السريع على سطر واحد دائمًا */
+body.v37a #qbScore{white-space:nowrap!important;display:inline-block}
+/* لا يظهر لون داكن أسفل الصفحات القصيرة */
+html:has(body.v37a){background:#26546f}

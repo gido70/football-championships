@@ -180,8 +180,29 @@ select option{background:#0f2a45;color:#ffffff}
   #quickPickerGrid{grid-template-columns:1fr!important}
 }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin-v37.css?v=37.6">
+<style id="v37a-auto">
+/* V0.37: تحويل آلي للألوان الداكنة في هذه الصفحة إلى الهوية الجديدة */
+body.v37a select,body.v37a input,body.v37a textarea{background:var(--v-solid)!important}
+body.v37a select option{background:var(--v-solid)!important}
+body.v37a .match-board{background:var(--v-surface)!important}
+body.v37a .btn:disabled{background:var(--v-surface)!important;box-shadow:none!important}
+body.v37a .quick-player-chip.selected{background:var(--v-solid)!important;box-shadow:none!important}
+body.v37a .quick-confirm:disabled{background:var(--v-surface)!important}
+body.v37a .event-player-card.selected{background:var(--v-solid)!important;box-shadow:none!important}
+body.v37a .motm-player-card.selected{background:var(--v-solid)!important;box-shadow:none!important}
+body.v37a .suspension-alert{background:var(--v-surface)!important;box-shadow:none!important}
+body.v37a .match-meta-panel{background:var(--v-surface)!important}
+body.v37a .var-panel{background:var(--v-surface)!important}
+body.v37a .evt-panel{background:var(--v-surface)!important}
+body.v37a .evts-log{background:var(--v-surface)!important}
+body.v37a .evt-mn{background:var(--v-surface)!important}
+body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!important}
+</style>
+<script src="admin-ux.js?v=37.6" defer></script>
 </head>
-<body>
+<body class="v37a">
 <header class="topbar">
   <div class="topbar-inner">
     <div class="page-head">

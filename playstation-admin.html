@@ -5,7 +5,27 @@
 .assistant-link-box{background:linear-gradient(135deg,#102f55,#39236f);border:1px solid #8e70ff;border-radius:16px;padding:14px}.assistant-link-box input{direction:ltr;text-align:left;font-size:13px}.assistant-link-box .actions{margin-top:10px}.assistant-link-box .security-note{margin:10px 0 0;color:#ffd36a;font-size:12px;line-height:1.7}
 .schedule-tools{background:#102e4e;border:1px solid #3f739d;border-radius:15px;padding:12px;margin-bottom:12px}.schedule-tools .grid{grid-template-columns:repeat(4,1fr)}.schedule-edit{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.schedule-edit input{direction:ltr}.time-pill{display:inline-block;background:#ffce4b;color:#2b1c00;border-radius:9px;padding:5px 8px;margin-inline-start:7px;font-weight:900}
 @media(max-width:650px){.game{grid-template-columns:1fr}.game-meta,.game-actions,.schedule-edit{grid-column:auto}.competitor:nth-of-type(2){direction:rtl}.score-board{padding:5px}.score-side{grid-template-columns:40px 62px 40px}.score-side input{width:62px}.import-summary{grid-template-columns:1fr}.topin{align-items:flex-start;gap:8px}.top h1{font-size:16px}.schedule-tools .grid,.schedule-edit{grid-template-columns:1fr}}
-</style></head><body>
+</style><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin-v37.css?v=37.6">
+<style id="v37a-auto">
+/* V0.37: تحويل آلي للألوان الداكنة في هذه الصفحة إلى الهوية الجديدة */
+body.v37a .top{background:var(--v-surface)!important}
+body.v37a .panel{background:var(--v-surface)!important}
+body.v37a input,body.v37a select{background:var(--v-solid)!important}
+body.v37a .person,body.v37a .game{background:var(--v-surface)!important}
+body.v37a .login{background:var(--v-surface)!important}
+body.v37a .format-note{background:var(--v-surface)!important}
+body.v37a .bulk-box{background:var(--v-surface)!important}
+body.v37a .file-pick{background:var(--v-surface)!important}
+body.v37a .competitor{background:var(--v-surface)!important}
+body.v37a .game.done{background:var(--v-surface)!important}
+body.v37a .import-summary span{background:var(--v-surface)!important}
+body.v37a .operator-note{background:var(--v-surface)!important}
+body.v37a .assistant-link-box{background:var(--v-surface)!important}
+body.v37a .schedule-tools{background:var(--v-surface)!important}
+</style>
+<script src="admin-ux.js?v=37.6" defer></script>
+</head><body class="v37a">
 <section id="login" class="login hidden"><div class="logo">🎮</div><h1>دخول مسؤول البلايستيشن</h1><p class="note">هذا الحساب لا يمنح صلاحية إدارة مباريات كرة القدم.</p><div><label>اسم المستخدم</label><input id="username" autocomplete="username"></div><div style="margin-top:10px"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><button class="btn full" style="width:100%;margin-top:14px" id="loginBtn">دخول</button><div class="msg" id="loginMsg"></div></section>
 <div id="app" class="hidden"><header class="top"><div class="topin"><div><h1>🎮 إدارة بطولة البلايستيشن</h1><small id="operator"></small></div><div class="actions"><a href="playstation.html?tid=c983ee0c-4434-470d-b0a2-6e6efe1ad650" target="_blank">صفحة الجمهور ↗</a><a href="./admin-home.html">العودة إلى لوحة الأدمن ←</a></div></div></header><main class="wrap">
 <section class="panel owner-only"><h2>إعدادات الظهور</h2><div class="format-note">النظام المعتمد: <b>30 مشاركًا · 6 مجموعات × 5</b><br>يتأهل الأول والثاني من كل مجموعة + أفضل أربعة من المركز الثالث إلى دور الـ16.</div><div class="grid"><div><label>عنوان البطولة</label><input id="compTitle"></div><div><label>عدد المتأهلين من كل مجموعة</label><input id="qualifiers" type="number" min="1" max="8"></div><div><label>عدد أجهزة اللعب المتزامنة</label><input id="stationsCount" type="number" min="1" max="12" value="8"></div><label class="switch full"><input id="visible" type="checkbox"><span>إظهار زاوية البلايستيشن للجمهور</span></label></div><div class="actions" style="margin-top:12px"><button class="btn" id="saveSettings">حفظ الإعدادات</button><button class="btn green" id="generateGroups">إنشاء مباريات المجموعات تلقائيًا</button><a class="btn" href="playstation-operator.html" target="_blank">فتح صفحة مشغّل الصالة ↗</a></div><div class="msg" id="settingsMsg"></div></section>

@@ -39,8 +39,27 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(1) brightnes
 @media(max-width:520px){.api-panel{padding:9px;border-radius:14px}.api-head{align-items:flex-start}.api-row{grid-template-columns:1fr auto;padding:8px;gap:7px}.api-row .api-actions{grid-column:1/-1}.api-row .btn{width:100%;min-height:44px}.api-score{font-size:18px}.api-teams{font-size:12px}.api-event{grid-template-columns:36px 20px 1fr}.api-event span:last-child{grid-column:1/-1}.api-events-head{align-items:flex-start}}
 @media(max-width:430px){.player-choice-grid{grid-template-columns:1fr}.player-choice{min-height:60px}.player-choice-number{font-size:19px}}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin-v37.css?v=37.6">
+<style id="v37a-auto">
+/* V0.37: تحويل آلي للألوان الداكنة في هذه الصفحة إلى الهوية الجديدة */
+body.v37a .top{background:var(--v-surface)!important}
+body.v37a .controls{background:var(--v-surface)!important}
+body.v37a .controls select,body.v37a .controls input{background:var(--v-solid)!important}
+body.v37a .btn{background:var(--v-surface)!important}
+body.v37a .btn-end{background:var(--v-surface)!important}
+body.v37a .match{background:var(--v-surface)!important;box-shadow:none!important}
+body.v37a .msg{background:var(--v-surface)!important;box-shadow:none!important}
+body.v37a .sheet{background:var(--v-solid)!important}
+body.v37a .form input,body.v37a .form select{background:var(--v-solid)!important}
+body.v37a .motm select{background:var(--v-solid)!important}
+body.v37a .player-choice.selected{background:var(--v-solid)!important;box-shadow:none!important}
+body.v37a .api-row{background:var(--v-surface)!important}
+body.v37a .api-block{background:var(--v-surface)!important}
+</style>
+<script src="admin-ux.js?v=37.6" defer></script>
 </head>
-<body>
+<body class="v37a">
 <header class="top"><div class="topin"><div class="title"><h1>🔴 مركز إدارة المباريات الحية</h1><p>كل مباريات اليوم في شاشة واحدة — أهداف وبطاقات ونتائج فقط</p></div><div class="toptools"><button id="wakeBtn" type="button" title="إبقاء الشاشة نشطة">☀️</button><a href="admin-home.html" title="العودة للأدمن">الأدمن</a></div></div></header>
 <main class="wrap">
   <div class="controls">

@@ -332,3 +332,7 @@ body.v37.public-home .t-divider{background:var(--v-line)!important}
 body.v37.public-home :is(.t-chip,.t-btn){background:rgba(255,255,255,.1)!important;color:var(--v-ink)!important;border-color:var(--v-line)!important}
 body.v37.public-home .t-btn.primary{background:var(--v-accent)!important;color:#10202c!important}
 body.v37.public-home :is(.sec-title,.sec-hd,h2){color:var(--v-ink)!important}
+
+/* توحيد الخط: أميري عريض لكل العناوين، IBM Plex لبقية النصوص */
+body.v37 :is(h1,h2,h3,h4,.sec-hd,.hero-title,.g-title,.m-round,.media-section-title,.mt-name,.tm-name,.live-team-name,.v37-next-team,.t-name,#navName,#v37ViewTitle,.player-name,.team-name,.bulletin-head,.motd-head h3,.hv-head h3){font-family:var(--v-display)!important;font-weight:700!important}
+body.v37 :is(.num,.mt-score,.hs-num,.live-score-box,.pts,.sc-gn,.v37-count b){font-family:var(--v-ui)!important}

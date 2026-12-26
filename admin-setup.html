@@ -78,9 +78,26 @@ select,input:not([type=color]),textarea{font-family:"Tajawal",sans-serif!importa
 .v37-mini-count{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
 .v37-mini-count i{font-style:normal;font-weight:800;font-size:18px;background:rgba(255,255,255,.1);border-radius:9px;padding:4px 0}
 .v37-mini-cta{display:inline-block;border-radius:999px;padding:5px 14px;font-weight:800;font-size:12px}
+.v37-rep{margin:12px 0 4px;display:flex;flex-direction:column;gap:8px}
+.v37-rep-prev{background:#fff;color:#1d2a33;border-radius:12px;padding:12px;max-width:420px;font-family:Tajawal,sans-serif}
+.v37-rep-head{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:8px;text-align:center;border-bottom:3px solid var(--rep,#1a5c3a);padding-bottom:8px}
+.v37-rep-head img{width:52px;height:52px;object-fit:contain}
+.v37-rep-head b{display:block;font-family:Amiri,serif;font-size:17px;color:#1d2a33}
+.v37-rep-head small{font-size:11px;color:#5b6b75}
+.v37-rep-bar{margin:8px 0;background:var(--rep,#1a5c3a);color:#fff;border-radius:6px;padding:5px;text-align:center;font-weight:800;font-size:12.5px}
+.v37-rep-prev table{width:100%;border-collapse:collapse;font-size:12px}
+body.v37a .v37-rep-prev th,.v37-rep-prev th{background:color-mix(in srgb,var(--rep,#1a5c3a) 14%,#fff)!important;color:#1d2a33!important;padding:5px;border:1px solid #dde3e7}
+body.v37a .v37-rep-prev td,.v37-rep-prev td{padding:5px;border:1px solid #dde3e7!important;color:#1d2a33!important;text-align:center}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin-v37.css?v=37.6">
+<style id="v37a-auto">
+/* V0.37: تحويل آلي للألوان الداكنة في هذه الصفحة إلى الهوية الجديدة */
+body.v37a .v37-rep-bar{background:var(--v-surface2)!important}
+</style>
+<script src="admin-ux.js?v=37.6" defer></script>
 </head>
-<body>
+<body class="v37a">
 <header class="topbar">
   <div class="topbar-inner">
     <div class="page-head">
@@ -231,6 +248,15 @@ select,input:not([type=color]),textarea{font-family:"Tajawal",sans-serif!importa
           </div>
         </div>
 
+        <div class="v37-rep">
+          <button type="button" class="v37-btn" onclick="v37ReportFromIdentity()">🪄 طبّق هوية البطولة على التقارير</button>
+          <span class="v37-msg" id="v37RepMsg">لون التقارير يصبح لون البطولة، ويظهر الشعاران في رأس كل تقرير.</span>
+          <div class="v37-rep-prev" id="v37RepPrev">
+            <div class="v37-rep-head"><img id="v37RepCom" alt=""><div><b id="v37RepName">اسم البطولة</b><small>تقرير المباراة · نموذج</small></div><img id="v37RepCup" alt=""></div>
+            <div class="v37-rep-bar" id="v37RepBar">المجموعة A — الجولة 1</div>
+            <table><tr><th>الفريق</th><th>النتيجة</th><th>الفريق</th></tr><tr><td>الفريق الأول</td><td>2 - 1</td><td>الفريق الثاني</td></tr></table>
+          </div>
+        </div>
         <div class="upload-zone zone-header" style="margin-top:14px">
           <input type="file" accept="image/*" onchange="handleUpload(this,'reportheader')">
           <div class="upload-zone-icon">📋</div>
@@ -524,7 +550,7 @@ async function editTour(id){
   document.getElementById('youtube_url').value=r.youtube_url||'';
   if(r.primary_color) document.getElementById('primary_color').value=r.primary_color;
   if(r.secondary_color) document.getElementById('secondary_color').value=r.secondary_color;
-  setTimeout(()=>{try{v37Mini()}catch(_){}},50);
+  setTimeout(()=>{try{v37Mini();v37RepPreview()}catch(_){}},50);
   document.getElementById('logo_layout').value=r.logo_layout||'normal';
   document.getElementById('hide_logo_overlay').checked=!!r.hide_logo_overlay;
   document.getElementById('show_committee_logo').checked=r.show_committee_logo!==false;
@@ -895,7 +921,7 @@ async function v37PrepareLogo(file){
     const url=URL.createObjectURL(file);const im=await v37LoadImg(url);const c=v37Canvas(im,700);URL.revokeObjectURL(url);
     const cleaned=/png|svg|webp/i.test(file.type)?false:v37RemoveBg(c);
     const cols=v37Extract(c);v37Swatches(cols);const pair=v37Pair(cols);
-    if(pair)v37Apply(pair[0],pair[1],'أُخذت الألوان من الشعار'+(cleaned?' وأُزيلت خلفيته':''));
+    if(pair)window.v37Apply(pair[0],pair[1],'أُخذت الألوان من الشعار'+(cleaned?' وأُزيلت خلفيته':''));
     document.getElementById('v37LogoMsg').textContent=cleaned?'✅ أُزيلت الخلفية وصار الشعار شفافًا':'✅ أُخذت الألوان من الشعار';
     if(!cleaned)return file;
     const blob=await new Promise(r=>c.toBlob(r,'image/png'));
@@ -914,6 +940,37 @@ async function v37FromCurrentLogo(){
   box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)v37Apply(b.dataset.p,b.dataset.s,'اخترت «'+b.textContent.trim()+'»')});
   ['primary_color','secondary_color','name'].forEach(id=>document.getElementById(id)?.addEventListener('input',v37Mini));
   setTimeout(v37Mini,800);})();
+
+// ===== V0.37.6: هوية البطولة في التقارير =====
+function v37RepPreview(){
+  const prev=document.getElementById('v37RepPrev');if(!prev)return;
+  const custom=document.getElementById('report_color_customized').value==='1';
+  const col=custom?document.getElementById('report_color').value:'#1a5c3a';
+  prev.style.setProperty('--rep',col);
+  document.getElementById('v37RepName').textContent=document.getElementById('name')?.value||'اسم البطولة';
+  const com=document.getElementById('committee_logo_url').value,cup=document.getElementById('cup_logo_url').value;
+  const a=document.getElementById('v37RepCom'),b=document.getElementById('v37RepCup');
+  a.style.visibility=com?'visible':'hidden';if(com)a.src=com;b.style.visibility=cup?'visible':'hidden';if(cup)b.src=cup;
+}
+function v37ReadableReport(hex){ // لون رؤوس التقارير: غامق بما يكفي ليُقرأ عليه النص الأبيض
+  let c=v37rgb(hex);let n=0;while(v37lum(c)>.16&&n<12){c=v37mix(c,[10,20,30],.18);n++}return v37hex(c);
+}
+function v37ReportFromIdentity(silent){
+  const p=document.getElementById('primary_color').value,s=document.getElementById('secondary_color').value;
+  const pick=v37lum(v37rgb(p))<.03&&v37sat(v37rgb(s))>.3?v37ReadableReport(s):v37ReadableReport(p);
+  document.getElementById('report_color').value=pick;
+  document.getElementById('report_color_customized').value='1';
+  const lbl=document.getElementById('reportColorLabel');if(lbl)lbl.textContent='لون البطولة '+pick;
+  v37RepPreview();
+  if(!silent)setMsg('🪄 طُبّقت هوية البطولة على التقارير — اضغط «حفظ» لاعتمادها','ok');
+}
+(function(){
+  ['report_color','primary_color','secondary_color','name'].forEach(id=>document.getElementById(id)?.addEventListener('input',()=>{if(id==='report_color'){document.getElementById('report_color_customized').value='1'}v37RepPreview()}));
+  setTimeout(v37RepPreview,900);
+  // عند استخراج الألوان من الشعار: إذا لم تُخصَّص التقارير يدويًا، تأخذ لون البطولة تلقائيًا
+  const base=window.v37Apply;
+  if(typeof base==='function'){window.v37Apply=function(p,s,label){base(p,s,label);if(document.getElementById('report_color_customized').value!=='1'||window.__v37RepAuto){window.__v37RepAuto=true;v37ReportFromIdentity(true)}}}
+})();
 </script>
 </body>
 </html>

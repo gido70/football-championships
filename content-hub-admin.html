@@ -7,7 +7,15 @@
 <style>
 .section-grid,.resource-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.section-switch,.resource-card,.legacy-card{background:#161b22;border:1px solid #30363d;border-radius:13px;padding:12px}.section-switch{display:flex;align-items:center;justify-content:space-between;gap:10px}.section-name{font-weight:900}.section-note{font-size:11px;color:#8b949e;margin-top:3px}.toggle{border:1px solid #f85149;background:rgba(248,81,73,.12);color:#ff7b72;border-radius:999px;padding:7px 12px;font-family:inherit;font-weight:900;cursor:pointer;white-space:nowrap}.toggle.on{border-color:#3fb950;background:rgba(63,185,80,.14);color:#56d364}.resource-grid{margin-top:12px}.resource-card.hidden-item,.legacy-card.hidden-item{opacity:.55}.resource-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.resource-icon{font-size:27px}.resource-title{font-weight:900;font-size:14px}.resource-meta{font-size:11px;color:#8b949e;margin:4px 0 10px}.resource-actions{display:flex;gap:6px;flex-wrap:wrap}.mini{border:1px solid #3b4655;background:#202938;color:#e6edf3;border-radius:8px;padding:6px 9px;font-family:inherit;font-size:11px;cursor:pointer}.mini.danger{color:#ff7b72;border-color:#6b3030}.legacy-group{margin-top:14px}.legacy-list{display:grid;gap:7px}.legacy-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px}.legacy-title{font-size:12px;font-weight:800}.upload-note{font-size:11px;color:#f1c75b;margin-top:6px}.status.ok{color:#3fb950}.status.err{color:#f85149}
 @media(max-width:560px){.section-grid,.resource-grid{grid-template-columns:1fr}.resource-actions .mini{flex:1}.legacy-card{align-items:flex-start}}
-</style></head><body>
+</style><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin-v37.css?v=37.6">
+<style id="v37a-auto">
+/* V0.37: تحويل آلي للألوان الداكنة في هذه الصفحة إلى الهوية الجديدة */
+body.v37a .section-switch,body.v37a .resource-card,body.v37a .legacy-card{background:var(--v-surface)!important}
+body.v37a .mini{background:var(--v-surface)!important}
+</style>
+<script src="admin-ux.js?v=37.6" defer></script>
+</head><body class="v37a">
 <header class="topbar"><div class="topbar-inner"><div class="page-head"><div class="page-icon">🗂️</div><div class="page-title"><h1>المعلومات والإعلام</h1><p>تحكم في ظهور الأقسام والملفات لكل بطولة</p></div></div><div class="nav-actions"><a class="btn secondary" href="admin-home.html">← لوحة الأدمن</a></div></div></header>
 <main class="container">
 <section class="panel"><h3>اختر البطولة</h3><div class="form-grid"><div class="field full"><select id="tSel"></select></div><div class="field full"><div id="tourHint" class="status" style="color:#c9a84c;font-weight:900"></div></div></div></section>
