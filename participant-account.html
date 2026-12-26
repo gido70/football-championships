@@ -2,7 +2,74 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>حساب المشارك</title><link rel="stylesheet" href="public-ui.css">
 <style>body{background:#eef5fb;color:#102943;font-family:Tajawal,Arial,sans-serif}.wrap{max-width:540px;margin:auto;padding:28px 16px}.box{background:#fff;border:1px solid #dce6ef;border-radius:24px;padding:24px;box-shadow:0 15px 40px #1232}.brand{text-align:center;font-size:34px}.muted{color:#63788c;line-height:1.8}.field{margin:15px 0}.field label{display:block;font-weight:800;margin-bottom:7px}.field input{width:100%;box-sizing:border-box;padding:14px;border:1px solid #cbd8e4;border-radius:13px;font:inherit}.btn{width:100%;border:0;border-radius:13px;padding:14px;background:#0b4b82;color:#fff;font:900 16px Tajawal;cursor:pointer}.code{font:900 38px monospace;letter-spacing:7px;color:#9a6d08;text-align:center}.hide{display:none}.status{min-height:24px;margin-top:12px;text-align:center}</style>
-</head><body><main class="wrap"><section class="box">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme-v37.css?v=37.5">
+<style id="v37-auto">
+/* V0.37: تحويل آلي لألوان هذه الصفحة إلى الهوية الجديدة */
+body.v37{--public-navy:var(--v-ink);--public-navy-2:var(--v-ink);--public-card:var(--v-surface);--public-ink:var(--v-ink);--public-muted:var(--v-muted);--public-line:var(--v-line);--qlink-accent:var(--v-ink);--qlink-depth:var(--v-ink)}
+body.v37 .box{background:var(--v-surface)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .muted{color:var(--v-muted)!important}
+body.v37 .field input{border-color:var(--v-line)!important}
+body.v37 .public-home .topbar{background:var(--v-surface2)!important}
+body.v37 .public-home .live-card{background:var(--v-surface)!important;box-shadow:none!important}
+body.v37 .public-home .t-card{background:var(--v-surface)!important;box-shadow:none!important}
+body.v37 .public-home .t-body{background:var(--v-surface)!important}
+body.v37 .public-home .t-chip{background:var(--v-surface)!important;color:var(--v-ink)!important;border-color:var(--v-line)!important}
+body.v37 .public-tournament .nav{background:var(--v-surface)!important;box-shadow:none!important}
+body.v37 .public-tournament .nav-back{background:var(--v-surface)!important;color:var(--v-ink)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .public-tournament .hero-season{background:var(--v-surface2)!important}
+body.v37 .public-tournament .tabs-bar{background:var(--v-surface)!important;box-shadow:none!important}
+body.v37 .public-tournament .tab{color:var(--v-ink)!important}
+body.v37 .public-tournament .qlink-orb{background:var(--v-surface)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .public-tournament .qlink-orb::after{background:var(--v-surface)!important}
+body.v37 .public-tournament .qlink-label{color:var(--v-ink)!important}
+body.v37 .public-tournament .st-table{background:var(--v-surface)!important}
+body.v37 .public-tournament .st-table thead{background:var(--v-surface)!important;color:var(--v-ink)!important}
+body.v37 .public-tournament .st-table td,body.v37 .public-tournament .st-table th{border-color:var(--v-line)!important}
+body.v37 .public-tournament .motd-teams{color:var(--v-ink)!important}
+body.v37 .public-tournament .motd-score{color:var(--v-ink)!important}
+body.v37 .public-tournament .motd-star{background:var(--v-surface)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .public-tournament .motd-star-name{color:var(--v-ink)!important}
+body.v37 .public-match .nav{background:var(--v-surface)!important;box-shadow:none!important}
+body.v37 .public-match .nav-back{background:var(--v-surface)!important;color:var(--v-ink)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .public-match .info-chip{color:var(--v-ink)!important;border-color:var(--v-line)!important}
+body.v37 .public-match .info-chip b{color:var(--v-ink)!important}
+body.v37 .public-match .tabbar{background:var(--v-surface)!important;box-shadow:none!important}
+body.v37 .public-match .tab{color:var(--v-muted)!important}
+body.v37 .public-match .tab.active{background:var(--v-surface)!important;color:var(--v-ink)!important}
+body.v37 .public-match .float-back{border-color:var(--v-line)!important}
+body.v37 .public-tournament .motd-head h3{color:var(--v-ink)!important}
+body.v37 .public-tournament .motd-head span.motd-date{color:var(--v-ink)!important}
+body.v37 .public-tournament .motd-star{border-color:var(--v-line)!important}
+body.v37 .public-tournament .st-wrap{background:var(--v-surface)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .public-tournament .st-table td{color:var(--v-ink)!important}
+body.v37 .public-tournament .st-table tbody tr:nth-child(even) td{background:var(--v-surface)!important}
+body.v37 .public-tournament .st-table tbody tr:first-child td{background:var(--v-surface)!important}
+body.v37 .public-tournament .st-table tbody tr:first-child td:nth-child(1),body.v37 .public-tournament .st-table tbody tr:first-child td:nth-child(2){background:var(--v-surface)!important}
+body.v37 .public-tournament .m-round{color:var(--v-ink)!important}
+body.v37 .public-tournament .m-card{background:var(--v-surface)!important;border-color:var(--v-line)!important}
+body.v37 .public-tournament .m-info{color:var(--v-ink)!important}
+body.v37 .public-tournament .b-done{background:var(--v-surface)!important;color:var(--v-ink)!important;border-color:var(--v-line)!important}
+body.v37 .public-tournament .b-sched{background:var(--v-surface)!important;color:var(--v-ink)!important;border-color:var(--v-line)!important}
+body.v37 .public-tournament .mt-name{color:var(--v-ink)!important}
+body.v37 .public-tournament .mt-badge{background:var(--v-surface)!important;border-color:var(--v-line)!important}
+body.v37 .public-tournament .mt-score{color:var(--v-ink)!important}
+body.v37 .public-tournament .ms-sep{color:var(--v-muted)!important}
+body.v37 .public-tournament .ms-sub{color:var(--v-muted)!important}
+body.v37 .public-tournament .tm-grp{border-color:var(--v-line)!important}
+body.v37 .public-tournament .sc-item{background:var(--v-surface)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .public-tournament .sc-item:hover{background:var(--v-surface)!important}
+body.v37 .public-tournament .sc-name{color:var(--v-ink)!important}
+body.v37 .public-tournament .sc-team{color:var(--v-muted)!important}
+body.v37 .public-tournament .bulletin-card,body.v37 .public-tournament .feed-post{background:var(--v-surface)!important}
+body.v37 .public-match .vote-card{background:var(--v-surface)!important;border-color:var(--v-line)!important}
+body.v37 .public-tournament .m-card{border-color:var(--v-line)!important}
+body.v37 .public-tournament .m-card.live{border-color:var(--v-line)!important}
+body.v37 .public-tournament .m-badge{border-color:var(--v-line)!important}
+body.v37 .public-tournament .m-card .b-done,body.v37 .public-tournament .m-card .b-sched{border-color:var(--v-line)!important}
+body.v37 .public-tournament .m-card .mt-badge{background:var(--v-surface)!important;color:var(--v-ink)!important;box-shadow:none!important}
+</style>
+</head><body class="v37 v37-page"><main class="wrap"><section class="box">
 <div class="brand">🏆</div><h1>حساب المشارك</h1>
 <p class="muted">تسجيل مجاني للمشاركة في الترشيحات. اكتب الاسم الأول واسم العائلة باللغة العربية. رقم الهاتف محفوظ للإدارة فقط للتواصل مع الفائز، ولا يظهر للجمهور.</p>
 <form id="profileForm"><div class="field"><label for="firstName">الاسم الأول بالعربية</label><input id="firstName" maxlength="50" required autocomplete="given-name" lang="ar" inputmode="text" pattern="[ء-يـ\\s'-]{2,50}"></div><div class="field"><label for="familyName">اسم العائلة بالعربية</label><input id="familyName" maxlength="50" required autocomplete="family-name" lang="ar" inputmode="text" pattern="[ء-يـ\\s'-]{2,50}"></div><div class="field"><label for="phone">رقم الهاتف للتواصل مع الفائز</label><input id="phone" type="tel" maxlength="20" required autocomplete="tel" inputmode="tel" placeholder="مثال: 0501234567" pattern="[+0-9٠-٩\\s()-]{7,20}"></div><button class="btn" id="saveBtn">إنشاء الحساب</button></form>

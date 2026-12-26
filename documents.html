@@ -19,8 +19,35 @@ body{font-family:"Tajawal",sans-serif;background:#0d1117;color:#e6edf3;direction
 @media(max-width:620px){.wrap{padding:15px 9px 42px}.issue-card{grid-template-columns:76px minmax(0,1fr);padding:9px;gap:10px}.issue-cover{height:94px}.issue-read{grid-column:1/-1;text-align:center;padding:9px}.issue-title{font-size:13px}.issue-desc{font-size:11px}.viewer-title{order:3;flex-basis:100%}.viewer-row{flex-wrap:wrap}.viewer-row .tool-btn,.viewer-row .tool-link{flex:1}.pdf-scroll{padding-top:4px}}
 </style>
 <link rel="stylesheet" href="tournament-theme.css?v=20261105-1"><link rel="stylesheet" href="public-navigation.css?v=20260911-1">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme-v37.css?v=37.5">
+<style id="v37-auto">
+/* V0.37: تحويل آلي لألوان هذه الصفحة إلى الهوية الجديدة */
+body.v37{--theme-primary-soft:var(--v-surface);--theme-secondary-soft:var(--v-surface)}
+body.v37 .nav{background:var(--v-surface2)!important}
+body.v37 .issue-read{color:var(--v-ink)!important}
+body.v37 .empty,body.v37 .loading{color:var(--v-muted)!important}
+body.v37 .viewer{background:var(--v-surface2)!important}
+body.v37 .viewer-top{background:var(--v-surface2)!important;box-shadow:none!important}
+body.v37 .tool-btn.gold{color:var(--v-ink)!important}
+body.v37 .viewer-nav span{color:var(--v-muted)!important}
+body.v37 .pdf-scroll{background:var(--v-surface)!important}
+body.v37 .pdf-page{background:var(--v-surface)!important;box-shadow:none!important}
+body.v37 .viewer-status{background:var(--v-surface)!important;color:var(--v-ink)!important}
+body.v37 .viewer-status.error{color:var(--v-ink)!important}
+body.v37 .tournament-platform-mark{background:var(--v-surface2)!important}
+body.v37 .nav{background:var(--v-surface2)!important}
+body.v37 .card,body.v37 .doc-row,body.v37 .lb-row,body.v37 .hof-badge,body.v37 .award-card,body.v37 .stats-table,body.v37 .info-card,body.v37 .lead-row{background:var(--v-surface)!important;color:var(--v-ink)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .title,body.v37 .doc-title,body.v37 .lb-name,body.v37 .hof-name{color:var(--v-ink)!important}
+body.v37 .desc,body.v37 .doc-date,body.v37 .doc-desc,body.v37 .lb-detail,body.v37 .hof-sub{color:var(--v-ink)!important}
+body.v37 .hero{background:var(--v-surface)!important;border-color:var(--v-line)!important}
+body.v37 .media-section-count{border-color:var(--v-line)!important}
+body.v37 .player-ph{background:var(--v-surface)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .player-card{background:var(--v-surface)!important;box-shadow:none!important}
+body.v37 .player-mini-photo,body.v37 .player-mini-ph{border-color:var(--v-line)!important}
+</style>
 </head>
-<body>
+<body class="v37 v37-page">
 <nav class="nav"><strong>📰 النشرات الرسمية</strong><a href="index.html" id="backLink">← البطولة</a></nav>
 <main class="wrap"><h1 class="page-title" id="tourName">نشرات البطولة</h1><p class="page-sub">الأعداد مرتبة من الأحدث إلى الأقدم</p><div id="app"><div class="loading">⏳ جاري تحميل الأعداد...</div></div></main>
 <section class="viewer" id="viewer" aria-hidden="true"><div class="viewer-top"><div class="viewer-row"><button class="tool-btn gold" id="closeBtn">✕ إغلاق</button><div class="viewer-title" id="viewerTitle"></div><button class="tool-btn" id="zoomOut" aria-label="تصغير">−</button><button class="tool-btn" id="zoomIn" aria-label="تكبير">＋</button><a class="tool-link" id="directLink" target="_blank" rel="noopener">PDF ↗</a></div><div class="viewer-nav"><button class="tool-btn" id="newerBtn">الأحدث ↑</button><span id="issuePosition"></span><button class="tool-btn" id="olderBtn">الأقدم ↓</button></div></div><div class="pdf-scroll" id="pdfScroll"><div class="pdf-pages" id="pdfPages"></div></div></section>

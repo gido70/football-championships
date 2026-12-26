@@ -29,8 +29,38 @@
 .loading{position:fixed;inset:0;background:#f3f9ff;z-index:50;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900}.loading.hide{display:none}
 @media(max-width:650px){.stats{grid-template-columns:repeat(3,1fr)}.details{grid-template-columns:1fr 1fr}.container{padding:14px}.hero{padding-top:30px}.photo,.photo-fallback{width:96px;height:96px}.nav{height:58px}.stat{padding:12px 5px}.stat strong{font-size:23px}}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme-v37.css?v=37.5">
+<style id="v37-auto">
+/* V0.37: تحويل آلي لألوان هذه الصفحة إلى الهوية الجديدة */
+body.v37{--theme-primary-soft:var(--v-surface);--theme-secondary-soft:var(--v-surface)}
+body.v37 .nav{background:var(--v-surface)!important;border-bottom-color:var(--v-line)!important}
+body.v37 .back{color:var(--v-ink)!important;border-color:var(--v-line)!important}
+body.v37 .photo-fallback{border-color:var(--v-line)!important}
+body.v37 .stat{background:var(--v-surface)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .stat span{color:var(--v-muted)!important}
+body.v37 .stat.red strong{color:var(--v-ink)!important}
+body.v37 .panel{background:var(--v-surface)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .detail{background:var(--v-surface)!important}
+body.v37 .detail small{color:var(--v-muted)!important}
+body.v37 .match{border-color:var(--v-line)!important}
+body.v37 .match-top{color:var(--v-muted)!important}
+body.v37 .event{background:var(--v-surface)!important}
+body.v37 .empty{color:var(--v-muted)!important}
+body.v37 .loading{background:var(--v-surface)!important}
+body.v37 .tournament-platform-mark{background:var(--v-surface2)!important}
+body.v37 .nav{background:var(--v-surface2)!important}
+body.v37 .card,body.v37 .doc-row,body.v37 .lb-row,body.v37 .hof-badge,body.v37 .award-card,body.v37 .stats-table,body.v37 .info-card,body.v37 .lead-row{background:var(--v-surface)!important;color:var(--v-ink)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .title,body.v37 .doc-title,body.v37 .lb-name,body.v37 .hof-name{color:var(--v-ink)!important}
+body.v37 .desc,body.v37 .doc-date,body.v37 .doc-desc,body.v37 .lb-detail,body.v37 .hof-sub{color:var(--v-ink)!important}
+body.v37 .hero{background:var(--v-surface)!important;border-color:var(--v-line)!important}
+body.v37 .media-section-count{border-color:var(--v-line)!important}
+body.v37 .player-ph{background:var(--v-surface)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .player-card{background:var(--v-surface)!important;box-shadow:none!important}
+body.v37 .player-mini-photo,body.v37 .player-mini-ph{border-color:var(--v-line)!important}
+</style>
 </head>
-<body>
+<body class="v37 v37-page">
 <div class="loading" id="loading">جاري تحميل اللاعب…</div>
 <nav class="nav">
   <div class="nav-title" id="navTitle">👤 اللاعب</div>

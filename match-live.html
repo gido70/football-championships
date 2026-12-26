@@ -250,8 +250,149 @@ a{text-decoration:none;color:inherit}
 </style>
 <link rel="stylesheet" href="public-ui.css?v=20260912-6">
 <link rel="stylesheet" href="tournament-theme.css?v=20261105-1">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme-v37.css?v=37.5">
+<style id="v37-auto">
+/* V0.37: تحويل آلي لألوان هذه الصفحة إلى الهوية الجديدة */
+body.v37{--theme-primary-soft:var(--v-surface);--theme-secondary-soft:var(--v-surface);--public-navy:var(--v-ink);--public-navy-2:var(--v-ink);--public-card:var(--v-surface);--public-ink:var(--v-ink);--public-muted:var(--v-muted);--public-line:var(--v-line);--qlink-accent:var(--v-ink);--qlink-depth:var(--v-ink)}
+body.v37 .nav{background:var(--v-surface)!important;border-bottom-color:var(--v-line)!important}
+body.v37 .nav-back{background:var(--v-surface)!important;color:var(--v-ink)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .nav-back:hover{background:var(--v-surface)!important;color:var(--v-ink)!important}
+body.v37 .match-ticker{background:var(--v-surface)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .mt-track{color:var(--v-ink)!important}
+body.v37 .mt-item{background:var(--v-surface)!important;border-color:var(--v-line)!important}
+body.v37 .sb-round{background:var(--v-surface)!important;color:var(--v-muted)!important;border-color:var(--v-line)!important}
+body.v37 .st-done{background:var(--v-surface)!important;color:var(--v-muted)!important;border-color:var(--v-line)!important}
+body.v37 .team-badge{color:var(--v-ink)!important}
+body.v37 .score-sep{color:var(--v-ink)!important}
+body.v37 .score-vs{color:var(--v-muted)!important}
+body.v37 .info-chip{background:var(--v-surface)!important;border-color:var(--v-line)!important}
+body.v37 .info-chip b{color:var(--v-muted)!important}
+body.v37 .var-log-wrap{background:var(--v-surface)!important;border-color:var(--v-line)!important}
+body.v37 .var-log-title{color:var(--v-muted)!important}
+body.v37 .var-log-row{color:var(--v-ink)!important;border-bottom-color:var(--v-line)!important}
+body.v37 .video-embed-wrap{border-color:var(--v-line)!important}
+body.v37 .tabbar{background:var(--v-surface2)!important;border-top-color:var(--v-line)!important}
+body.v37 .tab{color:var(--v-muted)!important}
+body.v37 .vote-sub{color:var(--v-muted)!important}
+body.v37 .vote-card{background:var(--v-surface)!important;border-color:var(--v-line)!important}
+body.v37 .vote-card.winner{border-color:var(--v-line)!important}
+body.v37 .vote-av{background:var(--v-surface)!important;color:var(--v-muted)!important}
+body.v37 .vote-team{color:var(--v-muted)!important}
+body.v37 .vote-bar-bg{background:var(--v-surface)!important}
+body.v37 .vote-done{color:var(--v-muted)!important}
+body.v37 .vote-total{color:var(--v-muted)!important}
+body.v37 .vote-hero button{background:var(--v-surface)!important;color:var(--v-ink)!important}
+body.v37 .predict-hero a{background:var(--v-surface)!important;color:var(--v-ink)!important}
+body.v37 .predict-hero.closed a{background:var(--v-surface)!important;color:var(--v-ink)!important}
+body.v37 .react-sub{color:var(--v-muted)!important}
+body.v37 .react-btn{background:var(--v-surface)!important;border-color:var(--v-line)!important}
+body.v37 .react-bar-wrap{background:var(--v-surface)!important;border-color:var(--v-line)!important}
+body.v37 .react-bar-title{color:var(--v-muted)!important}
+body.v37 .react-bar-bg{background:var(--v-surface)!important}
+body.v37 .react-bar-pct{color:var(--v-muted)!important}
+body.v37 .react-total{color:var(--v-muted)!important}
+body.v37 .pred-sub{color:var(--v-muted)!important}
+body.v37 .pred-inp{background:var(--v-surface)!important;color:var(--v-ink)!important;border-color:var(--v-line)!important}
+body.v37 .pred-sep{color:var(--v-ink)!important}
+body.v37 .pred-btn{color:var(--v-ink)!important}
+body.v37 .pred-stats{background:var(--v-surface)!important;border-color:var(--v-line)!important}
+body.v37 .pred-stats-title{color:var(--v-muted)!important}
+body.v37 .pred-stat-row{border-bottom-color:var(--v-line)!important}
+body.v37 .pred-stat-pct{color:var(--v-muted)!important}
+body.v37 .empty{color:var(--v-muted)!important}
+body.v37 .evt-row{border-bottom-color:var(--v-line)!important}
+body.v37 .evt-min{color:var(--v-muted)!important}
+body.v37 .pchip{color:var(--v-ink)!important;border-color:var(--v-line)!important}
+body.v37 .pchip-photo{border-color:var(--v-line)!important}
+body.v37 .pchip-av{background:var(--v-surface)!important;color:var(--v-muted)!important;border-color:var(--v-line)!important}
+body.v37 .pchip-role{color:var(--v-muted)!important}
+body.v37 .pchip.yellow{border-color:var(--v-line)!important}
+body.v37 .pl-num{color:var(--v-muted)!important}
+body.v37 .pl-photo{border-color:var(--v-line)!important}
+body.v37 .pl-initials{background:var(--v-surface)!important;color:var(--v-muted)!important;border-color:var(--v-line)!important}
+body.v37 .pl-name{color:var(--v-ink)!important}
+body.v37 .pl-badge.sub{color:var(--v-muted)!important}
+body.v37 .staff-card{background:var(--v-surface)!important}
+body.v37 .staff-initials{background:var(--v-surface)!important}
+body.v37 .staff-name{color:var(--v-ink)!important}
+body.v37 .lu-num{background:var(--v-surface)!important;color:var(--v-muted)!important}
+body.v37 .lu-sub-hd{color:var(--v-muted)!important}
+body.v37 .motm{background:var(--v-surface)!important}
+body.v37 .draw-banner{background:var(--v-surface)!important;color:var(--v-muted)!important}
+body.v37 .motm-player-photo{border-color:var(--v-line)!important}
+body.v37 .float-back{background:var(--v-surface2)!important;box-shadow:none!important}
+body.v37 .tournament-platform-mark{background:var(--v-surface2)!important}
+body.v37 .nav{background:var(--v-surface2)!important}
+body.v37 .card,body.v37 .doc-row,body.v37 .lb-row,body.v37 .hof-badge,body.v37 .award-card,body.v37 .stats-table,body.v37 .info-card,body.v37 .lead-row{background:var(--v-surface)!important;color:var(--v-ink)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .title,body.v37 .doc-title,body.v37 .lb-name,body.v37 .hof-name{color:var(--v-ink)!important}
+body.v37 .desc,body.v37 .doc-date,body.v37 .doc-desc,body.v37 .lb-detail,body.v37 .hof-sub{color:var(--v-ink)!important}
+body.v37 .hero{background:var(--v-surface)!important;border-color:var(--v-line)!important}
+body.v37 .media-section-count{border-color:var(--v-line)!important}
+body.v37 .player-ph{background:var(--v-surface)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .player-card{background:var(--v-surface)!important;box-shadow:none!important}
+body.v37 .player-mini-photo,body.v37 .player-mini-ph{border-color:var(--v-line)!important}
+body.v37 .public-home .topbar{background:var(--v-surface2)!important}
+body.v37 .public-home .live-card{background:var(--v-surface)!important;box-shadow:none!important}
+body.v37 .public-home .t-card{background:var(--v-surface)!important;box-shadow:none!important}
+body.v37 .public-home .t-body{background:var(--v-surface)!important}
+body.v37 .public-home .t-chip{background:var(--v-surface)!important;color:var(--v-ink)!important;border-color:var(--v-line)!important}
+body.v37 .public-tournament .nav{background:var(--v-surface)!important;box-shadow:none!important}
+body.v37 .public-tournament .nav-back{background:var(--v-surface)!important;color:var(--v-ink)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .public-tournament .hero-season{background:var(--v-surface2)!important}
+body.v37 .public-tournament .tabs-bar{background:var(--v-surface)!important;box-shadow:none!important}
+body.v37 .public-tournament .tab{color:var(--v-ink)!important}
+body.v37 .public-tournament .qlink-orb{background:var(--v-surface)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .public-tournament .qlink-orb::after{background:var(--v-surface)!important}
+body.v37 .public-tournament .qlink-label{color:var(--v-ink)!important}
+body.v37 .public-tournament .st-table{background:var(--v-surface)!important}
+body.v37 .public-tournament .st-table thead{background:var(--v-surface)!important;color:var(--v-ink)!important}
+body.v37 .public-tournament .st-table td,body.v37 .public-tournament .st-table th{border-color:var(--v-line)!important}
+body.v37 .public-tournament .motd-teams{color:var(--v-ink)!important}
+body.v37 .public-tournament .motd-score{color:var(--v-ink)!important}
+body.v37 .public-tournament .motd-star{background:var(--v-surface)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .public-tournament .motd-star-name{color:var(--v-ink)!important}
+body.v37 .public-match .nav{background:var(--v-surface)!important;box-shadow:none!important}
+body.v37 .public-match .nav-back{background:var(--v-surface)!important;color:var(--v-ink)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .public-match .info-chip{color:var(--v-ink)!important;border-color:var(--v-line)!important}
+body.v37 .public-match .info-chip b{color:var(--v-ink)!important}
+body.v37 .public-match .tabbar{background:var(--v-surface)!important;box-shadow:none!important}
+body.v37 .public-match .tab{color:var(--v-muted)!important}
+body.v37 .public-match .tab.active{background:var(--v-surface)!important;color:var(--v-ink)!important}
+body.v37 .public-match .float-back{border-color:var(--v-line)!important}
+body.v37 .public-tournament .motd-head h3{color:var(--v-ink)!important}
+body.v37 .public-tournament .motd-head span.motd-date{color:var(--v-ink)!important}
+body.v37 .public-tournament .motd-star{border-color:var(--v-line)!important}
+body.v37 .public-tournament .st-wrap{background:var(--v-surface)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .public-tournament .st-table td{color:var(--v-ink)!important}
+body.v37 .public-tournament .st-table tbody tr:nth-child(even) td{background:var(--v-surface)!important}
+body.v37 .public-tournament .st-table tbody tr:first-child td{background:var(--v-surface)!important}
+body.v37 .public-tournament .st-table tbody tr:first-child td:nth-child(1),body.v37 .public-tournament .st-table tbody tr:first-child td:nth-child(2){background:var(--v-surface)!important}
+body.v37 .public-tournament .m-round{color:var(--v-ink)!important}
+body.v37 .public-tournament .m-card{background:var(--v-surface)!important;border-color:var(--v-line)!important}
+body.v37 .public-tournament .m-info{color:var(--v-ink)!important}
+body.v37 .public-tournament .b-done{background:var(--v-surface)!important;color:var(--v-ink)!important;border-color:var(--v-line)!important}
+body.v37 .public-tournament .b-sched{background:var(--v-surface)!important;color:var(--v-ink)!important;border-color:var(--v-line)!important}
+body.v37 .public-tournament .mt-name{color:var(--v-ink)!important}
+body.v37 .public-tournament .mt-badge{background:var(--v-surface)!important;border-color:var(--v-line)!important}
+body.v37 .public-tournament .mt-score{color:var(--v-ink)!important}
+body.v37 .public-tournament .ms-sep{color:var(--v-muted)!important}
+body.v37 .public-tournament .ms-sub{color:var(--v-muted)!important}
+body.v37 .public-tournament .tm-grp{border-color:var(--v-line)!important}
+body.v37 .public-tournament .sc-item{background:var(--v-surface)!important;border-color:var(--v-line)!important;box-shadow:none!important}
+body.v37 .public-tournament .sc-item:hover{background:var(--v-surface)!important}
+body.v37 .public-tournament .sc-name{color:var(--v-ink)!important}
+body.v37 .public-tournament .sc-team{color:var(--v-muted)!important}
+body.v37 .public-tournament .bulletin-card,body.v37 .public-tournament .feed-post{background:var(--v-surface)!important}
+body.v37 .public-match .vote-card{background:var(--v-surface)!important;border-color:var(--v-line)!important}
+body.v37 .public-tournament .m-card{border-color:var(--v-line)!important}
+body.v37 .public-tournament .m-card.live{border-color:var(--v-line)!important}
+body.v37 .public-tournament .m-badge{border-color:var(--v-line)!important}
+body.v37 .public-tournament .m-card .b-done,body.v37 .public-tournament .m-card .b-sched{border-color:var(--v-line)!important}
+body.v37 .public-tournament .m-card .mt-badge{background:var(--v-surface)!important;color:var(--v-ink)!important;box-shadow:none!important}
+</style>
 </head>
-<body class="public-match">
+<body class="v37 v37-page public-match">
 
 <div class="nav">
   <a class="nav-back" id="backLink" href="index.html">← الرئيسية</a>

@@ -6,8 +6,8 @@
    لتغيير هوية بطولة: عدّل ألوانها وشعارها من إعدادات البطولة فقط.
    ===================================================================== */
 body.v37{
-  --v-bg:color-mix(in srgb,var(--theme-primary,#12364b) 30%,#26546f);
-  --v-bg2:color-mix(in srgb,var(--theme-primary,#12364b) 22%,#3a7391);
+  --v-bg:color-mix(in srgb,var(--theme-primary,#12364b) 20%,#26546f);
+  --v-bg2:color-mix(in srgb,var(--theme-primary,#12364b) 15%,#3a7391);
   --v-surface:rgba(255,255,255,.10);
   --v-surface2:rgba(255,255,255,.15);
   --v-line:rgba(220,235,245,.24);
@@ -286,3 +286,49 @@ body.v37.v37-view .tc .sec-hd{display:none}
 
 /* عناوين بلون الهوية بتباين أعلى على الخلفية الفاتحة */
 body.v37.public-tournament :is(.g-title,.m-round,.pts,.sc-rank,.sc-gn,.v37-next-h b,.motd-head h3,.hv-head h3,.bulletin-head){color:var(--v-accent-ink)!important}
+
+/* =====================================================================
+   V0.37.5: الصفحات العامة الأخرى (الفريق، اللاعب، مركز المباراة، ...)
+   ===================================================================== */
+body.v37.v37-page{min-height:100vh}
+body.v37.v37-page .nav{
+  background:color-mix(in srgb,var(--v-bg) 88%,#0b2233)!important;color:var(--v-ink)!important;
+  border-bottom:1px solid var(--v-line)!important;box-shadow:none!important;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.v37.v37-page .nav :is(span,b,h1,div){color:var(--v-ink)}
+body.v37.v37-page :is(.nav-back,#backBtn,#teamBack,#backLink,[data-nav-back]){
+  background:var(--v-surface)!important;border:1px solid var(--v-line)!important;color:var(--v-ink)!important;
+  box-shadow:none!important;border-radius:13px!important;font-family:var(--v-ui)!important;font-weight:700!important}
+body.v37.v37-page :is(h1,h2,h3,.sec-hd,.hero-title,.player-name,.team-name,.tname){font-family:var(--v-display)!important}
+body.v37.v37-page :is(input,select,textarea){background:rgba(255,255,255,.1)!important;color:var(--v-ink)!important;border-color:var(--v-line)!important}
+body.v37.v37-page :is(input,textarea)::placeholder{color:var(--v-muted)!important}
+body.v37.v37-page .tabs-bar,body.v37.v37-page .tabs{background:transparent!important}
+body.v37.v37-page .tab.active{color:var(--v-accent-ink)!important;border-bottom-color:var(--v-accent)!important}
+body.v37.v37-page table{color:var(--v-ink)}
+body.v37.v37-page :is(th){background:rgba(255,255,255,.06)!important;color:var(--v-muted)!important}
+body.v37.v37-page :is(td){border-color:var(--v-line)!important}
+
+/* شريط مركز المباراة السفلي: كل الأزرار داخل الشاشة */
+body.v37.public-match .tabbar{
+  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible!important;
+  background:color-mix(in srgb,var(--v-bg) 90%,#0b2233)!important;border-top:1px solid var(--v-line)!important;box-shadow:none!important}
+body.v37.public-match .tabbar .tab{min-width:0;padding:8px 1px calc(7px + env(safe-area-inset-bottom,0px));font:600 10.5px var(--v-ui)!important;color:var(--v-muted)!important;white-space:nowrap}
+body.v37.public-match .tabbar .tab.active{color:var(--v-accent-ink)!important}
+@media(min-width:761px){body.v37.public-match .tabbar{position:sticky}}
+
+body.v37.v37-page :is(h1,h2,h3,.player-name,.pname,.team-title){color:var(--v-ink)!important}
+body.v37.v37-page :is(.nav-back,#backBtn,#teamBack,#backLink,[data-nav-back]){width:auto!important;flex:none!important;justify-self:end!important;min-height:40px;padding:0 14px!important;display:inline-flex!important;align-items:center;gap:6px}
+body.v37.public-match .info-chip{color:var(--v-ink)!important;background:var(--v-surface)!important;border-color:var(--v-line)!important}
+body.v37.public-match .info-chip b{color:var(--v-accent-ink)!important}
+body.v37.public-match .tabbar .tab,body.v37.public-match .tabbar .tab.active{background:transparent!important;box-shadow:none!important}
+body.v37.v37-page .muted,body.v37.v37-page small{color:var(--v-muted)}
+
+/* الصفحة الرئيسية للمنصة: بطاقات البطولات */
+body.v37.public-home .t-card{background:var(--v-surface)!important;border:1px solid var(--v-line)!important;box-shadow:none!important}
+body.v37.public-home :is(.t-body,.t-meta,.t-actions){background:transparent!important}
+body.v37.public-home .t-name{color:var(--v-ink)!important;font-family:var(--v-display)!important;font-size:20px}
+body.v37.public-home .t-season{color:var(--v-accent-ink)!important}
+body.v37.public-home .t-divider{background:var(--v-line)!important}
+body.v37.public-home :is(.t-chip,.t-btn){background:rgba(255,255,255,.1)!important;color:var(--v-ink)!important;border-color:var(--v-line)!important}
+body.v37.public-home .t-btn.primary{background:var(--v-accent)!important;color:#10202c!important}
+body.v37.public-home :is(.sec-title,.sec-hd,h2){color:var(--v-ink)!important}
