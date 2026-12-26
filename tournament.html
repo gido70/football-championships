@@ -428,7 +428,7 @@ table.st .pts{font-weight:700}
 .toast.on{transform:none;opacity:1}
 
 
-.goal{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--brand-2) 92%,transparent),color-mix(in srgb,var(--brand) 96%,transparent));color:#fff;text-align:center;overflow:hidden}
+.goal{position:fixed;inset:0;z-index:400;display:none;place-items:center;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--brand-2) 92%,transparent),color-mix(in srgb,var(--brand) 96%,transparent));color:#fff;text-align:center;overflow:hidden}
 .goal.on{display:grid}
 .goal h2{font-size:84px;color:var(--accent);line-height:1;animation:boom .6s cubic-bezier(.2,1.6,.4,1) both}
 .goal p{font-family:var(--display);font-size:24px;margin:10px 0 0;animation:rise .5s .25s both}
@@ -588,6 +588,7 @@ table.st tr.po .pos::before{content:"";position:absolute;inset-inline-start:0;to
   </div>
 </section>
 
+<div class="goal" id="goal" role="dialog" aria-label="هدف" onclick="this.classList.remove('on')"><div><h2>هدف!</h2><p id="goalLine"></p><div class="gs num" id="goalScore" dir="ltr"></div></div></div>
 <!-- ===== المباريات ===== -->
 <section class="view" id="v-matches" aria-label="المباريات">
   <div class="sec-h" style="margin-top:4px"><h2>جدول المباريات</h2></div>
@@ -743,6 +744,13 @@ async function access(){
 }
 
 /* ---------- تحميل البيانات ---------- */
+function goalFx(line,score){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const g=$('goal');if(!g)return;g.querySelectorAll('i').forEach(x=>x.remove());const cols=['#c9a84c','#ffffff','#e5484d','#f3dc97'];
+  for(let i=0;i<40;i++){const c=document.createElement('i');c.style.left=Math.random()*100+'%';c.style.background=cols[i%4];c.style.animationDelay=(Math.random()*.8)+'s';g.appendChild(c)}
+  $('goalLine').textContent=line||'';$('goalScore').textContent=score||'';g.classList.add('on');try{navigator.vibrate?.([120,60,120,60,240])}catch(_){}
+  clearTimeout(window.__gT);window.__gT=setTimeout(()=>g.classList.remove('on'),2600)}
+window.goalFx=goalFx;
 async function loadAll(){
   const tSel='id,name,name_ar,short_name,logo_url,logo,primary_color,secondary_color,color,group_code,coach_name,manager_name,sort_order';
   const mSel='id,match_no,match_date,match_time,status,round_name,group_code,home_team_id,away_team_id,home_slot,away_slot,home_score,away_score,player_of_match_id,stream_url,highlight_video_url,current_half,is_paused,phase_started_at,half_length_minutes,home_penalties,away_penalties';
@@ -756,6 +764,13 @@ async function loadAll(){
   TEAMS={};TEAM_LIST.forEach(t=>TEAMS[t.id]=t);
   MATCHES=mr.data||[];GOALS=gr.data||[];CARDS=cr.data||[];VIDEOS=(vr.data||[]).filter(v=>v.is_visible!==false);
   LIVE=MATCHES.filter(m=>m.status==='live');
+  // احتفال الهدف (من النموذج المعتمد): عند زيادة نتيجة مباراة جارية بين تحديثين
+  LIVE.forEach(m=>{const k=m.id,sc=[+m.home_score||0,+m.away_score||0],old=window.__lastSc?.[k];
+    if(old&&(sc[0]>old[0]||sc[1]>old[1])){const side=sc[0]>old[0]?'h':'a',tid=side==='h'?m.home_team_id:m.away_team_id;
+      const g=GOALS.filter(x=>x.match_id===m.id&&x.team_id===tid).sort((x,y)=>(y.minute||0)-(x.minute||0))[0];
+      const who=g?(g.manual_player_name||pName(PLAYER_BY_ID?.[g.player_id])||''):'';
+      goalFx((who?who+' — ':'')+teamName(TEAMS[tid]),sc[0]+' - '+sc[1])}
+    (window.__lastSc=window.__lastSc||{})[k]=sc});
   const today=dubaiToday();
   NEXT=MATCHES.find(m=>m.status!=='completed'&&m.status!=='live'&&m.status!=='cancelled'&&m.match_date&&m.match_date>=today)||null;
   // أسماء اللاعبين للهدافين والبطاقات وأفضل لاعب
