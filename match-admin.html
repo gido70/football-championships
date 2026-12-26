@@ -1232,6 +1232,7 @@ async function resetForTest(){
   Object.assign(cur,payload);
   document.getElementById('hScore').textContent=0;
   document.getElementById('aScore').textContent=0;
+  if(cur){cur.home_score=0;cur.away_score=0;}window.__EVTS=[];
   updateStatusUI('scheduled');
   stopClock();
   fillMeta(cur);
@@ -2313,6 +2314,11 @@ init();
 
 
 
+
+/* V0.38.8: الشريط العلوي يتبع لوحة النتيجة دائمًا (أي مسار يغيّر النتيجة: تصفير، إنقاص، تحديث لحظي…) */
+(function(){const h=document.getElementById('hScore'),a=document.getElementById('aScore'),q=document.getElementById('qbScore');if(!h||!a||!q)return;
+  const sync=()=>{const t=(h.textContent||'0').trim()+' - '+(a.textContent||'0').trim();if(q.textContent!==t)q.textContent=t};
+  const mo=new MutationObserver(sync);[h,a].forEach(el=>mo.observe(el,{childList:true,characterData:true,subtree:true}));sync();})();
 /* ===== V0.38.6: دقة النتائج — تنبيه التكرار، الإنذار الثاني، مراجعة قبل الإنهاء، فحص البطولة ===== */
 function recentDuplicate(teamId,playerId,type){
   const t=type==='own_goal'?'goal':type,sub=type==='own_goal'?'own_goal':null;

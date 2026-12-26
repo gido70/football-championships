@@ -1,5 +1,5 @@
 // sw.js — network-first public shell + Web Push — v36.22
-const VERSION = 'football-shell-v38-7';
+const VERSION = 'football-shell-v38-8';
 const CORE = [
   './',
   './index.html',
