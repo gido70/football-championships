@@ -1074,7 +1074,9 @@ function updateStatusUI(st){
   const lbl=document.getElementById('mStatus');
   const sl={scheduled:'⏳ مجدولة',live:'🔴 مباشر الآن',completed:'✅ منتهية'};
   lbl.textContent=sl[st]||st;
-  document.getElementById('btnStart').disabled=st!=='scheduled';
+  const noTeams=!cur?.home_team_id||!cur?.away_team_id;
+  document.getElementById('btnStart').disabled=st!=='scheduled'||noTeams;
+  if(st==='scheduled'&&noTeams)setMsg('ℹ️ هذه مباراة إقصائية لم يُحدَّد فريقاها بعد — تُبدأ بعد تحديد الفريقين من «جدول المباريات».','warn');
   document.getElementById('btnEnd').disabled=st!=='live';
   const locked=st!=='live';
   const lockBanner=document.getElementById('matchLockBanner');
@@ -1180,7 +1182,11 @@ async function setMatchStatus(st,force){
     p_match_id:cur.id,p_status:st,
     p_half_length_minutes:parseInt(document.getElementById('halfLenInput').value)||20
   });
-  if(error){setMsg('❌ فشل التحديث: '+error.message,'err');console.error(error);return;}
+  if(error){
+    const M={teams_not_set:'⚠️ لا يمكن بدء هذه المباراة: الفريقان لم يُحدَّدا بعد (مباراة إقصائية تنتظر نتائج الدور السابق). حدّدهما من «جدول المباريات» أولًا.',
+      invalid_status_transition:'⚠️ حالة المباراة لا تسمح بهذا الإجراء — حدّث الصفحة.',forbidden:'🔒 سجّل الدخول بحساب الأدمن.'};
+    const k=Object.keys(M).find(x=>String(error.message||'').includes(x));
+    setMsg(k?M[k]:'❌ فشل التحديث: '+error.message,k?'warn':'err');console.error(error);return;}
   Object.assign(cur,data||{status:st});
   updateStatusUI(st);
   if(st==='live')updateHalfUI(1);
