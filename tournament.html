@@ -506,6 +506,32 @@ table.st .pts{font-weight:700}
   .nt-sep{opacity:.5;margin:0 14px}
   .nt-sp{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:800}
   .nt-sp img{height:20px;width:auto;max-width:60px;object-fit:contain;vertical-align:middle;background:#fff;border-radius:4px;padding:1px 3px}
+
+  /* V0.39.2: شريط الرعاة المتحرك (كما في الصفحة الكلاسيكية) */
+  .sp-tick-wrap{max-width:1240px;margin:0 auto;padding:8px 14px 0;box-sizing:border-box}
+  .sp-tick{min-width:0;max-width:100%;box-sizing:border-box}
+  .sp-tick-wrap[hidden]{display:none}
+  .sp-tick{display:flex;align-items:center;gap:10px;padding:6px 8px;overflow:hidden}
+  .sp-tag{flex:none;position:relative;z-index:2;border-radius:10px;padding:4px 10px;font-size:13px;font-weight:800;background:var(--accent)!important;color:#0d1e35!important}
+  .sp-roll{contain:paint}
+  .sp-roll{flex:1;min-width:0;overflow:hidden;position:relative;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+  .sp-track{display:inline-flex;gap:10px;white-space:nowrap;animation:spRoll 40s linear infinite;will-change:transform}
+  .sp-roll:hover .sp-track{animation-play-state:paused}
+  @keyframes spRoll{from{transform:translateX(0)}to{transform:translateX(50%)}}
+  @media(prefers-reduced-motion:reduce){.sp-track{animation:none}.sp-roll{overflow-x:auto}}
+  .sp-item{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);text-decoration:none!important;font-weight:700;font-size:13px}
+  .sp-logo{display:inline-grid;place-items:center;width:78px;height:38px;background:#fff;border-radius:9px;padding:3px 6px}
+  .sp-logo img{max-width:100%;max-height:100%;object-fit:contain}
+
+  /* V0.39.2: المشاركة أسفل الرئيسية + شريط الرعاة أسفلها */
+  .share-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px}
+  .sr-t{display:grid}.sr-t b{font-family:'Amiri',serif;font-size:20px}.sr-t small{opacity:.7;font-size:12.5px}
+  .sr-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .sr-b{min-width:46px;height:46px;border-radius:14px;border:0;display:grid;place-items:center;color:#fff;cursor:pointer;font-weight:800;font-size:13px;padding:0 10px}
+  .sr-b svg{width:22px;height:22px}
+  .sr-b.wa{background:#25d366}.sr-b.x{background:#111}.sr-b.tg{background:#229ed9}.sr-b.fb{background:#1877f2}.sr-b.qr{background:var(--accent);color:#0d1e35}
+  .sh-social{width:100%;justify-content:center}.sh-social .sr-b{flex:1}
+  .sp-bottom{padding:14px 0 6px!important}
 </style>
 <style>
 /* ===== V0.38: ربط النموذج بهوية كل بطولة (الألوان من «إعدادات البطولة») ===== */
@@ -609,6 +635,7 @@ table.st tr.po .pos::before{content:"";position:absolute;inset-inline-start:0;to
 <!-- شريط الأخبار أعلى الصفحة -->
 <div class="news-top" id="newsTop" hidden><div class="news card"><span class="tag">آخر الأخبار</span><div class="roll"><p id="newsText"></p></div></div></div>
 
+
 <main>
 <!-- ===== الرئيسية ===== -->
 <section class="view on" id="v-home" aria-label="الرئيسية">
@@ -636,6 +663,19 @@ table.st tr.po .pos::before{content:"";position:absolute;inset-inline-start:0;to
     <div class="sec-h"><h2>الفرق المشاركة</h2><button type="button" data-go="teams">كل الفرق</button></div>
     <div class="trow" id="teamStrip"></div>
   </div>
+  <div class="sec share-sec">
+    <div class="share-row card">
+      <div class="sr-t"><b>شارك البطولة</b><small>أرسلها لأصدقائك بلمسة</small></div>
+      <div class="sr-btns">
+        <button type="button" class="sr-b wa" data-sh="wa" aria-label="واتساب"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></svg></button>
+        <button type="button" class="sr-b x" data-sh="x" aria-label="إكس"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.7 8 10.3h-6.2l-4.9-6.3L5.4 21H2.3l7.2-8.2L1.8 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg></button>
+        <button type="button" class="sr-b tg" data-sh="tg" aria-label="تيليجرام"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.9 4.3 18.7 19.5c-.2 1-.9 1.3-1.8.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2l-11 6.9-4.7-1.5c-1-.3-1-1 .2-1.5L20.6 3c.8-.3 1.6.2 1.3 1.3Z"/></svg></button>
+        <button type="button" class="sr-b fb" data-sh="fb" aria-label="فيسبوك"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M14 8V6.1c0-.9.6-1.1 1-1.1h2.6V1h-3.6C10.1 1 9.3 3.9 9.3 5.8V8H7v4h2.3v11H14V12h3.1l.4-4H14Z"/></svg></button>
+        <button type="button" class="sr-b qr" data-sh="qr" aria-label="رمز QR والرابط"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></button>
+      </div>
+    </div>
+  </div>
+<div class="sp-tick-wrap sp-bottom" id="spTick" hidden><div class="sp-tick card"><span class="tag sp-tag">الرعاة</span><div class="sp-roll"><div class="sp-track" id="spTrack"></div></div></div></div>
   <!-- البساطة: الترتيب والأرقام في صفحاتها (الشريط السفلي) لا في الرئيسية -->
   <div class="home-more" hidden>
   <div class="sec" id="miniSec" hidden>
@@ -926,11 +966,18 @@ function drawHome(){
   const sl=scorerList();$('miniScorers').innerHTML=sl.length?`<div class="card">${sl.slice(0,3).map(scRow).join('')}</div>`:'';
   drawNews();
 }
+function drawSponsors(){
+  const L=(SPONSORS||[]).filter(x=>x.logo_url||x.name),box=$('spTick');if(!box)return;box.hidden=!L.length;if(!L.length)return;
+  const item=x=>`<a class="sp-item" ${x.website_url?`href="${esc(x.website_url)}" target="_blank" rel="noopener"`:''} title="${esc(x.name||'')}">${x.logo_url?`<span class="sp-logo"><img src="${esc(x.logo_url)}" alt="${esc(x.name||'')}" loading="lazy" onerror="this.parentNode.remove()"></span>`:''}<span class="sp-name">${esc(x.name||'')}</span></a>`;
+  const one=L.map(item).join('');$('spTrack').innerHTML=one+one; // نسختان لحركة متصلة بلا فراغ
+  $('spTrack').style.animationDuration=Math.max(45,L.length*9)+'s';
+}
 function drawPromo(){
   const sl=[],lv=LIVE.find(m=>m.stream_url);
   if(lv)sl.push(`<button type="button" class="slide s0 vslide" data-play="${esc(lv.stream_url)}" data-ptitle="${esc(teamName(TEAMS[lv.home_team_id])+' × '+teamName(TEAMS[lv.away_team_id]))}" style="${vThumb(lv.stream_url)?`background:linear-gradient(180deg,transparent 30%,rgba(5,14,22,.88)),url('${esc(vThumb(lv.stream_url))}') center/cover no-repeat`:''}"><small class="live">● مباشر الآن</small><span class="vplay" aria-hidden="true">▶</span><b>${esc(teamName(TEAMS[lv.home_team_id]))} × ${esc(teamName(TEAMS[lv.away_team_id]))}</b><span>شاهد البث</span></button>`);
   VIDEOS.slice(0,6).forEach(v=>{const th=vThumb(v.video_url,v.thumbnail_url);
     sl.push(`<button type="button" class="slide s2 vslide" data-play="${esc(v.video_url||'')}" data-ptitle="${esc(v.title||'')}" data-ptype="${esc(v.video_type||'')}" data-orient="${esc(v.media_orientation||'')}" style="${th?`background:linear-gradient(180deg,transparent 30%,rgba(5,14,22,.88)),url('${esc(th)}') center/cover no-repeat`:''}"><small>فيديو</small><span class="vplay" aria-hidden="true">▶</span><b>${esc(v.title||'فيديو')}</b><span>شاهد الآن</span></button>`)});
+  drawSponsors();
   const sec=$('promo');sec.hidden=!sl.length;$('promoDots').hidden=!sl.length;
   sec.innerHTML=sl.join('');requestAnimationFrame(()=>{promoBuildDots();promoGo(0,false)});promoStart()}
 
@@ -943,8 +990,8 @@ function drawNews(){const items=[];
   (NEWS||[]).slice(0,3).forEach(n=>items.push('📰 '+(n.title||'')));
   if(T.public_notice)items.unshift('📢 '+T.public_notice);
   const html=items.map(esc);
-  (SPONSORS||[]).filter(x=>x.name||x.logo_url).forEach(x=>html.push(`<span class="nt-sp">${x.logo_url?`<img src="${esc(x.logo_url)}" alt="" onerror="this.remove()">`:''}🤝 الراعي: ${esc(x.name||'')}</span>`));
-  $('newsTop').hidden=!html.length;$('newsText').innerHTML=html.join('<span class="nt-sep">·</span>')}
+  $('newsTop').hidden=!html.length;const nt=$('newsText');nt.innerHTML=html.join('<span class="nt-sep">·</span>');
+  nt.style.animationDuration=Math.max(45,Math.round(nt.textContent.length*0.32))+'s'}
 let NEWS=[];
 
 /* ---------- المباريات ---------- */
@@ -1038,7 +1085,7 @@ function drawPredict(){$('predictBody').innerHTML=`<div class="card login"><h3>�
 function drawMenu(){const items=[
   ['teams','الفرق واللاعبون',TEAM_LIST.length+' فريقًا'],['media','البث والأرشيف','البث المباشر وإعادة المباريات'],['stats','الإحصائيات','الهدافون والبطاقات والفرق'],
   [scope('awards.html?id='+TID),'الجوائز','جوائز البطولة'],[scope('documents.html?id='+TID),'النشرات','النشرات الرسمية'],[scope('videos.html?id='+TID),'الفيديوهات','كل فيديوهات البطولة'],
-  [scope('tournament-classic.html?id='+TID),'الأخبار والوسائط','مركز الأخبار والصور والملفات'],['#share','مشاركة البطولة','أرسل الرابط لأصدقائك'],['#install','تثبيت التطبيق','على الشاشة الرئيسية للجوال']];
+  [scope('tournament-classic.html?id='+TID),'الأخبار والوسائط','مركز الأخبار والصور والملفات'],['#share','مشاركة البطولة','الرابط ورمز QR'],['#install','تثبيت التطبيق','على الشاشة الرئيسية للجوال']];
   if(!window.TournamentScope?.isIsolated)items.push(['index.html','جميع البطولات','العودة إلى منصة البطولات']);
   $('menuList').innerHTML=items.map(([h,b,s])=>{const view=!/[.#]/.test(h);return view?`<button type="button" data-go="${h}" data-close="menuModal"><b>${b}</b><small>${s}</small></button>`:h[0]==='#'?`<button type="button" data-act="${h.slice(1)}" data-close="menuModal"><b>${b}</b><small>${s}</small></button>`:`<a href="${esc(h)}"><b>${b}</b><small>${s}</small></a>`}).join('')}
 
@@ -1078,7 +1125,7 @@ function shareUrl(){const u=new URL(location.href);u.hash='';['tab','view'].forE
 function loadQR(){return window.qrcode?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/qrcode-generator.js?v=1.4.4';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
 function openShare(){
   const url=shareUrl(),title=T?(T.name_ar||T.name):'البطولة';let el=$('shareSheet');
-  if(!el){el=document.createElement('div');el.id='shareSheet';el.className='sh-sheet';el.innerHTML=`<div class="sh-card" role="dialog" aria-modal="true" aria-label="مشاركة البطولة"><div class="sh-head"><b>مشاركة البطولة</b><button type="button" class="sh-x" aria-label="إغلاق">✕</button></div><div class="sh-qr" id="shQr"></div><div class="sh-url" id="shUrl" dir="ltr"></div><div class="sh-acts"><button type="button" class="btn btn-gold" id="shCopy">نسخ الرابط</button><button type="button" class="btn btn-ghost" id="shNative">مشاركة…</button></div></div>`;document.body.appendChild(el);
+  if(!el){el=document.createElement('div');el.id='shareSheet';el.className='sh-sheet';el.innerHTML=`<div class="sh-card" role="dialog" aria-modal="true" aria-label="مشاركة البطولة"><div class="sh-head"><b>مشاركة البطولة</b><button type="button" class="sh-x" aria-label="إغلاق">✕</button></div><div class="sh-qr" id="shQr"></div><div class="sh-url" id="shUrl" dir="ltr"></div><div class="sr-btns sh-social"><button type="button" class="sr-b wa" data-sh="wa" aria-label="واتساب">واتساب</button><button type="button" class="sr-b x" data-sh="x" aria-label="إكس">X</button><button type="button" class="sr-b tg" data-sh="tg" aria-label="تيليجرام">تيليجرام</button><button type="button" class="sr-b fb" data-sh="fb" aria-label="فيسبوك">فيسبوك</button></div><div class="sh-acts"><button type="button" class="btn btn-gold" id="shCopy">نسخ الرابط</button><button type="button" class="btn btn-ghost" id="shNative">مشاركة…</button></div></div>`;document.body.appendChild(el);
     el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.sh-x'))el.hidden=true});
     $('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(shareUrl());toast('تم نسخ الرابط')}catch(_){toast(shareUrl())}};
     $('shNative').onclick=async()=>{try{await navigator.share({title:T?(T.name_ar||T.name):'',url:shareUrl()})}catch(_){}}}
@@ -1086,6 +1133,10 @@ function openShare(){
   const q=$('shQr');q.innerHTML='';loadQR().then(()=>{const qr=qrcode(0,'M');qr.addData(url);qr.make();q.innerHTML=qr.createSvgTag({cellSize:5,margin:2,scalable:true});const sv=q.querySelector('svg');if(sv){sv.style.width='180px';sv.style.height='180px'}}).catch(()=>{q.innerHTML='<small>تعذّر تحميل رمز QR — استخدم الرابط</small>'});
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('shareSheet'))$('shareSheet').hidden=true});
+function shareTo(k){const url=shareUrl(),t=(T?(T.name_ar||T.name):'البطولة')+' — تابع المباريات والنتائج مباشرة',u=encodeURIComponent(url),tt=encodeURIComponent(t);
+  const L={wa:`https://wa.me/?text=${encodeURIComponent(t+'\n'+url)}`,x:`https://twitter.com/intent/tweet?text=${tt}&url=${u}`,tg:`https://t.me/share/url?url=${u}&text=${tt}`,fb:`https://www.facebook.com/sharer/sharer.php?u=${u}`};
+  if(k==='qr'){openShare();return}if(L[k])window.open(L[k],'_blank','noopener')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(b){e.preventDefault();shareTo(b.dataset.sh)}});
 async function share(){openShare();return;const url=location.href.split('#')[0],title=T?(T.name_ar||T.name):'البطولة';try{if(navigator.share){await navigator.share({title,url});return}}catch(_){return}try{await navigator.clipboard.writeText(url);toast('تم نسخ رابط البطولة')}catch(_){toast(url)}}
 /* V0.38.9: الشريط الترويجي يتحرك في الكمبيوتر والجوال — تلقائيًا، وبالأسهم، وبالنقاط، وبالسحب بالفأرة */
 let promoIdx=0,promoTimer=null,promoHover=false;
