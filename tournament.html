@@ -487,6 +487,8 @@ table.st .pts{font-weight:700}
 
   /* V0.39.1: شرائح الفيديو + المشغّل داخل المنصة + الرعاة في شريط الأخبار */
   .vslide{cursor:pointer;aspect-ratio:16/9;min-height:0!important;height:auto}
+  .slide.vslide{background:radial-gradient(circle at 70% 30%,color-mix(in srgb,var(--t-primary,#0b283b) 70%,#fff 8%),transparent 60%),linear-gradient(135deg,#0d2131,#10324a);color:#fff}
+  .slide.vslide small{background:rgba(0,0,0,.35)!important;color:#fff!important}
   .vslide .vplay{position:absolute;top:34%;left:0;right:0;margin:0 auto;transform:translateY(-50%);width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);backdrop-filter:blur(4px);border:2px solid rgba(255,255,255,.7);font-size:22px;color:#fff;padding-inline-start:4px;pointer-events:none}
   .vslide small.live{background:#e5484d!important;color:#fff!important}
   .promo[hidden],.dots[hidden]{display:none!important}
@@ -600,6 +602,9 @@ table.st tr.po .pos::before{content:"";position:absolute;inset-inline-start:0;to
 
   /* V0.39.3: شريطا الأخبار والرعاة يتحركان دائمًا (ببطء) حتى مع إعداد «تقليل الحركة» في الجهاز، لأنهما يحملان محتوى */
   @media (prefers-reduced-motion:reduce){.news .roll p{animation:roll 70s linear infinite!important}.sp-track{animation:spRoll 70s linear infinite!important}.sp-roll{overflow:hidden!important}}
+
+/* V0.39.4: الوضع النهاري — اللون المميّز (الذهبي/لون البطولة) يُغمَّق ليبقى مقروءًا على الأبيض */
+[data-theme="light"]{--accent:var(--t-accent-day,#8a6516);--accent-ink:#fff}
 </style>
 <script src="vendor/supabase.min.js?v=20260910-1"></script>
 </head>
@@ -826,11 +831,24 @@ const matchCard=m=>{const ht=TEAMS[m.home_team_id],at=TEAMS[m.away_team_id];
   return `<a class="card m-card press" href="${matchLink(m)}"><span class="t">${side(ht,m.home_slot)}</span><span class="m-mid">${mid}</span><span class="t">${side(at,m.away_slot)}</span></a>`};
 
 /* ---------- الهوية والترويسة ---------- */
+function hexRgb(h){h=String(h||'').trim().replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return isNaN(n)?null:[n>>16&255,n>>8&255,n&255]}
+function lum([r,g,b]){const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)}
+function readableOnLight(accent,primary){
+  const toHex=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+  const contrast=c=>1.05/(lum(c)+.05);
+  let c=hexRgb(accent);
+  // لون فاتح جدًا أو رمادي (مثل الأبيض): نأخذ اللون الأساسي للبطولة بدلًا منه
+  if(!c||Math.max(...c)-Math.min(...c)<25&&lum(c)>.6)c=hexRgb(primary)||[184,138,46];
+  for(let i=0;i<20&&contrast(c)<4.6;i++)c=c.map(v=>v*.86);
+  return toHex(c);
+}
 function applyIdentity(){
   const name=T.name_ar||T.name||'البطولة';
   document.title=name;$('brandName').textContent=name;$('brandSub').textContent=T.season_label||'';
   const colors=window.TournamentScope?.themeColors(T)||{primary:T.primary_color||'#0d1e35',secondary:T.secondary_color||'#c9a84c'};
   const r=document.documentElement.style;r.setProperty('--t-primary',colors.primary);r.setProperty('--t-accent',colors.secondary);
+  // V0.39.4: لون مميّز مقروء في الوضع النهاري (تباين ≥ 4.5 مع الأبيض) — من لون البطولة نفسه، يُغمَّق عند الحاجة
+  r.setProperty('--t-accent-day',readableOnLight(colors.secondary,colors.primary));
   try{window.TournamentScope?.configureApp(T,TID)}catch(_){}
   const logo=T.cup_logo_url||T.logo_url||'';const transparent=/\.(png|svg|webp)(\?|$)/i.test(logo);
   const img=$('brandLogo');img.src=(transparent?logo:'')||HEADER_ICONS[TID]||logo||'icon-app.png';
@@ -977,9 +995,9 @@ function drawSponsors(){
 }
 function drawPromo(){
   const sl=[],lv=LIVE.find(m=>m.stream_url);
-  if(lv)sl.push(`<button type="button" class="slide s0 vslide" data-play="${esc(lv.stream_url)}" data-ptitle="${esc(teamName(TEAMS[lv.home_team_id])+' × '+teamName(TEAMS[lv.away_team_id]))}" style="${vThumb(lv.stream_url)?`background:linear-gradient(180deg,transparent 30%,rgba(5,14,22,.88)),url('${esc(vThumb(lv.stream_url))}') center/cover no-repeat`:''}"><small class="live">● مباشر الآن</small><span class="vplay" aria-hidden="true">▶</span><b>${esc(teamName(TEAMS[lv.home_team_id]))} × ${esc(teamName(TEAMS[lv.away_team_id]))}</b><span>شاهد البث</span></button>`);
+  if(lv)sl.push(`<button type="button" class="slide s0 vslide" data-play="${esc(lv.stream_url)}" data-ptitle="${esc(teamName(TEAMS[lv.home_team_id])+' × '+teamName(TEAMS[lv.away_team_id]))}" style="${vThumb(lv.stream_url)?`background:linear-gradient(180deg,transparent 30%,rgba(5,14,22,.88)),url('${esc(vThumb(lv.stream_url))}') center/cover no-repeat #10324a`:''}"><small class="live">● مباشر الآن</small><span class="vplay" aria-hidden="true">▶</span><b>${esc(teamName(TEAMS[lv.home_team_id]))} × ${esc(teamName(TEAMS[lv.away_team_id]))}</b><span>شاهد البث</span></button>`);
   VIDEOS.slice(0,6).forEach(v=>{const th=vThumb(v.video_url,v.thumbnail_url);
-    sl.push(`<button type="button" class="slide s2 vslide" data-play="${esc(v.video_url||'')}" data-ptitle="${esc(v.title||'')}" data-ptype="${esc(v.video_type||'')}" data-orient="${esc(v.media_orientation||'')}" style="${th?`background:linear-gradient(180deg,transparent 30%,rgba(5,14,22,.88)),url('${esc(th)}') center/cover no-repeat`:''}"><small>فيديو</small><span class="vplay" aria-hidden="true">▶</span><b>${esc(v.title||'فيديو')}</b><span>شاهد الآن</span></button>`)});
+    sl.push(`<button type="button" class="slide s2 vslide" data-play="${esc(v.video_url||'')}" data-ptitle="${esc(v.title||'')}" data-ptype="${esc(v.video_type||'')}" data-orient="${esc(v.media_orientation||'')}" style="${th?`background:linear-gradient(180deg,transparent 30%,rgba(5,14,22,.88)),url('${esc(th)}') center/cover no-repeat #10324a`:''}"><small>فيديو</small><span class="vplay" aria-hidden="true">▶</span><b>${esc(v.title||'فيديو')}</b><span>شاهد الآن</span></button>`)});
   drawSponsors();
   const sec=$('promo');sec.hidden=!sl.length;$('promoDots').hidden=!sl.length;
   sec.innerHTML=sl.join('');requestAnimationFrame(()=>{promoBuildDots();promoGo(0,false)});promoStart()}
