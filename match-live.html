@@ -582,8 +582,8 @@ async function renderVote(){
     const isWinner=p.id===topId&&total>0;
     const tColor=teamColorOf(p.team_id);
     const searchKey=`${p.full_name_ar||''} ${p.name||''} ${p.number||''}`.toLowerCase();
-    const canVote=voteOpen&&!myVote;
-    return `<div class="vote-card ${isMyVote?'voted':''} ${isWinner?'winner':''} ${canVote?'':'locked'}" data-vote-search="${escapeHtmlPn(searchKey)}" ${canVote?`onclick="castVote('${p.id}','${MID}')"`:myVote?'onclick="showAlreadyVoted()"':''}>
+    const canVote=voteOpen; // V0.40.6: يمكن تغيير الصوت حتى نهاية المباراة
+    return `<div class="vote-card ${isMyVote?'voted':''} ${isWinner?'winner':''} ${canVote?'':'locked'}" data-vote-search="${escapeHtmlPn(searchKey)}" ${canVote?`onclick="castVote('${p.id}','${MID}')"`:''}>
       ${p.jersey_photo_url?`<img class="vote-av" src="${p.jersey_photo_url}">`:`<div class="vote-av" data-uefa-player-name="${escapeHtmlPn(p.name||p.full_name_ar)}" data-uefa-player-alt="${escapeHtmlPn(p.full_name_ar||p.name)}" data-uefa-team-id="${escapeHtmlPn(p.team_id)}" style="overflow:hidden;padding:0">${genAvatarSvg(tColor,null,p.number)}</div>`}
       <div class="vote-info">
         <div class="vote-name">${p.full_name_ar||p.name}${isMyVote?' ✓':''}</div>
@@ -600,7 +600,7 @@ async function renderVote(){
 
   wrap.innerHTML=`<div class="vote-wrap">
     <div class="vote-title">⭐ صوّت على نجم المباراة</div>
-    <div class="vote-sub">${myVote?'تم التصويت لهذا اللاعب ✓ لا يمكن التصويت مرة أخرى من هذا المتصفح':voteOpen?'اختر اللاعب الأبرز في رأيك — صوت واحد فقط':cur.status==='scheduled'?'يفتح التصويت عند بدء المباراة':'انتهى التصويت، وهذه هي النتيجة النهائية'}</div>
+    <div class="vote-sub">${myVote&&voteOpen?'صوتك محفوظ ✓ — تستطيع تغييره إلى لاعب آخر حتى نهاية المباراة':myVote?'صوتك محفوظ ✓':voteOpen?'اختر اللاعب الأبرز في رأيك — صوت واحد، ويمكنك تغييره حتى نهاية المباراة':cur.status==='scheduled'?'يفتح التصويت عند بدء المباراة':'انتهى التصويت، وهذه هي النتيجة النهائية'}</div>
     <div class="vote-sub">اختر لاعبًا شارك في المباراة. لاعبو قائمة المباراة يظهرون أولًا إن كانت محفوظة.</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">
       <select onchange="setVoteTeam(this.value)" style="padding:11px;border:1px solid #ddd;border-radius:10px;background:#fff">
@@ -649,9 +649,12 @@ async function castVote(playerId,matchId){
     document.getElementById('voteWrap').insertAdjacentHTML('afterbegin','<div class="vote-wrap"><div class="vote-sub" style="color:#c9454d">تعذر حفظ التصويت — راجع تهيئة قاعدة البيانات</div></div>');
     return;
   }
-  if(data?.status==='already_voted'){
+  if(data?.status==='changed'){
+    document.getElementById('voteWrap').insertAdjacentHTML('afterbegin','<div class="vote-wrap"><div class="vote-sub" style="color:#1a7f37;font-weight:800">✓ تم تغيير صوتك</div></div>');
+  }else if(data?.status==='unchanged'){
+  }else if(data?.status==='already_voted'){
     document.getElementById('voteWrap').insertAdjacentHTML('afterbegin','<div class="vote-wrap"><div class="vote-sub" style="color:#856404;font-weight:800">تم التصويت مسبقًا في هذه المباراة — يسمح بصوت واحد فقط.</div></div>');
-  }else if(data?.status!=='recorded'){
+  }else if(!['recorded','changed','unchanged'].includes(data?.status)){
     document.getElementById('voteWrap').insertAdjacentHTML('afterbegin','<div class="vote-wrap"><div class="vote-sub" style="color:#c9454d;font-weight:800">التصويت غير متاح الآن.</div></div>');
   }
   voteLoaded=false;await renderVote();
