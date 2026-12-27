@@ -285,6 +285,26 @@ body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!impor
 .er-i{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px}
 .er-i button{flex:none;min-height:40px;padding:0 12px;border-radius:10px;border:0;background:#c9a84c;color:#0d1e35;font-weight:900;cursor:pointer}
 .er-note{font-size:12px;opacity:.75;text-align:center;margin:10px 0 0}
+
+/* V0.40.5 — تصويت الجمهور المباشر */
+.fv-panel{margin:12px 0;padding:14px;border-radius:16px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.35)}
+.fv-panel[hidden]{display:none}
+.fv-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:16px}
+.fv-state{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.08)}
+.fv-state.on{background:#2ea043;color:#fff}
+.fv-sub{font-size:12px;opacity:.75;margin:4px 0 10px}
+.fv-row{display:grid;grid-template-columns:30px 1fr auto auto;align-items:center;gap:10px;padding:8px;border-radius:12px;background:rgba(255,255,255,.04);margin-bottom:6px}
+.fv-row.lead{background:rgba(201,168,76,.16);border:1px solid rgba(201,168,76,.5)}
+.fv-row.chosen{outline:2px solid #ffd54f}
+.fv-rk{text-align:center;font-weight:900}
+.fv-name{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fv-name small{opacity:.65;font-weight:600}
+.fv-bar{height:6px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden}.fv-bar i{display:block;height:100%;background:#c9a84c;border-radius:4px}
+.fv-n{font-weight:900;color:#c9a84c;font-size:15px;text-align:center}.fv-n small{display:block;font-size:11px;opacity:.8}
+.fv-pick{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #c9a84c;background:transparent;color:#c9a84c;font-weight:900;cursor:pointer}
+.fv-ok{font-weight:900;color:#ffd54f;font-size:12px}
+.fv-empty{opacity:.7;font-size:13px;text-align:center;padding:8px}
+.fv-chip{background:#c9a84c!important;color:#0d1e35!important}
+.fv-chip[hidden]{display:none!important}
 </style>
 <script src="admin-ux.js?v=37.6" defer></script>
 </head>
@@ -328,6 +348,7 @@ body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!impor
         <span class="quick-sep" style="width:1px;background:rgba(255,255,255,.2);margin:0 4px"></span>
         <button class="btn-quick" style="background:#34d399" onclick="quickOpen('a','goal')">⚽ هدف للثاني</button>
         <button class="btn-quick vr-quick" type="button" onclick="openVar()">📺 فار</button>
+        <button class="btn-quick fv-chip" id="fvChip" type="button" hidden onclick="document.getElementById('fvPanel').scrollIntoView({behavior:'smooth',block:'center'})">🗳️ —</button>
         <button class="btn-quick" style="background:#6d28a8" onclick="quickOpen('a','own_goal')">↩️ عكسي على الثاني</button>
         <button class="btn-quick" style="background:#ffd54f;color:#0d1117" onclick="quickOpen('a','yellow_card')">🟨</button>
         <button class="btn-quick" style="background:#ff6b6b" onclick="quickOpen('a','red_card')">🟥</button>
@@ -678,6 +699,12 @@ body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!impor
     <!-- التشكيلة والإصابات -->
 
     <!-- سجل الأحداث -->
+    <!-- V0.40.5: تصويت الجمهور لنجم المباراة — مباشر -->
+    <div class="fv-panel" id="fvPanel" hidden>
+      <div class="fv-head"><b>🗳️ تصويت الجمهور لنجم المباراة</b><span class="fv-state" id="fvState"></span></div>
+      <div class="fv-sub" id="fvSub">للاسترشاد فقط — القرار للجنة</div>
+      <div id="fvList"></div>
+    </div>
     <div class="evts-log">
       <div class="evts-log-hd">📋 أحداث المباراة</div>
       <div class="ev-tools"><button type="button" class="ev-add" onclick="editEvt(null)">➕ إضافة حدث</button><button type="button" class="ev-audit" onclick="auditTournament()">🔎 فحص دقة نتائج البطولة</button><span class="ev-hint">✏️ للتعديل · 🗑 للحذف — والنتيجة تتعدّل وحدها</span></div>
@@ -869,6 +896,7 @@ async function renderMatch(m){
   document.getElementById('qbAName').textContent=m.at?.name_ar||m.at?.name||'';
   document.getElementById('qbScore').textContent=(m.home_score??0)+' - '+(m.away_score??0);
   await loadVoteResults(m.id);
+  fvStart();
   await loadPredictResults(m.id);
   await loadReactResults(m.id);
 }
@@ -1192,6 +1220,7 @@ async function setMatchStatus(st,force){
     const k=Object.keys(M).find(x=>String(error.message||'').includes(x));
     setMsg(k?M[k]:'❌ فشل التحديث: '+error.message,k?'warn':'err');console.error(error);return;}
   Object.assign(cur,data||{status:st});
+  setTimeout(()=>{try{fvLoad()}catch(_){}} ,800);
   updateStatusUI(st);
   if(st==='live')updateHalfUI(1);
   startStopClock();
@@ -2323,6 +2352,39 @@ init();
 (function(){const h=document.getElementById('hScore'),a=document.getElementById('aScore'),q=document.getElementById('qbScore');if(!h||!a||!q)return;
   const sync=()=>{const t=(h.textContent||'0').trim()+' - '+(a.textContent||'0').trim();if(q.textContent!==t)q.textContent=t};
   const mo=new MutationObserver(sync);[h,a].forEach(el=>mo.observe(el,{childList:true,characterData:true,subtree:true}));sync();})();
+
+/* ===== V0.40.5: تصويت الجمهور لنجم المباراة — يتحدّث كل 5 ثوانٍ أثناء المباراة ===== */
+let fvTimer=null,fvPlayers={},fvArm=null;
+function fvStart(){clearInterval(fvTimer);fvLoad();fvTimer=setInterval(()=>{if(!document.hidden&&cur&&String(cur.status).toLowerCase()==='live')fvLoad()},5000)}
+async function fvLoad(){
+  const panel=document.getElementById('fvPanel'),chip=document.getElementById('fvChip');if(!cur||!panel)return;
+  const st=String(cur.status||'').toLowerCase();
+  if(!['live','completed'].includes(st)){panel.hidden=true;if(chip)chip.hidden=true;return}
+  const {data:state,error}=await sb.rpc('get_match_vote_state',{p_match_id:cur.id,p_session_key:null});
+  if(error){panel.hidden=false;document.getElementById('fvList').textContent='تعذّر تحميل الأصوات';return}
+  const counts=Array.isArray(state?.counts)?state.counts:[],total=Number(state?.total_votes||0);
+  const miss=counts.map(c=>c.player_id).filter(id=>id&&!fvPlayers[id]);
+  if(miss.length){const {data}=await sb.from('players').select('id,name,full_name_ar,number,shirt_number,team_id').in('id',miss);(data||[]).forEach(p=>fvPlayers[p.id]=p)}
+  panel.hidden=false;
+  const open=!!state?.open,motm=cur.player_of_match_id;
+  document.getElementById('fvState').textContent=open?'● مفتوح':'مغلق';document.getElementById('fvState').className='fv-state '+(open?'on':'');
+  document.getElementById('fvSub').textContent=`${total} صوت · يتحدّث تلقائيًا كل 5 ثوانٍ · للاسترشاد فقط — القرار للجنة`+(motm?' · اعتُمد نجم المباراة':'');
+  const tn=id=>id===cur.home_team_id?(cur.ht?.name_ar||cur.ht?.name||''):id===cur.away_team_id?(cur.at?.name_ar||cur.at?.name||''):'';
+  const rows=counts.slice().sort((a,b)=>b.votes-a.votes).slice(0,6);
+  document.getElementById('fvList').innerHTML=rows.length?rows.map((c,i)=>{const p=fvPlayers[c.player_id]||{},pct=total?Math.round(c.votes/total*100):0,num=p.shirt_number??p.number;
+    return `<div class="fv-row ${i===0?'lead':''} ${motm===c.player_id?'chosen':''}"><span class="fv-rk">${i===0?'🏆':i+1}</span><div class="fv-main"><div class="fv-name">${num!=null?'#'+num+' ':''}${p.full_name_ar||p.name||'—'} <small>${tn(p.team_id)}</small></div><div class="fv-bar"><i style="width:${pct}%"></i></div></div><span class="fv-n">${c.votes} <small>${pct}%</small></span>${motm===c.player_id?'<span class="fv-ok">⭐ معتمد</span>':`<button type="button" class="fv-pick" onclick="fvPick('${c.player_id}',this)">اعتمد</button>`}</div>`}).join(''):'<div class="fv-empty">لا أصوات بعد — يبدأ التصويت مع بداية المباراة</div>';
+  if(chip){const top=rows[0],p=top&&fvPlayers[top.player_id];chip.hidden=!top;if(top)chip.textContent=`🗳️ ${(p?.shirt_number??p?.number)!=null?'#'+(p.shirt_number??p.number)+' ':''}${(p?.full_name_ar||p?.name||'').split(' ')[0]} ${total?Math.round(top.votes/total*100):0}%`}
+}
+async function fvPick(pid,btn){
+  if(fvArm!==pid){fvArm=pid;btn.textContent='تأكيد؟';setTimeout(()=>{if(fvArm===pid){fvArm=null;btn.textContent='اعتمد'}},4000);return}
+  fvArm=null;btn.disabled=true;
+  const {error}=await sb.from('matches').update({player_of_match_id:pid}).eq('id',cur.id);
+  if(error){btn.disabled=false;setMsg('❌ تعذّر اعتماد نجم المباراة: '+error.message,'err');return}
+  cur.player_of_match_id=pid;document.getElementById('manOfMatch').value=pid;
+  document.querySelectorAll('.motm-player-card').forEach(b=>b.classList.toggle('selected',(b.getAttribute('onclick')||'').includes(pid)));
+  setMsg('⭐ اعتُمد نجم المباراة — وأُغلق تصويت الجمهور','ok');fvLoad();
+}
+Object.assign(window,{fvPick,fvLoad});
 /* ===== V0.38.6: دقة النتائج — تنبيه التكرار، الإنذار الثاني، مراجعة قبل الإنهاء، فحص البطولة ===== */
 function recentDuplicate(teamId,playerId,type){
   const t=type==='own_goal'?'goal':type,sub=type==='own_goal'?'own_goal':null;
