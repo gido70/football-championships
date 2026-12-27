@@ -457,6 +457,33 @@ table.st .pts{font-weight:700}
   .pr-arrow{direction:ltr;unicode-bidi:isolate}
   .pr-prev{right:-8px}.pr-next{left:-8px}
   @media(hover:hover) and (pointer:fine){.pr-arrow{display:grid;place-items:center}.promo{cursor:grab}.promo:active{cursor:grabbing}}
+
+  /* V0.39.0: رئيسية أخف — سطر فيديو، رعاة صغار، مشاركة برابط ورمز QR */
+  .hbtn{flex:none}
+  .vline{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:10px 12px;border-radius:16px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none!important;min-height:56px}
+  .vline[hidden]{display:none}
+  .vline img{width:72px;height:44px;object-fit:cover;border-radius:10px;flex:none}
+  .vline .vl-ic{flex:none;display:grid;place-items:center;min-width:44px;height:44px;border-radius:10px;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent);font-weight:900}
+  .vline .vl-ic.live{background:#e5484d;color:#fff;padding:0 10px;font-size:13px}
+  .vline .vl-t{flex:1;min-width:0;display:grid}
+  .vline .vl-t small{opacity:.7;font-size:12px}
+  .vline b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vline>b{flex:1;min-width:0}
+  .vline .vl-go{flex:none;color:var(--accent);font-weight:800;font-size:13px}
+  .sp-strip{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;margin:22px 0 6px;opacity:.9}
+  .sp-strip[hidden]{display:none}
+  .sp-strip small{width:100%;text-align:center;opacity:.6;font-size:12px}
+  .sp-strip img{height:34px;max-width:110px;object-fit:contain}
+  .sp-strip a{color:var(--ink);text-decoration:none;font-weight:700;font-size:13px}
+  .sh-sheet{position:fixed;inset:0;z-index:300;background:rgba(3,10,18,.7);display:flex;align-items:flex-end;justify-content:center}
+  .sh-sheet[hidden]{display:none}
+  .sh-card{width:min(420px,100%);background:var(--surface);color:var(--ink);border-radius:22px 22px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;justify-items:center}
+  @media(min-width:700px){.sh-sheet{align-items:center}.sh-card{border-radius:22px}}
+  .sh-head{width:100%;display:flex;justify-content:space-between;align-items:center;font-family:'Amiri',serif;font-size:20px}
+  .sh-x{width:38px;height:38px;border-radius:12px;border:0;background:var(--surface-2,rgba(255,255,255,.08));color:var(--ink);cursor:pointer}
+  .sh-qr{background:#fff;padding:10px;border-radius:14px;min-width:200px;min-height:200px;display:grid;place-items:center;color:#333}
+  .sh-url{font-size:12.5px;opacity:.75;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sh-acts{display:flex;gap:10px;width:100%}.sh-acts .btn{flex:1}
 </style>
 <style>
 /* ===== V0.38: ربط النموذج بهوية كل بطولة (الألوان من «إعدادات البطولة») ===== */
@@ -551,6 +578,7 @@ table.st tr.po .pos::before{content:"";position:absolute;inset-inline-start:0;to
       <span class="h-title"><b id="brandName">البطولة</b><small><span id="brandSub"></span><span class="status" id="liveBadge" hidden><i></i>مباراة جارية</span></small></span>
     </button>
     <div class="h-end">
+      <button type="button" class="hbtn" id="shareBtn" aria-label="مشاركة البطولة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
       <button type="button" class="hbtn" id="themeBtn" aria-label="الوضع الليلي أو النهاري"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
     </div>
   </div>
@@ -573,9 +601,8 @@ table.st tr.po .pos::before{content:"";position:absolute;inset-inline-start:0;to
     <div id="nextSlot"></div>
   </div>
   <div class="quick" id="quick"></div>
-  <div class="promo" id="promo" aria-label="مساحة ترويجية"></div>
-  <div class="promo-wrap"><button type="button" class="pr-arrow pr-prev" id="promoPrev" aria-label="السابق">›</button><button type="button" class="pr-arrow pr-next" id="promoNext" aria-label="التالي">‹</button></div>
-  <div class="dots" id="promoDots"></div>
+  <!-- V0.39.0: بلا شريط ترويجي كبير — سطر فيديو واحد (المباشر أولًا ثم الأحدث) -->
+  <a class="vline" id="vLine" hidden></a>
   <div class="sec" id="todaySec" hidden>
     <div class="sec-h"><h2 id="todayTitle">مباريات اليوم</h2><button type="button" data-go="matches">كل المباريات</button></div>
     <div class="sub-line" id="todaySub"></div>
@@ -585,6 +612,7 @@ table.st tr.po .pos::before{content:"";position:absolute;inset-inline-start:0;to
     <div class="sec-h"><h2>الفرق المشاركة</h2><button type="button" data-go="teams">كل الفرق</button></div>
     <div class="trow" id="teamStrip"></div>
   </div>
+  <div class="sp-strip" id="spStrip" hidden></div>
   <!-- البساطة: الترتيب والأرقام في صفحاتها (الشريط السفلي) لا في الرئيسية -->
   <div class="home-more" hidden>
   <div class="sec" id="miniSec" hidden>
@@ -875,12 +903,17 @@ function drawHome(){
   const sl=scorerList();$('miniScorers').innerHTML=sl.length?`<div class="card">${sl.slice(0,3).map(scRow).join('')}</div>`:'';
   drawNews();
 }
-function drawPromo(){const s=[];
-  s.push(`<button type="button" class="slide s0" data-share style="${T.bg_image_url?`background:linear-gradient(180deg,transparent 35%,rgba(5,14,22,.85)),url('${esc(T.bg_image_url)}') center/cover no-repeat`:''}"><small>${esc(T.season_label||'')}</small><b>${esc(T.name_ar||T.name||'')}</b><span>شارك البطولة مع أصدقائك</span></button>`);
-  (SPONSORS||[]).slice(0,3).forEach(x=>s.push(`<a class="slide s1" ${x.website_url?`href="${esc(x.website_url)}" target="_blank" rel="noopener"`:''}>${x.logo_url?`<img class="sp-logo" src="${esc(x.logo_url)}" alt="" onerror="this.remove()">`:''}<small>الراعي الرسمي</small><b>${esc(x.name||'')}</b></a>`));
-  const v=VIDEOS.find(x=>x.is_featured)||VIDEOS[0];if(v)s.push(`<a class="slide s2" href="${esc(scope('videos.html?id='+TID))}" style="${v.thumbnail_url?`background:linear-gradient(180deg,transparent 30%,rgba(5,14,22,.85)),url('${esc(v.thumbnail_url)}') center/cover no-repeat`:''}"><small>فيديو</small><b>${esc(v.title||'فيديوهات البطولة')}</b><span>شاهد الآن</span></a>`);
-  s.push(`<a class="slide s3" href="${predictUrl()}"><small>تحدي التوقعات</small><b>توقّع النتائج واجمع النقاط</b><span>ادخل بكودك الشخصي</span></a>`);
-  $('promo').innerHTML=s.join('');requestAnimationFrame(()=>{promoBuildDots();promoGo(0,false)});promoStart()}
+function drawPromo(){
+  // سطر واحد: البث المباشر إن وُجد، وإلا أحدث فيديو
+  const vl=$('vLine'),lv=LIVE.find(m=>m.stream_url||m.live_stream_url),v=VIDEOS[0];
+  if(lv){vl.href=lv.stream_url||lv.live_stream_url;vl.target='_blank';vl.rel='noopener';
+    vl.innerHTML=`<span class="vl-ic live">● مباشر</span><b>${esc(teamName(TEAMS[lv.home_team_id]))} × ${esc(teamName(TEAMS[lv.away_team_id]))}</b><span class="vl-go">شاهد ‹</span>`;vl.hidden=false}
+  else if(v){vl.href=scope('videos.html?id='+TID);vl.removeAttribute('target');
+    vl.innerHTML=`${v.thumbnail_url?`<img src="${esc(v.thumbnail_url)}" alt="" loading="lazy" onerror="this.remove()">`:'<span class="vl-ic">▶</span>'}<span class="vl-t"><small>أحدث فيديو</small><b>${esc(v.title||'فيديوهات البطولة')}</b></span><span class="vl-go">كل الفيديوهات ‹</span>`;vl.hidden=false}
+  else vl.hidden=true;
+  const sp=$('spStrip');if(sp){const L=(SPONSORS||[]).filter(x=>x.logo_url||x.name);sp.hidden=!L.length;
+    sp.innerHTML=L.length?'<small>الرعاة</small>'+L.map(x=>`<a ${x.website_url?`href="${esc(x.website_url)}" target="_blank" rel="noopener"`:''} title="${esc(x.name||'')}">${x.logo_url?`<img src="${esc(x.logo_url)}" alt="${esc(x.name||'')}" loading="lazy" onerror="this.replaceWith(document.createTextNode(this.alt))">`:esc(x.name)}</a>`).join(''):''}
+}
 let SPONSORS=[];
 function drawNews(){const items=[];
   LIVE.forEach(m=>items.push(`🔴 مباشر: ${teamName(TEAMS[m.home_team_id])} ${m.home_score??0}-${m.away_score??0} ${teamName(TEAMS[m.away_team_id])}`));
@@ -1006,7 +1039,7 @@ document.addEventListener('click',e=>{
   const modal=e.target.classList?.contains('modal')?e.target:null;if(modal)modal.classList.remove('on');
   const pl=e.target.closest('[data-player]');if(pl&&pl.dataset.player){e.preventDefault();openPlayer(pl.dataset.player);return}
   const tm=e.target.closest('[data-team]');if(tm&&!e.target.closest('a[href]:not([data-team])')){e.preventDefault();$('pModal').classList.remove('on');curTeam=tm.dataset.team;show('team');return}
-  const sh=e.target.closest('[data-share]');if(sh){e.preventDefault();share();return}
+  const sh=e.target.closest('[data-share],#shareBtn');if(sh){e.preventDefault();openShare();return}
   const act=e.target.closest('[data-act]');if(act){if(act.dataset.act==='share')share();if(act.dataset.act==='install')install()}
   const b=e.target.closest('[data-go],[data-day],[data-grp],[data-stab],[data-flt]');if(!b)return;
   if(b.dataset.go){e.preventDefault();show(b.dataset.go)}
@@ -1018,43 +1051,20 @@ document.addEventListener('click',e=>{
 $('menuBtn').addEventListener('click',()=>$('menuModal').classList.add('on'));$('moreLink').addEventListener('click',()=>$('menuModal').classList.add('on'));
 $('hideActions').addEventListener('click',()=>{$('actions').style.display='none';try{localStorage.setItem('mzHideActions','1')}catch(_){}});
 try{if(localStorage.getItem('mzHideActions')==='1')$('actions').style.display='none'}catch(_){}
-/* V0.38.9: الشريط الترويجي يتحرك في الكمبيوتر والجوال — تلقائيًا، وبالأسهم، وبالنقاط، وبالسحب بالفأرة */
-let promoIdx=0,promoTimer=null,promoHover=false;
-function promoMax(){const p=$('promo');return Math.max(0,p.scrollWidth-p.clientWidth)}
-function promoGo(i,smooth=true){const p=$('promo'),sl=p.children;if(!sl.length)return;
-  const n=promoCount();i=((i%n)+n)%n;
-  // آخر شريحة يمكن أن تبدأ عندها الحركة: بعدها نعود إلى الأولى
-  const rtl=getComputedStyle(p).direction==='rtl';
-  let x=promoPos()[i]||0;
-  p.scrollTo({left:rtl?-x:x,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'});
-  promoIdx=i;promoDots(i)}
-function promoOff(el){const p=$('promo'),pr=p.getBoundingClientRect(),r=el.getBoundingClientRect(),rtl=getComputedStyle(p).direction==='rtl';
-  return rtl?(pr.right-r.right)+Math.abs(p.scrollLeft):(r.left-pr.left)+p.scrollLeft}
-// عدد «المواقف» الفعلية (في الكمبيوتر تظهر أكثر من شريحة، فالنقاط = المواقف لا الشرائح)
-function promoPos(){const p=$('promo'),m=promoMax(),a=[0];[...p.children].slice(1).forEach(el=>{const o=promoOff(el);if(o<m-8)a.push(o)});if(m>8)a.push(m);return a}
-function promoCount(){return promoPos().length}
-function promoBuildDots(){const n=promoCount(),d=$('promoDots');d.innerHTML=n>1?Array.from({length:n},(_,i)=>`<button type="button" class="${i===promoIdx?'on':''}" data-dot="${i}" aria-label="الموضع ${i+1}"></button>`).join(''):'';
-  document.querySelectorAll('.pr-arrow').forEach(a=>a.hidden=n<2)}
-addEventListener('resize',()=>{clearTimeout(window.__prR);window.__prR=setTimeout(()=>{promoBuildDots();promoGo(Math.min(promoIdx,promoCount()-1),false)},150)});
-function promoDots(i){document.querySelectorAll('#promoDots [data-dot]').forEach((d,j)=>d.classList.toggle('on',j===i))}
-function promoNext(d=1){promoGo(promoIdx+d)}
-function promoStart(){clearInterval(promoTimer);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  promoTimer=setInterval(()=>{if(!promoHover&&!document.hidden&&promoCount()>1)promoNext(1)},5000)}
-$('promoDots').addEventListener('click',e=>{const b=e.target.closest('[data-dot]');if(b){promoGo(+b.dataset.dot);promoStart()}});
-$('promoNext').addEventListener('click',()=>{promoNext(1);promoStart()});
-$('promoPrev').addEventListener('click',()=>{promoNext(-1);promoStart()});
-['mouseenter','focusin'].forEach(ev=>$('promo').addEventListener(ev,()=>promoHover=true));
-['mouseleave','focusout'].forEach(ev=>$('promo').addEventListener(ev,()=>promoHover=false));
-$('promo').addEventListener('scroll',()=>{clearTimeout(window.__prS);window.__prS=setTimeout(()=>{const p=$('promo'),n=promoCount(),x=Math.abs(p.scrollLeft);
-  let best=0,bd=1e9;promoPos().forEach((o,j)=>{const d=Math.abs(o-x);if(d<bd){bd=d;best=j}});promoIdx=best;promoDots(best)},80)},{passive:true});
-// السحب بالفأرة في الكمبيوتر
-(()=>{const p=$('promo');let down=false,sx=0,sl=0,moved=false;
-  p.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;moved=false;sx=e.clientX;sl=p.scrollLeft;p.style.scrollSnapType='none'});
-  addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx;if(Math.abs(dx)>5)moved=true;p.scrollLeft=sl-dx});
-  addEventListener('pointerup',()=>{if(!down)return;down=false;p.style.scrollSnapType='';promoStart()});
-  p.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
-  p.addEventListener('dragstart',e=>e.preventDefault());})();
-async function share(){const url=location.href.split('#')[0],title=T?(T.name_ar||T.name):'البطولة';try{if(navigator.share){await navigator.share({title,url});return}}catch(_){return}try{await navigator.clipboard.writeText(url);toast('تم نسخ رابط البطولة')}catch(_){toast(url)}}
+
+function shareUrl(){const u=new URL(location.href);u.hash='';['tab','view'].forEach(k=>u.searchParams.delete(k));return u.toString()}
+function loadQR(){return window.qrcode?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/qrcode-generator.js?v=1.4.4';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+function openShare(){
+  const url=shareUrl(),title=T?(T.name_ar||T.name):'البطولة';let el=$('shareSheet');
+  if(!el){el=document.createElement('div');el.id='shareSheet';el.className='sh-sheet';el.innerHTML=`<div class="sh-card" role="dialog" aria-modal="true" aria-label="مشاركة البطولة"><div class="sh-head"><b>مشاركة البطولة</b><button type="button" class="sh-x" aria-label="إغلاق">✕</button></div><div class="sh-qr" id="shQr"></div><div class="sh-url" id="shUrl" dir="ltr"></div><div class="sh-acts"><button type="button" class="btn btn-gold" id="shCopy">نسخ الرابط</button><button type="button" class="btn btn-ghost" id="shNative">مشاركة…</button></div></div>`;document.body.appendChild(el);
+    el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.sh-x'))el.hidden=true});
+    $('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(shareUrl());toast('تم نسخ الرابط')}catch(_){toast(shareUrl())}};
+    $('shNative').onclick=async()=>{try{await navigator.share({title:T?(T.name_ar||T.name):'',url:shareUrl()})}catch(_){}}}
+  $('shUrl').textContent=url.replace(/^https?:\/\//,'');$('shNative').hidden=!navigator.share;el.hidden=false;
+  const q=$('shQr');q.innerHTML='';loadQR().then(()=>{const qr=qrcode(0,'M');qr.addData(url);qr.make();q.innerHTML=qr.createSvgTag({cellSize:5,margin:2,scalable:true});const sv=q.querySelector('svg');if(sv){sv.style.width='180px';sv.style.height='180px'}}).catch(()=>{q.innerHTML='<small>تعذّر تحميل رمز QR — استخدم الرابط</small>'});
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('shareSheet'))$('shareSheet').hidden=true});
+async function share(){openShare();return;const url=location.href.split('#')[0],title=T?(T.name_ar||T.name):'البطولة';try{if(navigator.share){await navigator.share({title,url});return}}catch(_){return}try{await navigator.clipboard.writeText(url);toast('تم نسخ رابط البطولة')}catch(_){toast(url)}}
 let deferred=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
 async function install(){if(deferred){deferred.prompt();try{await deferred.userChoice}catch(_){}deferred=null}else $('iosModal').classList.add('on')}
 $('installBtn').addEventListener('click',install);
