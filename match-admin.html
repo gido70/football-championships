@@ -1260,7 +1260,7 @@ function startStopClock(){
 
 function phaseClock(m){
   const hl=m.half_length_minutes||45, h=m.current_half||1;
-  const base={1:0,2:hl,3:hl*2,4:hl*2+15}[h]||0, len={1:hl,2:hl,3:15,4:15}[h]||hl;
+  const base={1:0,2:hl,3:hl*2,4:hl*2+(hl>=40?15:5)}[h]||0, len={1:hl,2:hl,3:(hl>=40?15:5),4:(hl>=40?15:5)}[h]||hl;
   const el=Math.floor((Date.now()-new Date(m.phase_started_at).getTime())/60000)+1;
   const minute=base+Math.max(1,el);
   const label=(el>len?(base+len)+'+'+(el-len):String(minute))+"'";
