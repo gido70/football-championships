@@ -411,6 +411,8 @@ body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!impor
         <div class="min-row" style="gap:10px;flex-wrap:wrap;margin-top:10px">
           <label style="color:#b7c6dc;font-size:14px">مدة الشوط (دقيقة):</label>
         <input type="number" id="halfLenInput" min="5" max="60" value="20" style="width:70px">
+          <label style="color:#b7c6dc;font-size:14px">الوقت الإضافي (دقيقة لكل شوط):</label>
+        <input type="number" id="etLenInput" min="1" max="30" value="5" style="width:70px" title="يُستخدم عند بدء الوقت الإضافي">
         <button class="btn secondary" onclick="resetForTest()" style="padding:8px 16px;font-size:13px;background:#3a4150">🔄 إعادة فتح للاختبار</button>
       </div>
       <div class="min-row">
@@ -774,9 +776,10 @@ async function onTournChange(preferredMatchId=''){
 async function onMatchChange(){
   const mid=document.getElementById('selM').value;
   if(!mid){document.getElementById('matchPanel').style.display='none';document.getElementById('quickBar').style.display='none';return;}
-  const {data:m,error}=await sb.from('matches').select('id,tournament_id,home_team_id,away_team_id,home_score,away_score,status,match_date,match_time,match_no,round_name,referee_1,referee_2,commentator,current_half,half_length_minutes,is_paused,phase_started_at,added_minutes,live_status,player_of_match_id,var_team_id,venue,venue_name,highlight_video_url,stream_url,home_penalties,away_penalties,ht:teams!matches_home_team_id_fkey(id,name,name_ar,primary_color),at:teams!matches_away_team_id_fkey(id,name,name_ar,primary_color)').eq('id',mid).single();
+  const {data:m,error}=await sb.from('matches').select('id,tournament_id,home_team_id,away_team_id,home_score,away_score,status,match_date,match_time,match_no,round_name,referee_1,referee_2,commentator,current_half,half_length_minutes,extra_time_minutes,is_paused,phase_started_at,added_minutes,live_status,player_of_match_id,var_team_id,venue,venue_name,highlight_video_url,stream_url,home_penalties,away_penalties,ht:teams!matches_home_team_id_fkey(id,name,name_ar,primary_color),at:teams!matches_away_team_id_fkey(id,name,name_ar,primary_color)').eq('id',mid).single();
   if(error||!m){setMsg('تعذر تحميل المباراة: '+(error?.message||''),'err');return;}
   cur=m;
+  {const e=document.getElementById('etLenInput');if(e)e.value=m.extra_time_minutes||5;const hl=document.getElementById('halfLenInput');if(hl&&m.half_length_minutes)hl.value=m.half_length_minutes;}
   document.getElementById('emergencyExcelBtn').style.display=m.tournament_id===window.EmergencyExcel?.MANSOUR_2027?'inline-flex':'none';
   document.getElementById('evtsList').innerHTML='<div class="no-evts">⏳ جاري تحميل الأحداث...</div>';
 
@@ -1103,6 +1106,7 @@ function updateHalfUI(h){
 async function setHalf(h){
   if(!cur||!ensureLiveMatch())return;
   const payload={current_half:h,phase_started_at:new Date().toISOString(),is_paused:(h===5),added_minutes:null};
+  if(h===3||h===4){const et=Math.max(1,Math.min(30,parseInt(document.getElementById('etLenInput')?.value)||5));payload.extra_time_minutes=et;}
   const {error}=await sb.from('matches').update(payload).eq('id',cur.id);
   if(error){setMsg('❌ فشل تحديث المرحلة: '+error.message,'err');return;}
   Object.assign(cur,payload);
@@ -1260,7 +1264,7 @@ function startStopClock(){
 
 function phaseClock(m){
   const hl=m.half_length_minutes||45, h=m.current_half||1;
-  const base={1:0,2:hl,3:hl*2,4:hl*2+(hl>=40?15:5)}[h]||0, len={1:hl,2:hl,3:(hl>=40?15:5),4:(hl>=40?15:5)}[h]||hl;
+  const base={1:0,2:hl,3:hl*2,4:hl*2+(m.extra_time_minutes||(hl>=40?15:5))}[h]||0, len={1:hl,2:hl,3:(m.extra_time_minutes||(hl>=40?15:5)),4:(m.extra_time_minutes||(hl>=40?15:5))}[h]||hl;
   const el=Math.floor((Date.now()-new Date(m.phase_started_at).getTime())/60000)+1;
   const minute=base+Math.max(1,el);
   const label=(el>len?(base+len)+'+'+(el-len):String(minute))+"'";

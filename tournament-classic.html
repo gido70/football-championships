@@ -1293,7 +1293,7 @@ function liveMinuteLabel(m){
   if(m.is_paused)return 'استراحة';
   if(!m.phase_started_at)return '';
   const hl=m.half_length_minutes||45,h=m.current_half||1;
-  const base={1:0,2:hl,3:hl*2,4:hl*2+(hl>=40?15:5)}[h]||0,len={1:hl,2:hl,3:(hl>=40?15:5),4:(hl>=40?15:5)}[h]||hl;
+  const base={1:0,2:hl,3:hl*2,4:hl*2+(m.extra_time_minutes||(hl>=40?15:5))}[h]||0,len={1:hl,2:hl,3:(m.extra_time_minutes||(hl>=40?15:5)),4:(m.extra_time_minutes||(hl>=40?15:5))}[h]||hl;
   const el=Math.max(1,Math.floor((Date.now()-new Date(m.phase_started_at).getTime())/60000)+1);
   return (el>len?(base+len)+'+'+(el-len):String(base+el))+"'";
 }
@@ -1304,7 +1304,7 @@ async function loadMatches(){
   let matches,matchesError;
   try{
     ({data:matches,error:matchesError}=await withTimeout(sb.from('matches')
-      .select('id,status,match_date,match_time,round_name,match_no,home_team_id,away_team_id,home_slot,away_slot,home_score,away_score,current_half,is_paused,phase_started_at,half_length_minutes,ht:teams!matches_home_team_id_fkey(id,name,name_ar,primary_color,secondary_color),at:teams!matches_away_team_id_fkey(id,name,name_ar,primary_color,secondary_color)')
+      .select('id,status,match_date,match_time,round_name,match_no,home_team_id,away_team_id,home_slot,away_slot,home_score,away_score,current_half,is_paused,phase_started_at,half_length_minutes,extra_time_minutes,ht:teams!matches_home_team_id_fkey(id,name,name_ar,primary_color,secondary_color),at:teams!matches_away_team_id_fkey(id,name,name_ar,primary_color,secondary_color)')
       .eq('tournament_id',TID).order('match_no')));
     // مسار احتياطي فقط إذا تعذّر توسيع العلاقة لأي سبب.
     if(matchesError){

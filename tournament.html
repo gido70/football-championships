@@ -857,7 +857,7 @@ const dayNum=d=>+d.slice(8,10);
 const monthName=d=>new Intl.DateTimeFormat('ar-AE',{month:'long',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
 const matchLink=(m,tab)=>scope('match-live.html?id='+m.id+'&scope_tid='+TID+(tab?'&tab='+tab:''));
 function liveMinute(m){if(!m)return '';if(m.current_half===5)return 'ترجيح';if(m.is_paused)return 'استراحة';if(!m.phase_started_at)return '';
-  const hl=m.half_length_minutes||45,h=m.current_half||1,base={1:0,2:hl,3:hl*2,4:hl*2+(hl>=40?15:5)}[h]||0,len={1:hl,2:hl,3:(hl>=40?15:5),4:(hl>=40?15:5)}[h]||hl;
+  const hl=m.half_length_minutes||45,h=m.current_half||1,base={1:0,2:hl,3:hl*2,4:hl*2+(m.extra_time_minutes||(hl>=40?15:5))}[h]||0,len={1:hl,2:hl,3:(m.extra_time_minutes||(hl>=40?15:5)),4:(m.extra_time_minutes||(hl>=40?15:5))}[h]||hl;
   const el=Math.max(1,Math.floor((Date.now()-new Date(m.phase_started_at).getTime())/60000)+1);return (el>len?(base+len)+'+'+(el-len):String(base+el))+'′'}
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)};
 const predictUrl=()=>[EUROPE,M2027].includes(TID)?scope('predictions.html?tid='+encodeURIComponent(TID)):scope('leaderboard.html?tid='+TID);
@@ -917,7 +917,7 @@ function goalFx(line,score){
 window.goalFx=goalFx;
 async function loadAll(){
   const tSel='id,name,name_ar,short_name,logo_url,logo,primary_color,secondary_color,color,group_code,coach_name,manager_name,sort_order';
-  const mSel='id,match_no,match_date,match_time,status,round_name,group_code,home_team_id,away_team_id,home_slot,away_slot,home_score,away_score,player_of_match_id,stream_url,highlight_video_url,current_half,is_paused,phase_started_at,half_length_minutes,home_penalties,away_penalties';
+  const mSel='id,match_no,match_date,match_time,status,round_name,group_code,home_team_id,away_team_id,home_slot,away_slot,home_score,away_score,player_of_match_id,stream_url,highlight_video_url,current_half,is_paused,phase_started_at,half_length_minutes,extra_time_minutes,home_penalties,away_penalties';
   const [tr,mr,gr,cr,vr]=await Promise.all([
     sb.from('teams').select(tSel).eq('tournament_id',TID),
     sb.from('matches').select(mSel).eq('tournament_id',TID).order('match_date').order('match_time'),
