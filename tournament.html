@@ -631,6 +631,17 @@ table.st tr.po .pos::before{content:"";position:absolute;inset-inline-start:0;to
   .rc-t b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .rc-b{justify-content:flex-end}
   .rc-s{font-weight:900;font-size:17px;padding:2px 10px;border-radius:10px;background:var(--surface-2);min-width:62px;text-align:center}
+
+  /* V0.40.1: مدخل بطولة البلايستيشن (للبطولة التي لها مسابقة ظاهرة فقط) */
+  .ps-entry{display:flex;align-items:center;gap:14px;margin:18px 0 0;padding:12px 16px;border-radius:20px;text-decoration:none!important;color:#fff!important;
+    background:radial-gradient(circle at 15% 20%,rgba(74,229,255,.35),transparent 45%),linear-gradient(135deg,#101d4a,#28408f 55%,#5b2a86);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 26px rgba(16,29,74,.45)}
+  .ps-entry[hidden]{display:none}
+  .ps-logo{flex:none;width:84px;height:84px;display:grid;place-items:center;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+  .ps-logo img{width:100%;height:100%;object-fit:contain}
+  .ps-t{flex:1;min-width:0;display:grid;gap:2px}
+  .ps-t small{opacity:.8;font-size:12px}.ps-t b{font-family:'Amiri',serif;font-size:21px;line-height:1.2}.ps-t span{font-size:13px;opacity:.85}
+  .ps-go{flex:none;background:#4ae5ff;color:#0b1638;font-weight:900;border-radius:12px;padding:8px 14px;font-size:14px}
+  .ps-entry:hover{transform:translateY(-2px);transition:transform .2s}
 </style>
 <script src="vendor/supabase.min.js?v=20260910-1"></script>
 </head>
@@ -697,6 +708,7 @@ table.st tr.po .pos::before{content:"";position:absolute;inset-inline-start:0;to
     <div class="sec-h"><h2>الفرق المشاركة</h2><button type="button" data-go="teams">كل الفرق</button></div>
     <div class="trow" id="teamStrip"></div>
   </div>
+  <a class="ps-entry card" id="psEntry" hidden aria-label="بطولة البلايستيشن"><span class="ps-logo"><img id="psLogo" alt="" width="84" height="84"></span><span class="ps-t"><small>الفعالية المصاحبة</small><b id="psTitle">بطولة البلايستيشن</b><span id="psSub"></span></span><span class="ps-go">ادخل ‹</span></a>
   <div class="sec share-sec">
     <div class="share-row card">
       <div class="sr-t"><b>شارك البطولة</b><small>أرسلها لأصدقائك بلمسة</small></div>
@@ -1024,6 +1036,10 @@ function drawHome(){
   const sl=scorerList();$('miniScorers').innerHTML=sl.length?`<div class="card">${sl.slice(0,3).map(scRow).join('')}</div>`:'';
   drawNews();
 }
+function drawPS(){const el=$('psEntry');if(!el)return;el.hidden=!PS;if(!PS)return;
+  el.href=scope(`playstation.html?tid=${TID}&scope_tid=${TID}`);$('psTitle').textContent=PS.title||'بطولة البلايستيشن';$('psSub').textContent=PS.subtitle||'';
+  const img=$('psLogo');if(window.PLAYSTATION_LOGO_2027){img.src=window.PLAYSTATION_LOGO_2027;return}
+  if(!window.__psLoading){window.__psLoading=1;const sc=document.createElement('script');sc.src='playstation-logo-2027.js?v=20260916-1';sc.onload=()=>{img.src=window.PLAYSTATION_LOGO_2027||''};document.head.appendChild(sc)}}
 function drawSponsors(){
   const L=(SPONSORS||[]).filter(x=>x.logo_url||x.name),box=$('spTick');if(!box)return;box.hidden=!L.length;if(!L.length)return;
   const item=x=>`<a class="sp-item" ${x.website_url?`href="${esc(x.website_url)}" target="_blank" rel="noopener"`:''} title="${esc(x.name||'')}">${x.logo_url?`<span class="sp-logo"><img src="${esc(x.logo_url)}" alt="${esc(x.name||'')}" loading="lazy" onerror="this.parentNode.remove()"></span>`:''}<span class="sp-name">${esc(x.name||'')}</span></a>`;
@@ -1035,11 +1051,11 @@ function drawPromo(){
   if(lv)sl.push(`<button type="button" class="slide s0 vslide" data-play="${esc(lv.stream_url)}" data-ptitle="${esc(teamName(TEAMS[lv.home_team_id])+' × '+teamName(TEAMS[lv.away_team_id]))}" style="${vThumb(lv.stream_url)?`background:linear-gradient(180deg,transparent 30%,rgba(5,14,22,.88)),url('${esc(vThumb(lv.stream_url))}') center/cover no-repeat #10324a`:''}"><small class="live">● مباشر الآن</small><span class="vplay" aria-hidden="true">▶</span><b>${esc(teamName(TEAMS[lv.home_team_id]))} × ${esc(teamName(TEAMS[lv.away_team_id]))}</b><span>شاهد البث</span></button>`);
   VIDEOS.slice(0,6).forEach(v=>{const th=vThumb(v.video_url,v.thumbnail_url);
     sl.push(`<button type="button" class="slide s2 vslide" data-play="${esc(v.video_url||'')}" data-ptitle="${esc(v.title||'')}" data-ptype="${esc(v.video_type||'')}" data-orient="${esc(v.media_orientation||'')}" style="${th?`background:linear-gradient(180deg,transparent 30%,rgba(5,14,22,.88)),url('${esc(th)}') center/cover no-repeat #10324a`:''}"><small>فيديو</small><span class="vplay" aria-hidden="true">▶</span><b>${esc(v.title||'فيديو')}</b><span>شاهد الآن</span></button>`)});
-  drawSponsors();
+  drawSponsors();drawPS();
   const sec=$('promo');sec.hidden=!sl.length;$('promoDots').hidden=!sl.length;
   sec.innerHTML=sl.join('');requestAnimationFrame(()=>{promoBuildDots();promoGo(0,false)});promoStart()}
 
-let SPONSORS=[];
+let SPONSORS=[],PS=null;
 function drawNews(){const items=[];
   LIVE.forEach(m=>items.push(`🔴 مباشر: ${teamName(TEAMS[m.home_team_id])} ${m.home_score??0}-${m.away_score??0} ${teamName(TEAMS[m.away_team_id])}`));
   MATCHES.filter(m=>m.status==='completed').slice(-3).reverse().forEach(m=>items.push(`⚽︎ ${teamName(TEAMS[m.home_team_id])} ${m.home_score??0}-${m.away_score??0} ${teamName(TEAMS[m.away_team_id])}`));
@@ -1144,7 +1160,7 @@ function drawPredict(){$('predictBody').innerHTML=`<div class="card login"><h3>�
 /* ---------- قائمة «المزيد» ---------- */
 function drawMenu(){const items=[
   ['teams','الفرق واللاعبون',TEAM_LIST.length+' فريقًا'],['media','البث والأرشيف','البث المباشر وإعادة المباريات'],['stats','الإحصائيات','الهدافون والبطاقات والفرق'],
-  [scope('awards.html?id='+TID),'الجوائز','جوائز البطولة'],[scope('documents.html?id='+TID),'النشرات','النشرات الرسمية'],[scope('videos.html?id='+TID),'الفيديوهات','كل فيديوهات البطولة'],
+  [scope('awards.html?id='+TID),'الجوائز','جوائز البطولة'],...(PS?[[scope(`playstation.html?tid=${TID}&scope_tid=${TID}`),'🎮 '+(PS.title||'بطولة البلايستيشن'),PS.subtitle||'الفعالية المصاحبة']]:[]),[scope('documents.html?id='+TID),'النشرات','النشرات الرسمية'],[scope('videos.html?id='+TID),'الفيديوهات','كل فيديوهات البطولة'],
   [scope('tournament-classic.html?id='+TID),'الأخبار والوسائط','مركز الأخبار والصور والملفات'],['#share','مشاركة البطولة','الرابط ورمز QR'],['#install','تثبيت التطبيق','على الشاشة الرئيسية للجوال']];
   if(!window.TournamentScope?.isIsolated)items.push(['index.html','جميع البطولات','العودة إلى منصة البطولات']);
   $('menuList').innerHTML=items.map(([h,b,s])=>{const view=!/[.#]/.test(h);return view?`<button type="button" data-go="${h}" data-close="menuModal"><b>${b}</b><small>${s}</small></button>`:h[0]==='#'?`<button type="button" data-act="${h.slice(1)}" data-close="menuModal"><b>${b}</b><small>${s}</small></button>`:`<a href="${esc(h)}"><b>${b}</b><small>${s}</small></a>`}).join('')}
@@ -1279,6 +1295,7 @@ async function boot(){
   T=data;applyIdentity();
   if(!(await access()))return;
   try{await loadAll()}catch(_){toast('تعذر تحميل بعض البيانات')}
+  try{const r=await sb.from('playstation_competitions').select('id,title,subtitle,is_visible').eq('tournament_id',TID).eq('is_visible',true).maybeSingle();PS=r.data||null}catch(_){PS=null}
   try{const r=await sb.from('sponsors').select('name,logo_url,website_url').eq('tournament_id',TID).order('sort_order');SPONSORS=r.data||[]}catch(_){}
   try{const r=await sb.from('news_items').select('title').eq('tournament_id',TID).order('created_at',{ascending:false}).limit(3);NEWS=(r.data||[]).filter(n=>n.title)}catch(_){}
   drawMenu();
