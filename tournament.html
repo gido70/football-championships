@@ -605,6 +605,16 @@ table.st tr.po .pos::before{content:"";position:absolute;inset-inline-start:0;to
 
 /* V0.39.4: الوضع النهاري — اللون المميّز (الذهبي/لون البطولة) يُغمَّق ليبقى مقروءًا على الأبيض */
 [data-theme="light"]{--accent:var(--t-accent-day,#8a6516);--accent-ink:#fff}
+
+  /* V0.39.5: شريط أخبار متصل + هدّافو البطاقة الكبرى سطرًا سطرًا */
+  .news .roll{mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)!important}
+  .news .roll p{animation:newsRoll var(--nd,60s) linear infinite!important;white-space:nowrap}
+  .news .roll p .nt-c{display:inline}
+  @keyframes newsRoll{from{transform:translateX(0)}to{transform:translateX(50%)}}
+  @media (prefers-reduced-motion:reduce){.news .roll p{animation:newsRoll calc(var(--nd,60s) * 1.5) linear infinite!important}}
+  .scorers div{display:flex;flex-direction:column;gap:2px}
+  .scorers div:last-child{align-items:flex-end}
+  .scorers .sc-i{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 </style>
 <script src="vendor/supabase.min.js?v=20260910-1"></script>
 </head>
@@ -942,8 +952,9 @@ function drawHome(){
   if(!heroM){const done=MATCHES.filter(m=>m.status==='completed');heroM=done[done.length-1]||null}
   if(heroM){const ht=TEAMS[heroM.home_team_id],at=TEAMS[heroM.away_team_id];
     const sc=GOALS.filter(e=>e.match_id===heroM.id).sort((a,b)=>(a.minute||0)-(b.minute||0));
-    const nm=e=>{const p=PLAYER_BY_ID[e.player_id];return esc(pName(p)||e.manual_player_name||'')+(e.minute?` <span class="num">${e.minute}′</span>`:'')+(e.event_subtype==='own_goal'?' (عكسي)':'')};
-    const side=id=>sc.filter(e=>e.team_id===id).map(nm).filter(x=>x.trim()).join('، ');
+    // V0.39.5: كل هدف في سطر: ⚽ الاسم (بلغته كما أُدخل) والدقيقة — مرتّبة بالدقيقة
+    const nm=e=>{const p=PLAYER_BY_ID[e.player_id],n=pName(p)||e.manual_player_name||'';if(!n.trim())return '';return `<span class="sc-i">⚽︎ <bdi>${esc(n)}</bdi>${e.minute?` <span class="num">${e.minute}′</span>`:''}${e.event_subtype==='own_goal'?' (عكسي)':e.event_subtype==='penalty'?' (ج)':''}</span>`};
+    const side=id=>sc.filter(e=>e.team_id===id).sort((a,b)=>(a.minute||0)-(b.minute||0)).map(nm).filter(Boolean).join('');
     const stream=heroM.stream_url||heroM.highlight_video_url||T.youtube_url||'';
     $('heroSlot').innerHTML=`<article class="hero" tabindex="0" aria-label="${isLive?'المباراة الجارية':'آخر نتيجة'}"><div class="field" aria-hidden="true"></div><div class="hero-in">
       <div class="hero-top">${isLive?'<span class="live-pill"><i></i>مباشر</span>':'<span class="done-pill">آخر نتيجة</span>'}<span>${esc(RN[heroM.round_name]||heroM.round_name||'')}${heroM.group_code?' · المجموعة '+esc(heroM.group_code):''}</span></div>
@@ -1011,8 +1022,10 @@ function drawNews(){const items=[];
   (NEWS||[]).slice(0,3).forEach(n=>items.push('📰 '+(n.title||'')));
   if(T.public_notice)items.unshift('📢 '+T.public_notice);
   const html=items.map(esc);
-  $('newsTop').hidden=!html.length;const nt=$('newsText');nt.innerHTML=html.join('<span class="nt-sep">·</span>');
-  nt.style.animationDuration=Math.max(45,Math.round(nt.textContent.length*0.32))+'s'}
+  $('newsTop').hidden=!html.length;const nt=$('newsText'),one=html.join('<span class="nt-sep">·</span>')+'<span class="nt-sep">·</span>';
+  // V0.39.5: نسختان متتاليتان فيبدأ النص ظاهرًا فورًا ويدور بلا فراغ، وبسرعة ثابتة مريحة للقراءة (~40 بكسل/ثانية)
+  nt.innerHTML=`<span class="nt-c">${one}</span><span class="nt-c" aria-hidden="true">${one}</span>`;
+  requestAnimationFrame(()=>{const w=nt.scrollWidth/2||600;nt.style.setProperty('--nd',Math.max(20,Math.round(w/40))+'s')})}
 let NEWS=[];
 
 /* ---------- المباريات ---------- */
