@@ -597,6 +597,9 @@ table.st tr.po .pos::before{content:"";position:absolute;inset-inline-start:0;to
 @media(max-width:430px){.actions .lbl{display:none}.actions{justify-content:center}}
 #notificationToggle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
 
+
+  /* V0.39.3: شريطا الأخبار والرعاة يتحركان دائمًا (ببطء) حتى مع إعداد «تقليل الحركة» في الجهاز، لأنهما يحملان محتوى */
+  @media (prefers-reduced-motion:reduce){.news .roll p{animation:roll 70s linear infinite!important}.sp-track{animation:spRoll 70s linear infinite!important}.sp-roll{overflow:hidden!important}}
 </style>
 <script src="vendor/supabase.min.js?v=20260910-1"></script>
 </head>
@@ -1121,7 +1124,10 @@ $('menuBtn').addEventListener('click',()=>$('menuModal').classList.add('on'));$(
 $('hideActions').addEventListener('click',()=>{$('actions').style.display='none';try{localStorage.setItem('mzHideActions','1')}catch(_){}});
 try{if(localStorage.getItem('mzHideActions')==='1')$('actions').style.display='none'}catch(_){}
 
-function shareUrl(){const u=new URL(location.href);u.hash='';['tab','view'].forEach(k=>u.searchParams.delete(k));return u.toString()}
+// صفحات مشاركة ثابتة لكل بطولة: واتساب وغيره يقرأ منها الشعار والعنوان (كما في الصفحة الكلاسيكية)
+const SHARE_PAGES={'aaaaaaaa-0000-0000-0000-000000000001':['share-mansour-2026-small.html','20260915-2'],'c983ee0c-4434-470d-b0a2-6e6efe1ad650':['share-mansour-2027.html','20260914-3'],'eee33333-5d2a-4f3b-a981-d4b8f5f86143':['share-uefa-2027.html','20260914-3']};
+function shareUrl(){const sp=SHARE_PAGES[TID];if(sp){const u=new URL(sp[0],location.href);u.search='';u.hash='';u.searchParams.set('v',sp[1]);return u.toString()}
+  const u=new URL(location.href);u.hash='';['tab','view'].forEach(k=>u.searchParams.delete(k));return u.toString()}
 function loadQR(){return window.qrcode?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/qrcode-generator.js?v=1.4.4';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
 function openShare(){
   const url=shareUrl(),title=T?(T.name_ar||T.name):'البطولة';let el=$('shareSheet');
