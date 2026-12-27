@@ -484,6 +484,28 @@ table.st .pts{font-weight:700}
   .sh-qr{background:#fff;padding:10px;border-radius:14px;min-width:200px;min-height:200px;display:grid;place-items:center;color:#333}
   .sh-url{font-size:12.5px;opacity:.75;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .sh-acts{display:flex;gap:10px;width:100%}.sh-acts .btn{flex:1}
+
+  /* V0.39.1: شرائح الفيديو + المشغّل داخل المنصة + الرعاة في شريط الأخبار */
+  .vslide{cursor:pointer;aspect-ratio:16/9;min-height:0!important;height:auto}
+  .vslide .vplay{position:absolute;top:34%;left:0;right:0;margin:0 auto;transform:translateY(-50%);width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);backdrop-filter:blur(4px);border:2px solid rgba(255,255,255,.7);font-size:22px;color:#fff;padding-inline-start:4px;pointer-events:none}
+  .vslide small.live{background:#e5484d!important;color:#fff!important}
+  .promo[hidden],.dots[hidden]{display:none!important}
+  .vp{position:fixed;inset:0;z-index:500;background:rgba(2,8,14,.92);display:grid;place-items:center;padding:12px}
+  .vp[hidden]{display:none}
+  .vp-card{width:min(960px,100%);display:grid;gap:10px}
+  .vp-head{display:flex;align-items:center;gap:10px;color:#fff}
+  .vp-head b{flex:1;min-width:0;font-family:'Amiri',serif;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vp-back,.vp-home{flex:none;min-height:42px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-weight:800;cursor:pointer;display:grid;place-items:center;text-decoration:none!important;font-size:14px}
+  .vp-frame{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  .vp-frame.portrait{aspect-ratio:9/16;max-height:78vh;width:auto;justify-self:center}
+  .vp-frame.square{aspect-ratio:1;max-height:78vh;width:auto;justify-self:center}
+  .vp-frame iframe,.vp-frame video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+  .vp-msg{position:absolute;inset:0;display:grid;place-content:center;gap:14px;text-align:center;color:#fff;padding:20px}
+  .vp-ext{justify-self:center;color:#c9a84c;font-weight:800;font-size:14px;text-decoration:none!important}
+  .vp-ext[hidden]{display:none}
+  .nt-sep{opacity:.5;margin:0 14px}
+  .nt-sp{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:800}
+  .nt-sp img{height:20px;width:auto;max-width:60px;object-fit:contain;vertical-align:middle;background:#fff;border-radius:4px;padding:1px 3px}
 </style>
 <style>
 /* ===== V0.38: ربط النموذج بهوية كل بطولة (الألوان من «إعدادات البطولة») ===== */
@@ -601,8 +623,10 @@ table.st tr.po .pos::before{content:"";position:absolute;inset-inline-start:0;to
     <div id="nextSlot"></div>
   </div>
   <div class="quick" id="quick"></div>
-  <!-- V0.39.0: بلا شريط ترويجي كبير — سطر فيديو واحد (المباشر أولًا ثم الأحدث) -->
-  <a class="vline" id="vLine" hidden></a>
+  <!-- V0.39.1: شريط الفيديوهات فقط (البث المباشر أولًا ثم الأحدث) — تُشاهد داخل المنصة -->
+  <div class="promo" id="promo" aria-label="فيديوهات البطولة"></div>
+  <div class="promo-wrap"><button type="button" class="pr-arrow pr-prev" id="promoPrev" aria-label="السابق">›</button><button type="button" class="pr-arrow pr-next" id="promoNext" aria-label="التالي">‹</button></div>
+  <div class="dots" id="promoDots"></div>
   <div class="sec" id="todaySec" hidden>
     <div class="sec-h"><h2 id="todayTitle">مباريات اليوم</h2><button type="button" data-go="matches">كل المباريات</button></div>
     <div class="sub-line" id="todaySub"></div>
@@ -612,7 +636,6 @@ table.st tr.po .pos::before{content:"";position:absolute;inset-inline-start:0;to
     <div class="sec-h"><h2>الفرق المشاركة</h2><button type="button" data-go="teams">كل الفرق</button></div>
     <div class="trow" id="teamStrip"></div>
   </div>
-  <div class="sp-strip" id="spStrip" hidden></div>
   <!-- البساطة: الترتيب والأرقام في صفحاتها (الشريط السفلي) لا في الرئيسية -->
   <div class="home-more" hidden>
   <div class="sec" id="miniSec" hidden>
@@ -798,7 +821,7 @@ async function loadAll(){
     sb.from('matches').select(mSel).eq('tournament_id',TID).order('match_date').order('match_time'),
     sb.from('match_events').select('match_id,team_id,player_id,minute,event_subtype,manual_player_name').eq('tournament_id',TID).eq('event_type','goal'),
     sb.from('match_events').select('match_id,team_id,player_id,event_type,manual_player_name').eq('tournament_id',TID).in('event_type',['yellow_card','red_card']),
-    sb.from('videos').select('id,title,video_url,thumbnail_url,is_featured,created_at,is_visible').eq('tournament_id',TID).order('created_at',{ascending:false}).limit(12)]);
+    sb.from('videos').select('id,title,video_url,video_type,thumbnail_url,media_orientation,is_featured,created_at,is_visible').eq('tournament_id',TID).order('created_at',{ascending:false}).limit(12)]);
   TEAM_LIST=(tr.data||[]).sort((a,b)=>(a.sort_order??999)-(b.sort_order??999)||teamName(a).localeCompare(teamName(b),'ar'));
   TEAMS={};TEAM_LIST.forEach(t=>TEAMS[t.id]=t);
   MATCHES=mr.data||[];GOALS=gr.data||[];CARDS=cr.data||[];VIDEOS=(vr.data||[]).filter(v=>v.is_visible!==false);
@@ -868,7 +891,7 @@ function drawHome(){
         <div class="team"><span class="badge crest-slot">${crestSVG(at)}</span><b>${esc(teamName(at)||slotTxt(heroM.away_slot))}</b></div></a>
       ${sc.length?`<div class="scorers"><div>${side(heroM.home_team_id)}</div><div>${side(heroM.away_team_id)}</div></div>`:''}
       <a class="vote-strip" href="${matchLink(heroM,'vote')}"><span class="vd"${isLive?'':' style="background:#9aa8b2;box-shadow:none"'}></span><span>${isLive?'التصويت لأفضل لاعب مفتوح الآن':'نتيجة التصويت لأفضل لاعب'}</span><b>${isLive?'صوّت':'اعرض'}</b></a>
-      <div class="hero-cta">${stream?`<a class="btn btn-yt" href="${esc(stream)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="m10 9 5 3-5 3Z" fill="#ff3b47"/></svg>${isLive?'مشاهدة البث':'الإعادة'}</a>`:''}<a class="btn btn-gold" href="${matchLink(heroM)}">تفاصيل المباراة</a><button class="btn btn-ghost" type="button" data-share aria-label="مشاركة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div>
+      <div class="hero-cta">${stream?`<a class="btn btn-yt" href="#" data-play="${esc(stream)}" data-ptitle="${esc(teamName(TEAMS[heroM.home_team_id])+' × '+teamName(TEAMS[heroM.away_team_id]))}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="m10 9 5 3-5 3Z" fill="#ff3b47"/></svg>${isLive?'مشاهدة البث':'الإعادة'}</a>`:''}<a class="btn btn-gold" href="${matchLink(heroM)}">تفاصيل المباراة</a><button class="btn btn-ghost" type="button" data-share aria-label="مشاركة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div>
     </div></article>`}else $('heroSlot').innerHTML='';
   // المباراة القادمة
   clearInterval(cdTimer);
@@ -904,16 +927,13 @@ function drawHome(){
   drawNews();
 }
 function drawPromo(){
-  // سطر واحد: البث المباشر إن وُجد، وإلا أحدث فيديو
-  const vl=$('vLine'),lv=LIVE.find(m=>m.stream_url||m.live_stream_url),v=VIDEOS[0];
-  if(lv){vl.href=lv.stream_url||lv.live_stream_url;vl.target='_blank';vl.rel='noopener';
-    vl.innerHTML=`<span class="vl-ic live">● مباشر</span><b>${esc(teamName(TEAMS[lv.home_team_id]))} × ${esc(teamName(TEAMS[lv.away_team_id]))}</b><span class="vl-go">شاهد ‹</span>`;vl.hidden=false}
-  else if(v){vl.href=scope('videos.html?id='+TID);vl.removeAttribute('target');
-    vl.innerHTML=`${v.thumbnail_url?`<img src="${esc(v.thumbnail_url)}" alt="" loading="lazy" onerror="this.remove()">`:'<span class="vl-ic">▶</span>'}<span class="vl-t"><small>أحدث فيديو</small><b>${esc(v.title||'فيديوهات البطولة')}</b></span><span class="vl-go">كل الفيديوهات ‹</span>`;vl.hidden=false}
-  else vl.hidden=true;
-  const sp=$('spStrip');if(sp){const L=(SPONSORS||[]).filter(x=>x.logo_url||x.name);sp.hidden=!L.length;
-    sp.innerHTML=L.length?'<small>الرعاة</small>'+L.map(x=>`<a ${x.website_url?`href="${esc(x.website_url)}" target="_blank" rel="noopener"`:''} title="${esc(x.name||'')}">${x.logo_url?`<img src="${esc(x.logo_url)}" alt="${esc(x.name||'')}" loading="lazy" onerror="this.replaceWith(document.createTextNode(this.alt))">`:esc(x.name)}</a>`).join(''):''}
-}
+  const sl=[],lv=LIVE.find(m=>m.stream_url);
+  if(lv)sl.push(`<button type="button" class="slide s0 vslide" data-play="${esc(lv.stream_url)}" data-ptitle="${esc(teamName(TEAMS[lv.home_team_id])+' × '+teamName(TEAMS[lv.away_team_id]))}" style="${vThumb(lv.stream_url)?`background:linear-gradient(180deg,transparent 30%,rgba(5,14,22,.88)),url('${esc(vThumb(lv.stream_url))}') center/cover no-repeat`:''}"><small class="live">● مباشر الآن</small><span class="vplay" aria-hidden="true">▶</span><b>${esc(teamName(TEAMS[lv.home_team_id]))} × ${esc(teamName(TEAMS[lv.away_team_id]))}</b><span>شاهد البث</span></button>`);
+  VIDEOS.slice(0,6).forEach(v=>{const th=vThumb(v.video_url,v.thumbnail_url);
+    sl.push(`<button type="button" class="slide s2 vslide" data-play="${esc(v.video_url||'')}" data-ptitle="${esc(v.title||'')}" data-ptype="${esc(v.video_type||'')}" data-orient="${esc(v.media_orientation||'')}" style="${th?`background:linear-gradient(180deg,transparent 30%,rgba(5,14,22,.88)),url('${esc(th)}') center/cover no-repeat`:''}"><small>فيديو</small><span class="vplay" aria-hidden="true">▶</span><b>${esc(v.title||'فيديو')}</b><span>شاهد الآن</span></button>`)});
+  const sec=$('promo');sec.hidden=!sl.length;$('promoDots').hidden=!sl.length;
+  sec.innerHTML=sl.join('');requestAnimationFrame(()=>{promoBuildDots();promoGo(0,false)});promoStart()}
+
 let SPONSORS=[];
 function drawNews(){const items=[];
   LIVE.forEach(m=>items.push(`🔴 مباشر: ${teamName(TEAMS[m.home_team_id])} ${m.home_score??0}-${m.away_score??0} ${teamName(TEAMS[m.away_team_id])}`));
@@ -922,7 +942,9 @@ function drawNews(){const items=[];
   const top=scorerList()[0];if(top)items.push(`🥇 الهدّاف: ${pName(top.p)} (${top.g})`);
   (NEWS||[]).slice(0,3).forEach(n=>items.push('📰 '+(n.title||'')));
   if(T.public_notice)items.unshift('📢 '+T.public_notice);
-  $('newsTop').hidden=!items.length;$('newsText').textContent=items.join('   ·   ')}
+  const html=items.map(esc);
+  (SPONSORS||[]).filter(x=>x.name||x.logo_url).forEach(x=>html.push(`<span class="nt-sp">${x.logo_url?`<img src="${esc(x.logo_url)}" alt="" onerror="this.remove()">`:''}🤝 الراعي: ${esc(x.name||'')}</span>`));
+  $('newsTop').hidden=!html.length;$('newsText').innerHTML=html.join('<span class="nt-sep">·</span>')}
 let NEWS=[];
 
 /* ---------- المباريات ---------- */
@@ -1002,10 +1024,10 @@ function openPlayer(id){const p=PLAYER_BY_ID[id];if(!p)return;const t=TEAMS[p.te
 
 /* ---------- البث والأرشيف ---------- */
 function drawMedia(){const live=LIVE[0];const stream=live?.stream_url||T.youtube_url||'';
-  $('liveBox').innerHTML=stream?`<a class="live-box" href="${esc(stream)}" target="_blank" rel="noopener"><span class="lbp"><svg viewBox="0 0 24 24"><path d="m9 7 8 5-8 5Z" fill="#fff"/></svg></span><span class="cap"><span>${live?'<span class="live-pill" style="font-size:12px"><i></i>مباشر الآن</span><br>':''}<b>${live?esc(teamName(TEAMS[live.home_team_id]))+' × '+esc(teamName(TEAMS[live.away_team_id])):'قناة البطولة على يوتيوب'}</b></span>${live?`<span class="num" style="font-weight:700">${live.home_score??0} - ${live.away_score??0}</span>`:''}</span></a>`:'';
+  $('liveBox').innerHTML=stream?`<a class="live-box" href="#" data-play="${esc(stream)}" data-ptitle="${esc(live?teamName(TEAMS[live.home_team_id])+' × '+teamName(TEAMS[live.away_team_id]):'البث')}"><span class="lbp"><svg viewBox="0 0 24 24"><path d="m9 7 8 5-8 5Z" fill="#fff"/></svg></span><span class="cap"><span>${live?'<span class="live-pill" style="font-size:12px"><i></i>مباشر الآن</span><br>':''}<b>${live?esc(teamName(TEAMS[live.home_team_id]))+' × '+esc(teamName(TEAMS[live.away_team_id])):'قناة البطولة على يوتيوب'}</b></span>${live?`<span class="num" style="font-weight:700">${live.home_score??0} - ${live.away_score??0}</span>`:''}</span></a>`:'';
   const arch=MATCHES.filter(m=>m.status==='completed'&&(m.highlight_video_url||m.stream_url)).reverse();
-  $('archList').innerHTML=arch.length?arch.map(m=>`<a class="card vid" href="${esc(m.highlight_video_url||m.stream_url)}" target="_blank" rel="noopener"><span class="th2"><i><svg width="14" height="14" viewBox="0 0 24 24"><path d="m8 6 10 6-10 6Z" fill="#fff"/></svg></i></span><span><b>${esc(teamName(TEAMS[m.home_team_id]))} <span class="num">${m.home_score??0}-${m.away_score??0}</span> ${esc(teamName(TEAMS[m.away_team_id]))}</b><small>${m.match_date?dayName(m.match_date)+' '+dayNum(m.match_date)+' '+monthName(m.match_date):''}</small></span></a>`).join(''):'<div class="card empty-c">تظهر روابط المباريات هنا بعد انتهائها</div>';
-  $('vidList').innerHTML=VIDEOS.length?VIDEOS.slice(0,6).map(v=>`<a class="card vid" href="${esc(v.video_url||scope('videos.html?id='+TID))}" target="_blank" rel="noopener"><span class="th2" ${v.thumbnail_url?`style="background:url('${esc(v.thumbnail_url)}') center/cover"`:''}><i><svg width="14" height="14" viewBox="0 0 24 24"><path d="m8 6 10 6-10 6Z" fill="#fff"/></svg></i></span><span><b>${esc(v.title||'فيديو')}</b><small>فيديو</small></span></a>`).join(''):'<div class="card empty-c">لا توجد فيديوهات بعد</div>'}
+  $('archList').innerHTML=arch.length?arch.map(m=>`<a class="card vid" href="#" data-play="${esc(m.highlight_video_url||m.stream_url)}" data-ptitle="${esc(teamName(TEAMS[m.home_team_id])+' '+(m.home_score??0)+'-'+(m.away_score??0)+' '+teamName(TEAMS[m.away_team_id]))}"><span class="th2"><i><svg width="14" height="14" viewBox="0 0 24 24"><path d="m8 6 10 6-10 6Z" fill="#fff"/></svg></i></span><span><b>${esc(teamName(TEAMS[m.home_team_id]))} <span class="num">${m.home_score??0}-${m.away_score??0}</span> ${esc(teamName(TEAMS[m.away_team_id]))}</b><small>${m.match_date?dayName(m.match_date)+' '+dayNum(m.match_date)+' '+monthName(m.match_date):''}</small></span></a>`).join(''):'<div class="card empty-c">تظهر روابط المباريات هنا بعد انتهائها</div>';
+  $('vidList').innerHTML=VIDEOS.length?VIDEOS.slice(0,6).map(v=>`<a class="card vid" href="${v.video_url?'#':esc(scope('videos.html?id='+TID))}" ${v.video_url?`data-play="${esc(v.video_url)}" data-ptitle="${esc(v.title||'')}" data-orient="${esc(v.media_orientation||'')}"`:''}><span class="th2" ${v.thumbnail_url?`style="background:url('${esc(v.thumbnail_url)}') center/cover"`:''}><i><svg width="14" height="14" viewBox="0 0 24 24"><path d="m8 6 10 6-10 6Z" fill="#fff"/></svg></i></span><span><b>${esc(v.title||'فيديو')}</b><small>فيديو</small></span></a>`).join(''):'<div class="card empty-c">لا توجد فيديوهات بعد</div>'}
 
 /* ---------- التوقعات ---------- */
 function drawPredict(){$('predictBody').innerHTML=`<div class="card login"><h3>تحدّي التوقعات</h3><p>ادخل بكودك الشخصي وتوقّع نتائج المباريات واجمع النقاط طوال البطولة</p><a class="btn btn-gold" style="width:100%" href="${predictUrl()}">ادخل التحدّي</a></div>
@@ -1065,6 +1087,67 @@ function openShare(){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('shareSheet'))$('shareSheet').hidden=true});
 async function share(){openShare();return;const url=location.href.split('#')[0],title=T?(T.name_ar||T.name):'البطولة';try{if(navigator.share){await navigator.share({title,url});return}}catch(_){return}try{await navigator.clipboard.writeText(url);toast('تم نسخ رابط البطولة')}catch(_){toast(url)}}
+/* V0.38.9: الشريط الترويجي يتحرك في الكمبيوتر والجوال — تلقائيًا، وبالأسهم، وبالنقاط، وبالسحب بالفأرة */
+let promoIdx=0,promoTimer=null,promoHover=false;
+function promoMax(){const p=$('promo');return Math.max(0,p.scrollWidth-p.clientWidth)}
+function promoGo(i,smooth=true){const p=$('promo'),sl=p.children;if(!sl.length)return;
+  const n=promoCount();i=((i%n)+n)%n;
+  // آخر شريحة يمكن أن تبدأ عندها الحركة: بعدها نعود إلى الأولى
+  const rtl=getComputedStyle(p).direction==='rtl';
+  let x=promoPos()[i]||0;
+  p.scrollTo({left:rtl?-x:x,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'});
+  promoIdx=i;promoDots(i)}
+function promoOff(el){const p=$('promo'),pr=p.getBoundingClientRect(),r=el.getBoundingClientRect(),rtl=getComputedStyle(p).direction==='rtl';
+  return rtl?(pr.right-r.right)+Math.abs(p.scrollLeft):(r.left-pr.left)+p.scrollLeft}
+// عدد «المواقف» الفعلية (في الكمبيوتر تظهر أكثر من شريحة، فالنقاط = المواقف لا الشرائح)
+function promoPos(){const p=$('promo'),m=promoMax(),a=[0];[...p.children].slice(1).forEach(el=>{const o=promoOff(el);if(o<m-8)a.push(o)});if(m>8)a.push(m);return a}
+function promoCount(){return promoPos().length}
+function promoBuildDots(){const n=promoCount(),d=$('promoDots');d.innerHTML=n>1?Array.from({length:n},(_,i)=>`<button type="button" class="${i===promoIdx?'on':''}" data-dot="${i}" aria-label="الموضع ${i+1}"></button>`).join(''):'';
+  document.querySelectorAll('.pr-arrow').forEach(a=>a.hidden=n<2)}
+addEventListener('resize',()=>{clearTimeout(window.__prR);window.__prR=setTimeout(()=>{promoBuildDots();promoGo(Math.min(promoIdx,promoCount()-1),false)},150)});
+function promoDots(i){document.querySelectorAll('#promoDots [data-dot]').forEach((d,j)=>d.classList.toggle('on',j===i))}
+function promoNext(d=1){promoGo(promoIdx+d)}
+function promoStart(){clearInterval(promoTimer);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  promoTimer=setInterval(()=>{if(!promoHover&&!document.hidden&&promoCount()>1)promoNext(1)},5000)}
+$('promoDots').addEventListener('click',e=>{const b=e.target.closest('[data-dot]');if(b){promoGo(+b.dataset.dot);promoStart()}});
+$('promoNext').addEventListener('click',()=>{promoNext(1);promoStart()});
+$('promoPrev').addEventListener('click',()=>{promoNext(-1);promoStart()});
+['mouseenter','focusin'].forEach(ev=>$('promo').addEventListener(ev,()=>promoHover=true));
+['mouseleave','focusout'].forEach(ev=>$('promo').addEventListener(ev,()=>promoHover=false));
+$('promo').addEventListener('scroll',()=>{clearTimeout(window.__prS);window.__prS=setTimeout(()=>{const p=$('promo'),n=promoCount(),x=Math.abs(p.scrollLeft);
+  let best=0,bd=1e9;promoPos().forEach((o,j)=>{const d=Math.abs(o-x);if(d<bd){bd=d;best=j}});promoIdx=best;promoDots(best)},80)},{passive:true});
+// السحب بالفأرة في الكمبيوتر
+(()=>{const p=$('promo');let down=false,sx=0,sl=0,moved=false;
+  p.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;moved=false;sx=e.clientX;sl=p.scrollLeft;p.style.scrollSnapType='none'});
+  addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx;if(Math.abs(dx)>5)moved=true;p.scrollLeft=sl-dx});
+  addEventListener('pointerup',()=>{if(!down)return;down=false;p.style.scrollSnapType='';promoStart()});
+  p.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
+  p.addEventListener('dragstart',e=>e.preventDefault());})();
+/* ===== V0.39.1: مشغّل الفيديو داخل المنصة — لا يخرج أي فيديو خارج المنصة ===== */
+const LEGACY_MEDIA_ROOT='https://raw.githubusercontent.com/gido70/Championship-Mansour-Bin-Zaid-Cup--2026/main/assets/';
+function mediaUrl(v){const r=String(v||'');return r.startsWith(LEGACY_MEDIA_ROOT)?'https://cdn.jsdelivr.net/gh/gido70/Championship-Mansour-Bin-Zaid-Cup--2026@main/assets/'+r.slice(LEGACY_MEDIA_ROOT.length):r}
+function ytId(u){const m=String(u||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([a-zA-Z0-9_-]{6,})/);return m?m[1]:null}
+function vThumb(u,th){if(th)return mediaUrl(th);const y=ytId(u);return y?`https://i.ytimg.com/vi/${y}/hqdefault.jpg`:''}
+function openPlayer(url,title,orient){
+  if(!url)return;let el=$('vPlayer');
+  if(!el){el=document.createElement('div');el.id='vPlayer';el.className='vp';el.innerHTML=`<div class="vp-card" role="dialog" aria-modal="true" aria-labelledby="vpTitle"><div class="vp-head"><button type="button" class="vp-back" id="vpBack">→ رجوع</button><b id="vpTitle"></b><a class="vp-home" id="vpHome">الرئيسية</a></div><div class="vp-frame" id="vpFrame"></div><a class="vp-ext" id="vpExt" target="_blank" rel="noopener"></a></div>`;document.body.appendChild(el);
+    $('vpBack').onclick=()=>history.state?.vp?history.back():closePlayer();
+    el.addEventListener('click',e=>{if(e.target===el)$('vpBack').click()});
+    $('vpHome').onclick=e=>{e.preventDefault();closePlayer();show('home')}}
+  const y=ytId(url),src=mediaUrl(url),f=$('vpFrame');
+  f.className='vp-frame'+(orient==='portrait'?' portrait':orient==='square'?' square':'');
+  const isFile=/\.(mp4|webm|mov|m4v|ogv|ogg)(\?|#|$)/i.test(src)||/\/storage\/v1\/object\//.test(src);
+  f.innerHTML=!y&&!isFile?`<div class="vp-msg"><p>هذا الرابط لا يمكن تشغيله داخل المنصة (قناة أو صفحة خارجية).</p><a class="btn btn-gold" href="${esc(src)}" target="_blank" rel="noopener">فتح الرابط ↗</a></div>`:y?`<iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(title||'فيديو')}"></iframe>`
+    :`<video src="${esc(src)}" controls autoplay playsinline preload="metadata"></video>`;
+  $('vpTitle').textContent=title||'فيديو';
+  const ex=$('vpExt');ex.href=y?`https://www.youtube.com/watch?v=${y}`:src;ex.textContent=y?'فتح في يوتيوب ↗':'';ex.hidden=!y;
+  el.hidden=false;document.body.style.overflow='hidden';
+  if(!history.state?.vp)history.pushState({...(history.state||{}),vp:1},'');
+}
+function closePlayer(){const el=$('vPlayer');if(!el||el.hidden)return;$('vpFrame').innerHTML='';el.hidden=true;document.body.style.overflow=''}
+addEventListener('popstate',()=>{if(!history.state?.vp)closePlayer()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('vPlayer')&&!$('vPlayer').hidden)$('vpBack').click()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(!b)return;e.preventDefault();e.stopPropagation();openPlayer(b.dataset.play,b.dataset.ptitle,b.dataset.orient)},true);
 let deferred=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
 async function install(){if(deferred){deferred.prompt();try{await deferred.userChoice}catch(_){}deferred=null}else $('iosModal').classList.add('on')}
 $('installBtn').addEventListener('click',install);

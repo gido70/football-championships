@@ -1059,15 +1059,18 @@ async function init(){
     }catch(e){return url;}
   }
 
-  if(m.stream_url){
-    if(document.getElementById('floatBack'))document.getElementById('floatBack').href=scopeUrl('tournament.html?id='+(m.tournament_id||''));
-  document.getElementById('streamWrap').innerHTML=`<div class="video-embed-wrap" id="videoEmbedBox">
-      <iframe src="${youtubeEmbed(m.stream_url)}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>
-      <button class="video-fs-btn" onclick="toggleVideoFullscreen()" title="ملء الشاشة">⛶</button>
-    </div>`;
-  }else if(m.highlight_video_url){
+  // V0.39.1: يوتيوب داخل إطار، والفيديو المرفوع يُشغَّل داخل الصفحة (لا تنزيل ولا خروج من المنصة)
+  function videoInner(url){
+    const y=String(url||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([a-zA-Z0-9_-]{6,})/);
+    if(y)return `<iframe src="https://www.youtube.com/embed/${y[1]}?rel=0&playsinline=1" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+    if(/\.(mp4|webm|mov|m4v|ogv|ogg)(\?|#|$)/i.test(url)||/\/storage\/v1\/object\//.test(url))return `<video src="${url}" controls playsinline preload="metadata" style="position:absolute;inset:0;width:100%;height:100%;background:#000"></video>`;
+    return `<iframe src="${youtubeEmbed(url)}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+  }
+  const vidUrl=m.stream_url||m.highlight_video_url;
+  if(vidUrl){
+    if(m.stream_url&&document.getElementById('floatBack'))document.getElementById('floatBack').href=scopeUrl('tournament.html?id='+(m.tournament_id||''));
     document.getElementById('streamWrap').innerHTML=`<div class="video-embed-wrap" id="videoEmbedBox">
-      <iframe src="${youtubeEmbed(m.highlight_video_url)}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+      ${videoInner(vidUrl)}
       <button class="video-fs-btn" onclick="toggleVideoFullscreen()" title="ملء الشاشة">⛶</button>
     </div>`;
   }
