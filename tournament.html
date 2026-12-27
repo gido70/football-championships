@@ -1216,12 +1216,12 @@ const LEGACY_MEDIA_ROOT='https://raw.githubusercontent.com/gido70/Championship-M
 function mediaUrl(v){const r=String(v||'');return r.startsWith(LEGACY_MEDIA_ROOT)?'https://cdn.jsdelivr.net/gh/gido70/Championship-Mansour-Bin-Zaid-Cup--2026@main/assets/'+r.slice(LEGACY_MEDIA_ROOT.length):r}
 function ytId(u){const m=String(u||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([a-zA-Z0-9_-]{6,})/);return m?m[1]:null}
 function vThumb(u,th){if(th)return mediaUrl(th);const y=ytId(u);return y?`https://i.ytimg.com/vi/${y}/hqdefault.jpg`:''}
-function openPlayer(url,title,orient){
+function openVideo(url,title,orient){
   if(!url)return;let el=$('vPlayer');
   if(!el){el=document.createElement('div');el.id='vPlayer';el.className='vp';el.innerHTML=`<div class="vp-card" role="dialog" aria-modal="true" aria-labelledby="vpTitle"><div class="vp-head"><button type="button" class="vp-back" id="vpBack">→ رجوع</button><b id="vpTitle"></b><a class="vp-home" id="vpHome">الرئيسية</a></div><div class="vp-frame" id="vpFrame"></div><a class="vp-ext" id="vpExt" target="_blank" rel="noopener"></a></div>`;document.body.appendChild(el);
-    $('vpBack').onclick=()=>history.state?.vp?history.back():closePlayer();
+    $('vpBack').onclick=()=>history.state?.vp?history.back():closeVideo();
     el.addEventListener('click',e=>{if(e.target===el)$('vpBack').click()});
-    $('vpHome').onclick=e=>{e.preventDefault();closePlayer();show('home')}}
+    $('vpHome').onclick=e=>{e.preventDefault();closeVideo();show('home')}}
   const y=ytId(url),src=mediaUrl(url),f=$('vpFrame');
   f.className='vp-frame'+(orient==='portrait'?' portrait':orient==='square'?' square':'');
   const isFile=/\.(mp4|webm|mov|m4v|ogv|ogg)(\?|#|$)/i.test(src)||/\/storage\/v1\/object\//.test(src);
@@ -1232,10 +1232,10 @@ function openPlayer(url,title,orient){
   el.hidden=false;document.body.style.overflow='hidden';
   if(!history.state?.vp)history.pushState({...(history.state||{}),vp:1},'');
 }
-function closePlayer(){const el=$('vPlayer');if(!el||el.hidden)return;$('vpFrame').innerHTML='';el.hidden=true;document.body.style.overflow=''}
-addEventListener('popstate',()=>{if(!history.state?.vp)closePlayer()});
+function closeVideo(){const el=$('vPlayer');if(!el||el.hidden)return;$('vpFrame').innerHTML='';el.hidden=true;document.body.style.overflow=''}
+addEventListener('popstate',()=>{if(!history.state?.vp)closeVideo()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('vPlayer')&&!$('vPlayer').hidden)$('vpBack').click()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(!b)return;e.preventDefault();e.stopPropagation();openPlayer(b.dataset.play,b.dataset.ptitle,b.dataset.orient)},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(!b)return;e.preventDefault();e.stopPropagation();openVideo(b.dataset.play,b.dataset.ptitle,b.dataset.orient)},true);
 let deferred=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
 async function install(){if(deferred){deferred.prompt();try{await deferred.userChoice}catch(_){}deferred=null}else $('iosModal').classList.add('on')}
 $('installBtn').addEventListener('click',install);
