@@ -1013,7 +1013,7 @@ function drawHome(){
   // V0.45.2: لوحة الأبطال عند انتهاء النهائي (البطل، الوصيف، الثالث) — تُحسب من النتيجة وركلات الترجيح
   { const fin=MATCHES.find(m=>m.round_name==='final'&&m.status==='completed'),trd=MATCHES.find(m=>m.round_name==='third_place'&&m.status==='completed');
     const win=m=>{if(!m)return [null,null];const hs=m.home_score??0,as=m.away_score??0,hp=m.home_penalties??-1,ap=m.away_penalties??-1;const h=hs>as||(hs===as&&hp>ap);return h?[m.home_team_id,m.away_team_id]:[m.away_team_id,m.home_team_id]};
-    let box=$('champSlot');if(!box){box=document.createElement('div');box.id='champSlot';const hs=$('heroSlot');hs.parentNode.insertBefore(box,hs.closest('.home-top')||hs)}
+    let box=$('champSlot');if(!box){box=document.createElement('div');box.id='champSlot';const hs=$('heroSlot'),anchor=hs.closest('.home-top')||hs;anchor.parentNode.insertBefore(box,anchor)}
     if(fin){const [c,r]=win(fin),[th]=win(trd);const t=id=>TEAMS[id];
       box.innerHTML=`<div class="card champ"><div class="ch-cup">🏆</div><div class="ch-t"><small>بطل ${esc(T?(T.name_ar||T.name):'البطولة')}</small><b>${esc(teamName(t(c))||'')}</b></div><span class="badge crest-slot ch-crest">${crestSVG(t(c))}</span>
         <div class="ch-rest"><span>🥈 ${esc(teamName(t(r))||'')}</span>${th?`<span>🥉 ${esc(teamName(t(th))||'')}</span>`:''}</div></div>`}else box.innerHTML='';}
