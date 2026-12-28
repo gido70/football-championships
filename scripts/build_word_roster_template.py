@@ -38,11 +38,17 @@ TEXT = "12263A"
 MUTED = "5E7184"
 
 
-def set_run_font(run, size=10.5, bold=False, color=TEXT):
-    run.font.name = "Arial"
-    run._element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:ascii"), "Arial")
-    run._element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:hAnsi"), "Arial")
-    run._element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:cs"), "Arial")
+def set_run_font(run, size=10.5, bold=False, color=TEXT, font="Amiri"):
+    # V5: الخط الأميري للعناوين والتسميات والقيم (سياسة المالك). إن لم يكن مثبتًا يستبدله Word تلقائيًا.
+    run.font.name = font
+    run._element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:ascii"), font)
+    run._element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:hAnsi"), font)
+    run._element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:cs"), font)
+    szcs = OxmlElement("w:szCs")
+    szcs.set(qn("w:val"), str(int(size * 2)))
+    run._element.get_or_add_rPr().append(szcs)
+    if bold:
+        run._element.get_or_add_rPr().append(OxmlElement("w:bCs"))
     run.font.size = Pt(size)
     run.bold = bold
     run.font.color.rgb = RGBColor.from_string(color)
@@ -132,7 +138,7 @@ def label_cell(cell, text):
     set_cell_shading(cell, NAVY)
     cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
     r = p.add_run(text)
-    set_run_font(r, size=9.5, bold=True, color="FFFFFF")
+    set_run_font(r, size=11.5, bold=True, color="FFFFFF")
 
 
 def field_cell(cell, tag):
@@ -144,7 +150,7 @@ def field_cell(cell, tag):
     set_cell_shading(cell, "FFFFFF")
     cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
     r = p.add_run("{{" + tag + "}}")
-    set_run_font(r, size=10.5, color=TEXT)
+    set_run_font(r, size=12, color=TEXT)
 
 
 def title_row(table, text):
@@ -153,7 +159,7 @@ def title_row(table, text):
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     set_cell_shading(merged, NAVY_DARK)
     r = p.add_run(text)
-    set_run_font(r, size=11, bold=True, color="FFFFFF")
+    set_run_font(r, size=13, bold=True, color="FFFFFF")
 
 
 def extract_placeholders(source):
@@ -161,7 +167,7 @@ def extract_placeholders(source):
         return zf.read("word/media/image1.png"), zf.read("word/media/image2.png")
 
 
-def add_picture_box(cell, label, image_bytes, tag, private=False):
+def add_picture_box(cell, label, image_bytes, tag, private=False, small=False):
     clear_cell(cell)
     set_cell_shading(cell, PALE_GOLD if private else PALE_BLUE)
     cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
@@ -169,19 +175,19 @@ def add_picture_box(cell, label, image_bytes, tag, private=False):
     label_p = cell.paragraphs[0]
     label_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     label_r = label_p.add_run(label)
-    set_run_font(label_r, size=9.5, bold=True, color=NAVY_DARK)
+    set_run_font(label_r, size=11, bold=True, color=NAVY_DARK)
 
     pic_p = cell.add_paragraph()
     set_paragraph_rtl(pic_p, WD_ALIGN_PARAGRAPH.CENTER)
     pic_r = pic_p.add_run()
-    inline = pic_r.add_picture(io.BytesIO(image_bytes), width=Inches(1.55))._inline
+    inline = pic_r.add_picture(io.BytesIO(image_bytes), width=Inches(1.0 if small else 1.55))._inline
     inline.docPr.set("name", tag)
     inline.docPr.set("descr", tag)
 
     hint_p = cell.add_paragraph()
     set_paragraph_rtl(hint_p, WD_ALIGN_PARAGRAPH.CENTER)
-    hint_r = hint_p.add_run("اضغط على رمز الصورة لاختيارها في Word على الكمبيوتر")
-    set_run_font(hint_r, size=7.5, color=MUTED)
+    hint_r = hint_p.add_run("اضغط رمز الصورة لاختيارها")
+    set_run_font(hint_r, size=9, color=MUTED)
 
 
 def configure_document_defaults(doc):
@@ -199,15 +205,15 @@ def configure_document_defaults(doc):
         sectpr.append(OxmlElement("w:rtlGutter"))
 
     normal = doc.styles["Normal"]
-    normal.font.name = "Arial"
-    normal.font.size = Pt(10.5)
+    normal.font.name = "Amiri"
+    normal.font.size = Pt(12)
     rpr = normal.element.get_or_add_rPr()
-    rpr.get_or_add_rFonts().set(qn("w:ascii"), "Arial")
-    rpr.get_or_add_rFonts().set(qn("w:hAnsi"), "Arial")
-    rpr.get_or_add_rFonts().set(qn("w:cs"), "Arial")
+    rpr.get_or_add_rFonts().set(qn("w:ascii"), "Amiri")
+    rpr.get_or_add_rFonts().set(qn("w:hAnsi"), "Amiri")
+    rpr.get_or_add_rFonts().set(qn("w:cs"), "Amiri")
 
     title = doc.styles["Title"]
-    title.font.name = "Arial"
+    title.font.name = "Amiri"
     title.font.color.rgb = RGBColor(0, 0, 0)
     title_ppr = title.element.get_or_add_pPr()
     title_border = title_ppr.find(qn("w:pBdr"))
@@ -218,38 +224,39 @@ def configure_document_defaults(doc):
 def add_intro(doc):
     p = doc.add_paragraph()
     set_paragraph_rtl(p, WD_ALIGN_PARAGRAPH.CENTER, after=2)
-    r = p.add_run("نموذج بيانات فريق البطولة")
-    set_run_font(r, size=18, bold=True, color="000000")
+    r = p.add_run("كأس منصور بن زايد 2027 — نموذج قائمة الفريق")
+    set_run_font(r, size=20, bold=True, color=NAVY_DARK)
     p.style = doc.styles["Title"]
 
     p = doc.add_paragraph()
     set_paragraph_rtl(p, WD_ALIGN_PARAGRAPH.CENTER, after=6)
-    r = p.add_run("قائمة اللاعبين والصور")
-    set_run_font(r, size=11, bold=True, color=NAVY)
+    r = p.add_run("يملؤه إداري الفريق ويرسله إلى إدارة البطولة — حتى 18 لاعبًا")
+    set_run_font(r, size=12, bold=True, color=NAVY)
 
     # Keep the instructions inside the same visual width as the form instead
     # of allowing one long line to stretch across the page. Two clear rows are
     # easier for non-technical administrators to scan.
-    instructions = doc.add_table(rows=2, cols=1)
+    instructions = doc.add_table(rows=3, cols=1)
     instructions.alignment = WD_TABLE_ALIGNMENT.CENTER
     instructions.autofit = False
     instructions.columns[0].width = Cm(17.6)
     make_table_rtl(instructions)
     set_table_borders(instructions, color=LIGHT_BORDER, size="5")
     instruction_rows = (
-        "١. اضغط داخل الخانة واكتب البيانات. لإضافة الصورة الشخصية، اضغط رمز الصورة واخترها من جهازك.",
-        "٢. الصورة الشخصية تُحفظ بعد المراجعة. صورة الهوية أو الجواز تبقى داخل Word وملف PDF الخاص، ولا تُحفظ في قاعدة البيانات.",
+        "١. افتح الملف في برنامج Word على الكمبيوتر، واضغط داخل كل خانة واكتب. للصورة: اضغط رمز الصورة واخترها من جهازك.",
+        "٢. الاسم الأول ثم اسم العائلة، ورقم القميص من 1 إلى 99 دون تكرار، واختر المركز من القائمة. اترك خانات اللاعبين الزائدة فارغة.",
+        "٣. الصورة الشخصية تظهر للجمهور بعد اعتماد الإدارة. صورة الهوية أو الجواز خاصة: لا يراها إلا مسؤول البطولة، ولا تظهر للجمهور أبدًا.",
     )
     for index, text in enumerate(instruction_rows):
         cell = instructions.cell(index, 0)
         cell.width = Cm(17.6)
         cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
         set_cell_margins(cell, top=85, start=130, bottom=85, end=130)
-        set_cell_shading(cell, "F7FAFC" if index == 0 else PALE_GOLD)
+        set_cell_shading(cell, PALE_GOLD if index == 2 else "F7FAFC")
         p = clear_cell(cell)
         set_paragraph_rtl(p, WD_ALIGN_PARAGRAPH.RIGHT)
         r = p.add_run(text)
-        set_run_font(r, size=10.5, bold=True if index == 0 else False, color=TEXT)
+        set_run_font(r, size=11.5, bold=index == 0, color=TEXT)
 
     spacer = doc.add_paragraph()
     spacer.paragraph_format.space_after = Pt(3)
@@ -268,7 +275,7 @@ def add_team_table(doc):
             cell.width = widths[i]
             set_cell_margins(cell)
 
-    title_row(table, "بيانات الفريق")
+    title_row(table, "بيانات الفريق والإداري والمدرب")
     label_cell(table.cell(1, 0), "اسم الفريق")
     team_field = table.cell(1, 1).merge(table.cell(1, 3))
     field_cell(team_field, "TEAM_NAME")
@@ -282,6 +289,27 @@ def add_team_table(doc):
     field_cell(table.cell(3, 1), "COACH_NAME")
     label_cell(table.cell(3, 2), "الجنسية")
     field_cell(table.cell(3, 3), "COACH_NATION")
+    return table
+
+
+def add_staff_photos(doc, public_image, private_image):
+    table = doc.add_table(rows=3, cols=4)
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.autofit = False
+    make_table_rtl(table)
+    set_table_borders(table)
+    for row in table.rows:
+        prevent_row_split(row)
+        for cell in row.cells:
+            cell.width = Cm(4.4)
+            set_cell_margins(cell, top=60, bottom=60)
+    title_row(table, "صور الإداري والمدرب")
+    label_cell(table.cell(1, 0).merge(table.cell(1, 1)), "مسؤول الفريق")
+    label_cell(table.cell(1, 2).merge(table.cell(1, 3)), "المدرب")
+    add_picture_box(table.cell(2, 0), "الصورة الشخصية", public_image, "ADMIN_PUBLIC", small=True)
+    add_picture_box(table.cell(2, 1), "الهوية (خاصة)", private_image, "ADMIN_PRIVATE", private=True, small=True)
+    add_picture_box(table.cell(2, 2), "الصورة الشخصية", public_image, "COACH_PUBLIC", small=True)
+    add_picture_box(table.cell(2, 3), "الهوية (خاصة)", private_image, "COACH_PRIVATE", private=True, small=True)
 
 
 def add_player_table(doc, number, public_image, private_image):
@@ -310,9 +338,9 @@ def add_player_table(doc, number, public_image, private_image):
     label_cell(table.cell(2, 2), "الجنسية")
     field_cell(table.cell(2, 3), f"P{pnum}_NATION")
 
-    label_cell(table.cell(3, 0), "حارس مرمى؟")
-    goalkeeper_field = table.cell(3, 1).merge(table.cell(3, 3))
-    field_cell(goalkeeper_field, f"P{pnum}_GK")
+    label_cell(table.cell(3, 0), "المركز")
+    position_field = table.cell(3, 1).merge(table.cell(3, 3))
+    field_cell(position_field, f"P{pnum}_POS")
 
     public_cell = table.cell(4, 0).merge(table.cell(4, 1))
     private_cell = table.cell(4, 2).merge(table.cell(4, 3))
@@ -347,8 +375,8 @@ def content_prompt(tag):
         return "اكتب رقمًا من 1 إلى 99 مثل 3 أو 11"
     if tag.endswith("_NATION"):
         return "اكتب الجنسية"
-    if tag.endswith("_GK"):
-        return "اختر نعم للحارس فقط، وإلا اتركها فارغة ▼"
+    if tag.endswith("_POS"):
+        return "اختر المركز ▼"
     return "اكتب هنا"
 
 
@@ -370,11 +398,12 @@ def arabic_alias(tag):
             "LAST_NAME": "اسم العائلة",
             "NUMBER": "رقم القميص",
             "NATION": "الجنسية",
-            "GK": "حارس مرمى",
+            "POS": "المركز",
         }
         return f"اللاعب {m.group(1)} - {labels.get(m.group(2), m.group(2))}"
-    if tag.startswith("PLAYER_"):
-        return "صورة اللاعب" if tag.endswith("_PUBLIC") else "صورة الهوية الخاصة"
+    if tag.startswith(("PLAYER_", "ADMIN_", "COACH_")):
+        who = "الإداري" if tag.startswith("ADMIN_") else "المدرب" if tag.startswith("COACH_") else "اللاعب"
+        return f"صورة {who}" if tag.endswith("_PUBLIC") else f"هوية {who} (خاصة)"
     return tag
 
 
@@ -416,11 +445,14 @@ def wrap_text_controls(root):
         sdtpr = etree.SubElement(sdt, f"{{{W}}}sdtPr")
         add_common_sdt_props(sdtpr, tag)
 
-        if tag.endswith("_GK"):
+        if tag.endswith("_POS"):
             dd = etree.SubElement(sdtpr, f"{{{W}}}dropDownList")
             for display, value in (
-                ("اختر نعم للحارس فقط، وإلا اتركها فارغة ▼", ""),
-                ("نعم — حارس مرمى", "نعم"),
+                ("اختر المركز ▼", ""),
+                ("حارس مرمى", "حارس مرمى"),
+                ("مدافع", "مدافع"),
+                ("وسط", "وسط"),
+                ("مهاجم", "مهاجم"),
             ):
                 item = etree.SubElement(dd, f"{{{W}}}listItem")
                 item.set(f"{{{W}}}displayText", display)
@@ -444,7 +476,7 @@ def wrap_picture_controls(root):
         if docpr is None:
             continue
         tag = docpr.get("name", "")
-        if not re.fullmatch(r"PLAYER_\d{2}_(PUBLIC|PRIVATE)", tag):
+        if not re.fullmatch(r"(PLAYER_\d{2}|ADMIN|COACH)_(PUBLIC|PRIVATE)", tag):
             continue
         run = inline
         while run is not None and run.tag != f"{{{W}}}r":
@@ -536,16 +568,17 @@ def build(source, output):
     configure_document_defaults(doc)
     add_intro(doc)
     add_team_table(doc)
-
     spacer = doc.add_paragraph()
     spacer.paragraph_format.space_after = Pt(4)
-    add_player_table(doc, 1, public_image, private_image)
+    add_staff_photos(doc, public_image, private_image)
     doc.add_page_break()
 
-    for number in range(2, 16):
+    # V5: حتى 18 لاعبًا (أعلى عدد في نسخة 2026 كان 17)، لاعبان في كل صفحة
+    PLAYERS = 18
+    for number in range(1, PLAYERS + 1):
         add_player_table(doc, number, public_image, private_image)
-        if number < 15:
-            if number % 2 == 1:
+        if number < PLAYERS:
+            if number % 2 == 0:
                 doc.add_page_break()
             else:
                 spacer = doc.add_paragraph()
