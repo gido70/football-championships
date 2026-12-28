@@ -1125,8 +1125,8 @@ function drawTeams(){const g=standings(),keys=Object.keys(g).sort();$('teamsCoun
   $('teamsBody').innerHTML=keys.map(k=>`${keys.length>1?`<div class="grp-h">المجموعة ${esc(k)} <span>${g[k].length} فرق</span></div>`:''}<div class="tgrid">${g[k].map(card).join('')}</div>`).join('')||'<div class="card empty-c">تظهر الفرق بعد إضافتها</div>'}
 let curTeam=null;
 async function loadPlayers(teamId){if(PLAYERS[teamId])return PLAYERS[teamId];
-  const {data}=await sb.from('players').select('id,team_id,name,full_name_ar,shirt_number,number,photo_url,image,jersey_photo_url,position,nationality,is_goalkeeper,is_injured,injury_note,is_active,role').eq('team_id',teamId);
-  PLAYERS[teamId]=(data||[]).filter(p=>p.is_active!==false&&!['coach','manager','staff'].includes(String(p.role||'').toLowerCase())).sort((a,b)=>(+pNum(a)||999)-(+pNum(b)||999));
+  const {data}=await sb.from('players').select('id,team_id,name,full_name_ar,shirt_number,number,photo_url,image,jersey_photo_url,position,nationality,is_goalkeeper,is_injured,injury_note,is_active,role,submission_status').eq('team_id',teamId);
+  PLAYERS[teamId]=(data||[]).filter(p=>p.is_active!==false&&!['pending','rejected'].includes(p.submission_status)&&!['coach','manager','staff'].includes(String(p.role||'').toLowerCase())).sort((a,b)=>(+pNum(a)||999)-(+pNum(b)||999));
   PLAYERS[teamId].forEach(p=>PLAYER_BY_ID[p.id]=Object.assign(PLAYER_BY_ID[p.id]||{},p));return PLAYERS[teamId]}
 function playerStats(p){const g=GOALS.filter(e=>e.player_id===p.id&&e.event_subtype!=='own_goal').length;const y=CARDS.filter(e=>e.player_id===p.id&&e.event_type==='yellow_card').length;const r=CARDS.filter(e=>e.player_id===p.id&&e.event_type==='red_card').length;
   const motm=MATCHES.filter(m=>m.player_of_match_id===p.id).length;const played=MATCHES.filter(m=>m.status==='completed'&&(m.home_team_id===p.team_id||m.away_team_id===p.team_id)).length;return {g,y,r,motm,played,inj:p.is_injured?1:0}}

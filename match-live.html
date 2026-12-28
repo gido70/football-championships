@@ -548,7 +548,7 @@ async function renderVote(){
   // نعرض قائمة الفريقين مع مرشح فريق وبحث حتى لا تظهر عشرات الأسماء دفعة واحدة.
   const [{data:lineups},{data:squad,error:squadError}]=await Promise.all([
     sb.from('match_lineups').select('player_id,is_starting').eq('match_id',MID),
-    sb.from('players').select('id,name,full_name_ar,number,jersey_photo_url,team_id').in('team_id',[cur.home_team_id,cur.away_team_id])
+    sb.from('players').select('id,name,full_name_ar,number,jersey_photo_url,team_id').in('team_id',[cur.home_team_id,cur.away_team_id]).eq('is_active',true).or('submission_status.eq.approved,submission_status.is.null')
   ]);
   if(squadError)throw squadError;
   const participantIds=new Set((lineups||[]).map(l=>l.player_id).filter(Boolean));
@@ -1310,7 +1310,7 @@ async function loadLineups(m,ht,at,hColor,aColor){
   </div>`;
 
   if(!data||!data.length){
-    const fp=async(tid)=>{const {data:p}=await sb.from('players').select('id,name,full_name_ar,number,jersey_photo_url,is_goalkeeper,is_injured,team_id').eq('team_id',tid).order('is_goalkeeper',{ascending:false}).order('number');return p||[];};
+    const fp=async(tid)=>{const {data:p}=await sb.from('players').select('id,name,full_name_ar,number,jersey_photo_url,is_goalkeeper,is_injured,team_id').eq('team_id',tid).eq('is_active',true).or('submission_status.eq.approved,submission_status.is.null').order('is_goalkeeper',{ascending:false}).order('number');return p||[];};
     const [hp,ap]=await Promise.all([fp(m.home_team_id),fp(m.away_team_id)]);
     if(!hp.length&&!ap.length&&!hSt.submitted_by_name&&!aSt.submitted_by_name){wrap.innerHTML='<div class="empty"><span>👥</span><p>لم تُسجَّل بيانات الفريقين بعد</p></div>';return;}
     wrap.innerHTML=`<div style="font-size:11px;text-align:center;color:#9C9A8D;padding:8px 0 4px">قائمة لاعبي الفريقين</div>
