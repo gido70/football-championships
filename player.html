@@ -107,7 +107,7 @@ function eventLabel(e){
 }
 async function init(){
   if(!PID){document.getElementById('loading').textContent='معرّف اللاعب غير موجود';return;}
-  const playerRes=await sb.from('players').select('*').eq('id',PID).single();
+  const playerRes=await sb.from('players').select('id,tournament_id,team_id,full_name_ar,full_name_en,shirt_number,position,nationality,is_active,created_at,updated_at,photo_url,name,number,image,role,goals,yellow_cards,red_cards,is_injured,injury_note,jersey_photo_url,is_goalkeeper,submission_status,suspended_matches_remaining,external_source,external_player_id').eq('id',PID).single();
   const p=playerRes.data;
   if(!p){document.getElementById('loading').textContent='تعذر العثور على اللاعب';return;}
   const requests=[

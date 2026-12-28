@@ -630,7 +630,7 @@ async function submitAccessCode(){
   const msgEl=document.getElementById('accessGateMsg');
   if(!code){msgEl.textContent='اكتب الرمز أولاً';return;}
   msgEl.style.color='#8fa3c0';msgEl.textContent='⏳ جاري التحقق...';
-  const {data}=await sb.from('viewer_access_codes').select('id').eq('tournament_id',TID).eq('code',code).maybeSingle();
+  const {data:okc}=await sb.rpc('check_viewer_code',{p_tournament:TID,p_code:code});const data=okc===true?{ok:1}:null;
   if(data){
     localStorage.setItem('tourAccess_'+TID,'1');
     document.getElementById('accessGateOverlay').style.display='none';

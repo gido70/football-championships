@@ -106,9 +106,11 @@ async function changeTournament(){TOUR_ID=document.getElementById('tournamentSel
 async function loadTeam(){
   const id=document.getElementById('teamSel').value;
   if(!id){document.getElementById('content').innerHTML='';return;}
-  const {data:team}=await sb.from('teams').select('*').eq('id',id).single();
+  const {data:team}=await sb.from('teams').select('id,tournament_id,name_ar,name_en,short_name,team_code,logo_url,country,city,group_code,sort_order,is_active,created_at,updated_at,primary_color,secondary_color,shirt_style,name,code,color,logo,manager_name,manager_nationality,manager_image,coach_name,coach_nationality,coach_image,group_id,group_seed,submitted_by_name,coach_status,admin_nationality,admin_photo_url,coach_photo_url,team_emoji,team_photo_url,external_source,external_team_id').eq('id',id).single();
+  {const {data:tp}=await sb.rpc('admin_team_private',{p_team:id});if(team&&tp)Object.assign(team,tp);}
   CUR=team;
-  const {data:players}=await sb.from('players').select('*').eq('team_id',id).order('is_goalkeeper',{ascending:false});
+  const {data:players}=await sb.from('players').select('id,tournament_id,team_id,full_name_ar,full_name_en,shirt_number,position,nationality,is_active,created_at,updated_at,photo_url,name,number,image,role,goals,yellow_cards,red_cards,is_injured,injury_note,jersey_photo_url,is_goalkeeper,submission_status,suspended_matches_remaining,external_source,external_player_id').eq('team_id',id).order('is_goalkeeper',{ascending:false});
+  {const {data:pp}=await sb.rpc('admin_players_private',{p_team:id});const M=new Map((pp||[]).map(x=>[x.id,x]));(players||[]).forEach(p=>Object.assign(p,M.get(p.id)||{}));}
 
   const link=location.origin+location.pathname.replace('team-submissions-review.html','team-submit.html')+'?token='+team.submit_token;
 

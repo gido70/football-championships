@@ -977,7 +977,7 @@ async function loadMatchTicker(m){
 
 async function init(){
   if(!MID){document.body.innerHTML='<div class="empty"><span>⚠️</span><p>لم يتم تحديد المباراة</p></div>';return;}
-  const {data:m,error}=await sb.from('matches').select('*,ht:teams!matches_home_team_id_fkey(*),at:teams!matches_away_team_id_fkey(*)').eq('id',MID).single();
+  const {data:m,error}=await sb.from('matches').select('*,ht:teams!matches_home_team_id_fkey(id,tournament_id,name_ar,name_en,short_name,team_code,logo_url,country,city,group_code,sort_order,is_active,created_at,updated_at,primary_color,secondary_color,shirt_style,name,code,color,logo,manager_name,manager_nationality,manager_image,coach_name,coach_nationality,coach_image,group_id,group_seed,submitted_by_name,coach_status,admin_nationality,admin_photo_url,coach_photo_url,team_emoji,team_photo_url,external_source,external_team_id),at:teams!matches_away_team_id_fkey(id,tournament_id,name_ar,name_en,short_name,team_code,logo_url,country,city,group_code,sort_order,is_active,created_at,updated_at,primary_color,secondary_color,shirt_style,name,code,color,logo,manager_name,manager_nationality,manager_image,coach_name,coach_nationality,coach_image,group_id,group_seed,submitted_by_name,coach_status,admin_nationality,admin_photo_url,coach_photo_url,team_emoji,team_photo_url,external_source,external_team_id)').eq('id',MID).single();
   if(error||!m){document.body.innerHTML='<div class="empty"><span>⚠️</span><p>تعذر تحميل بيانات المباراة</p></div>';return;}
   cur=m;
 

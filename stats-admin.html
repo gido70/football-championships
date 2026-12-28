@@ -895,7 +895,7 @@ async function exportFullReport(){
     XLSX.utils.book_append_sheet(wb,sheetFromRows(Object.values(varByTeam).sort((a,b)=>b['مرات الاستخدام']-a['مرات الاستخدام']),['الفريق','مرات الاستخدام','احتُسب لصالحه','أُلغي ضده','تأكيد الحكم']),'VAR حسب الفريق');
   }
 
-  const {data:allPlayersFull}=await sb.from('players').select('*,teams!inner(name,name_ar,tournament_id)').eq('teams.tournament_id',TID);
+  const {data:allPlayersFull}=await sb.from('players').select('id,tournament_id,team_id,full_name_ar,full_name_en,shirt_number,position,nationality,is_active,created_at,updated_at,photo_url,name,number,image,role,goals,yellow_cards,red_cards,is_injured,injury_note,jersey_photo_url,is_goalkeeper,submission_status,suspended_matches_remaining,external_source,external_player_id,teams!inner(name,name_ar,tournament_id)').eq('teams.tournament_id',TID);
   const natCounts={};
   (allPlayersFull||[]).forEach(p=>{const n=(p.nationality||'').trim();if(!n)return;natCounts[n]=(natCounts[n]||0)+1;});
   const natRows=Object.entries(natCounts).sort((a,b)=>b[1]-a[1]).map(([nat,c],i)=>({الترتيب:i+1,الجنسية:nat,'عدد اللاعبين':c}));
@@ -961,7 +961,7 @@ async function exportFullReportWord(){
   const varTypeLabels={penalty:'ضربة جزاء',goal:'هدف',red_card:'بطاقة حمراء',other:'أخرى'};
   const varLabels={awarded:'✅ تم احتسابه',cancelled:'❌ أُلغي',confirmed:'☑️ تأكيد قرار الحكم'};
 
-  const {data:allPlayersFull}=await sb.from('players').select('*,teams!inner(name,name_ar,tournament_id)').eq('teams.tournament_id',TID);
+  const {data:allPlayersFull}=await sb.from('players').select('id,tournament_id,team_id,full_name_ar,full_name_en,shirt_number,position,nationality,is_active,created_at,updated_at,photo_url,name,number,image,role,goals,yellow_cards,red_cards,is_injured,injury_note,jersey_photo_url,is_goalkeeper,submission_status,suspended_matches_remaining,external_source,external_player_id,teams!inner(name,name_ar,tournament_id)').eq('teams.tournament_id',TID);
   const natCounts={};
   (allPlayersFull||[]).forEach(p=>{const n=(p.nationality||'').trim();if(!n)return;natCounts[n]=(natCounts[n]||0)+1;});
 
