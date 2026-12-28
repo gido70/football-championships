@@ -100,3 +100,41 @@ small,.muted,.meta,.heading span,.note,.foot,.sub,.lab3,.pk small,.row small,.ra
 .account span:last-child{color:#3d4a60!important}
 .up,.dn,.bar3{font-size:13px!important}.bar3{height:30px!important}
 .account span{font-weight:700!important}.notice{font-size:14.5px!important;font-weight:700!important}.heroLogo{opacity:.06!important}
+
+/* V0.42.0 — الوضع الليلي لصفحات الترشيحات (يتبع اختيار الزائر في الرئيسية) */
+html[data-theme=dark]{color-scheme:dark;background:#0b1c2c!important}
+html[data-theme=dark] body{background:linear-gradient(180deg,#0b1c2c 0,#10263d 420px,#0d2033 100%)!important;color:#f2f5fb!important}
+html[data-theme=dark] body{--surface:#132a46;--card:#132a46;--ink:#f2f5fb;--muted:#c3cfe2;--mut:#c3cfe2;--soft:#1b3560;--line:#2a4569;--page:#0d2033}
+html[data-theme=dark] :is(.account,.match,.waiting,.rank,.card,.box,.empty,.ch-link,.pod .p,.list,.sh,.search,.more){background:#132a46!important;color:#f2f5fb!important;border-color:rgba(201,168,76,.55)!important;box-shadow:0 8px 20px rgba(0,0,0,.25)!important}
+html[data-theme=dark] :is(.heading h2,.team strong,.row b,.rank,.pod b,.prof h2,.box h1,.mt b,.stats b,.ch-link,.account span:first-child){color:#f2f5fb!important}
+html[data-theme=dark] :is(small,.muted,.heading span,.note,.foot,.waiting,.row small,.rank small,.pod small,.pk small,.lab3,.stats small,.crowd .mt span,.sub,.account span:last-child,.empty){color:#c3cfe2!important}
+html[data-theme=dark] .meta{background:#1b3560!important;color:#cfe0ff!important}
+html[data-theme=dark] .meta span:first-child{color:#ff8a80!important}
+html[data-theme=dark] .crest{background:#1b3560!important}
+html[data-theme=dark] :is(.rank b,.row .pt,.pod .pts,.stats b,.ex){color:#f3dc97!important}
+html[data-theme=dark] .row .r,html[data-theme=dark] .rank-medal{color:#f3dc97!important;background:#1b3560!important}
+html[data-theme=dark] :is(.rank.p1,.pod .p1){background:linear-gradient(160deg,#3a3418,#132a46)!important}
+html[data-theme=dark] :is(.rank.p2,.pod .p2){background:linear-gradient(160deg,#2b3646,#132a46)!important}
+html[data-theme=dark] :is(.rank.p3,.pod .p3){background:linear-gradient(160deg,#3a2a1f,#132a46)!important}
+html[data-theme=dark] :is(.rank.mine,.row.mine){background:#1b3560!important;outline-color:#f3dc97}
+html[data-theme=dark] .av{background:#1b3560!important;color:#f3dc97!important}
+html[data-theme=dark] :is(.p1 .av,.prof .av){color:#0d1e35!important}
+html[data-theme=dark] .pens{background:#1b3560!important;border-color:#6f93d8!important}
+html[data-theme=dark] .pens label{color:#f2f5fb!important}
+html[data-theme=dark] :is(.pens select,.field input,.search){background:#0f2238!important;color:#f2f5fb!important}
+html[data-theme=dark] .notice{background:#123a2a!important;color:#9fe3bd!important;border-color:#1f6b48!important}
+html[data-theme=dark] .notice.error{background:#3a1717!important;color:#ffb3b3!important;border-color:#7a2a2a!important}
+html[data-theme=dark] .save:disabled{background:#22395a!important;color:#9fb0c8!important}
+html[data-theme=dark] :is(.phr,.pk,.row,.crowd .it){border-color:#2a4569!important}
+html[data-theme=dark] .bar3{background:#22395a!important}
+html[data-theme=dark] .bar3 i:nth-child(2){background:#7d8ba1!important;color:#0f1f3a!important}
+html[data-theme=dark] .bar3 i:nth-child(1){background:#4f7fe0!important}
+html[data-theme=dark] .sh .x{background:#1b3560!important;color:#f2f5fb!important}
+html[data-theme=dark] .ok{color:#6fdc9e!important}html[data-theme=dark] .no{color:#ff8a80!important}
+html[data-theme=dark] .up{color:#6fdc9e!important}html[data-theme=dark] .dn{color:#ff8a80!important}
+html[data-theme=dark] .prize{background:linear-gradient(90deg,#3a3418,#132a46)!important;color:#f3dc97!important}
+html[data-theme=dark] .code{color:#9fc0ff!important}
+html[data-theme=dark] ::placeholder{color:#8fa3bf}
+html[data-theme=dark] :is(.p1 .av,.prof .av){background:linear-gradient(160deg,#f3dc97,#c9a84c)!important}
+html[data-theme=dark] body :is(.field label,label,h1){color:#f2f5fb!important}
+html[data-theme=dark] body .pens label{color:#f2f5fb!important}
