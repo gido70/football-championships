@@ -273,6 +273,9 @@ table.st .pts{font-weight:700}
 .trow{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
 .trow::-webkit-scrollbar{display:none}
 #quick{display:none!important}
+.champ{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;margin:0 0 14px;padding:16px;border:2px solid rgba(201,168,76,.8);background:linear-gradient(135deg,rgba(201,168,76,.22),rgba(13,30,53,.08)),var(--surface)}
+.champ .ch-cup{font-size:40px;filter:drop-shadow(0 4px 10px rgba(201,168,76,.5))}.champ .ch-t small{display:block;color:var(--muted);font-size:13px}.champ .ch-t b{font-family:var(--display,'Amiri',serif);font-size:26px;color:var(--accent)}
+.champ .ch-crest{width:54px;height:54px}.champ .ch-rest{grid-column:1/-1;display:flex;gap:16px;justify-content:center;font-size:14px;font-weight:700;color:var(--ink);border-top:1px solid var(--line);padding-top:10px}
 .trow.rolling{overflow:hidden;direction:ltr;padding:2px 0 6px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .trow.rolling .ttrack{display:flex;width:max-content;animation:teamRoll var(--td,40s) linear infinite}
 .trow.rolling .tset{display:flex;gap:10px;padding-inline-end:10px;direction:rtl}
@@ -1007,6 +1010,13 @@ function drawHome(){
       <a class="vote-strip" href="${matchLink(heroM,'vote')}"><span class="vd"${isLive?'':' style="background:#9aa8b2;box-shadow:none"'}></span><span>${isLive?'التصويت لأفضل لاعب مفتوح الآن':'نتيجة التصويت لأفضل لاعب'}</span><b>${isLive?'صوّت':'اعرض'}</b></a>
       <div class="hero-cta">${stream?`<a class="btn btn-yt" href="#" data-play="${esc(stream)}" data-ptitle="${esc(teamName(TEAMS[heroM.home_team_id])+' × '+teamName(TEAMS[heroM.away_team_id]))}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="m10 9 5 3-5 3Z" fill="#ff3b47"/></svg>${isLive?'مشاهدة البث':'الإعادة'}</a>`:''}<a class="btn btn-gold" href="${matchLink(heroM)}">تفاصيل المباراة</a><button class="btn btn-ghost" type="button" data-share aria-label="مشاركة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div>
     </div></article>`}else $('heroSlot').innerHTML=recentHtml;
+  // V0.45.2: لوحة الأبطال عند انتهاء النهائي (البطل، الوصيف، الثالث) — تُحسب من النتيجة وركلات الترجيح
+  { const fin=MATCHES.find(m=>m.round_name==='final'&&m.status==='completed'),trd=MATCHES.find(m=>m.round_name==='third_place'&&m.status==='completed');
+    const win=m=>{if(!m)return [null,null];const hs=m.home_score??0,as=m.away_score??0,hp=m.home_penalties??-1,ap=m.away_penalties??-1;const h=hs>as||(hs===as&&hp>ap);return h?[m.home_team_id,m.away_team_id]:[m.away_team_id,m.home_team_id]};
+    let box=$('champSlot');if(!box){box=document.createElement('div');box.id='champSlot';const hs=$('heroSlot');hs.parentNode.insertBefore(box,hs.closest('.home-top')||hs)}
+    if(fin){const [c,r]=win(fin),[th]=win(trd);const t=id=>TEAMS[id];
+      box.innerHTML=`<div class="card champ"><div class="ch-cup">🏆</div><div class="ch-t"><small>بطل ${esc(T?(T.name_ar||T.name):'البطولة')}</small><b>${esc(teamName(t(c))||'')}</b></div><span class="badge crest-slot ch-crest">${crestSVG(t(c))}</span>
+        <div class="ch-rest"><span>🥈 ${esc(teamName(t(r))||'')}</span>${th?`<span>🥉 ${esc(teamName(t(th))||'')}</span>`:''}</div></div>`}else box.innerHTML='';}
   const ht0=document.querySelector('.home-top');if(ht0){ht0.classList.toggle('compact',!heroM&&!!recentHtml);ht0.classList.toggle('solo',(!heroM&&!recentHtml)||!NEXT)}
   // المباراة القادمة
   clearInterval(cdTimer);
