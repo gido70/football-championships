@@ -276,14 +276,14 @@ table.st .pts{font-weight:700}
 .champ{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;margin:0 0 14px;padding:16px;border:2px solid rgba(201,168,76,.8);background:linear-gradient(135deg,rgba(201,168,76,.22),rgba(13,30,53,.08)),var(--surface)}
 .champ .ch-cup{font-size:40px;filter:drop-shadow(0 4px 10px rgba(201,168,76,.5))}.champ .ch-t small{display:block;color:var(--muted);font-size:13px}.champ .ch-t b{font-family:var(--display,'Amiri',serif);font-size:26px;color:var(--accent)}
 .champ .ch-crest{width:54px;height:54px}.champ .ch-rest{grid-column:1/-1;display:flex;gap:16px;justify-content:center;font-size:14px;font-weight:700;color:var(--ink);border-top:1px solid var(--line);padding-top:10px}
-.trow.rolling{overflow:hidden;direction:ltr;padding:2px 0 6px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.trow.rolling .ttrack{display:flex;flex-wrap:nowrap;animation:teamRoll var(--td,40s) linear infinite;will-change:transform}
+.trow.rolling{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;direction:ltr;display:flex;padding:2px 0 6px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.trow.rolling::-webkit-scrollbar{display:none}
 .trow.rolling .tset{display:flex;flex:none;flex-wrap:nowrap;gap:0;direction:ltr}
-.trow.rolling .tset .tchip{flex:0 0 84px;width:84px;margin:0 5px;min-width:84px;max-width:84px;overflow:hidden}
+.trow.rolling .tset .tchip{scroll-snap-align:center;flex:0 0 84px;width:84px;margin:0 5px;min-width:84px;max-width:84px;overflow:hidden}
 .trow.rolling .tset .tchip span{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
-.trow.rolling:hover .ttrack,.trow.rolling:active .ttrack,.trow.rolling:focus-within .ttrack{animation-play-state:paused}
+
 @keyframes teamRoll{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
-@media (prefers-reduced-motion:reduce){.trow.rolling .ttrack{animation:teamRoll var(--td,40s) linear infinite!important}}
+
 .tchip{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:4px 0}
 .tchip .mini-badge{width:56px;height:56px;font-size:22px;box-shadow:var(--shadow)}
 .tchip span:last-child{font-family:var(--display);font-weight:700;font-size:13px;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -1052,9 +1052,11 @@ function drawHome(){
     const chips=TEAM_LIST.map(t=>`<button type="button" class="tchip" data-team="${t.id}">${mb(t)}<span>${esc(teamName(t))}</span></button>`).join('');
     const roll=TEAM_LIST.length>4;
     // V0.46.0: عرض ثابت محسوب لكل مجموعة (لا يعتمد على اتجاه النص) حتى لا تتداخل الشعارات في Safari
-    const W=TEAM_LIST.length*94;
-    $('teamStrip').innerHTML=roll?`<div class="ttrack" style="--td:${Math.max(18,TEAM_LIST.length*2.4)}s;width:${W*2}px"><div class="tset" style="width:${W}px">${chips}</div><div class="tset" style="width:${W}px" aria-hidden="true">${chips}</div></div>`:chips;
-    $('teamStrip').classList.toggle('rolling',roll);}
+    // V0.46.2: سحب باليد مثل الفيديوهات، ودائري: ثلاث نسخ، ويعود بهدوء للوسط عند الاقتراب من الطرفين
+    const W=TEAM_LIST.length*94,st=$('teamStrip');
+    st.innerHTML=roll?[0,1,2].map(i=>`<div class="tset" style="width:${W}px"${i!==1?' aria-hidden="true"':''}>${chips}</div>`).join(''):chips;
+    st.classList.toggle('rolling',roll);
+    if(roll){st.scrollLeft=W;if(!st.__loop){st.__loop=1;let t=null;st.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const w=st.querySelector('.tset')?.offsetWidth||W;if(st.scrollLeft<w*0.3)st.scrollLeft+=w;else if(st.scrollLeft>w*1.7)st.scrollLeft-=w},120)},{passive:true})}}}
   const K=kpis();$('kpisMini').innerHTML=K.map(k=>`<div class="card kpi"><b class="num">${esc(k[0])}</b><span>${k[1]}</span></div>`).join('');
   const sl=scorerList();$('miniScorers').innerHTML=sl.length?`<div class="card">${sl.slice(0,3).map(scRow).join('')}</div>`:'';
   drawNews();
