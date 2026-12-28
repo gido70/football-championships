@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="admin-theme.js?v=48.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="auth-guard.js"></script>
@@ -2027,6 +2028,11 @@ async function domToDocxChildren(container){
   }
   return out;
 }
+function repTag(kind,h,a){
+  const no=cur?.match_no!=null?('مباراة '+cur.match_no):'مباراة';
+  const d=String(cur?.match_date||'').slice(0,10);
+  return (no+' - '+(d||'')+' - '+kind+' - '+(h||'')+' × '+(a||'')).replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim();
+}
 async function downloadReportDoc(filename,pageTitle,bodyHtml,headerHtml){
   const {Document,Packer,Paragraph,AlignmentType,TextRun}=docx;
   const wrap=document.createElement('div');
@@ -2237,8 +2243,8 @@ async function printRefereeReport(mode='docx'){
   const header=reportLetterhead(tour,tourName);
   const resultLine=`<table class="match-meta"><tr><th style="background:${REPORT_PRIMARY}">الشوط الأول</th><td></td><th style="background:${REPORT_PRIMARY}">الشوط الثاني</th><td></td><th style="background:${REPORT_PRIMARY}">الوقت الإضافي</th><td></td><th style="background:${REPORT_PRIMARY}">الترجيح</th><td></td></tr></table>`;
   const body=`<section class="report-page referee-page">${header}<div class="report-title">تقرير حكم المباراة</div><div class="manual-note">نموذج ما قبل المباراة — يعبّئ الحكم النتيجة ويؤشّر على الهدف والإنذار والطرد يدويًا</div>${infoTable}${resultLine}${kitTable}${rostersRow}${staffTable}${sigTable}</section>`;
-  if(mode==='pdf'){printReportAsPDF('تقرير حكم المباراة',body,header);document.getElementById('reportMsg').textContent='✅ فُتحت نافذة الطباعة';return;}
-  await downloadReportDoc('تقرير الحكم - '+hName+' × '+aName+'.doc','',body,'');
+  if(mode==='pdf'){printReportAsPDF(repTag('تقرير الحكم',hName,aName),body,header);document.getElementById('reportMsg').textContent='✅ فُتحت نافذة الطباعة';return;}
+  await downloadReportDoc(repTag('تقرير الحكم',hName,aName)+'.doc','',body,'');
   document.getElementById('reportMsg').textContent='✅ تم التحميل';
 }
 window.printRefereeReport=printRefereeReport;
@@ -2260,8 +2266,8 @@ async function printCommentatorReport(mode='docx'){
   };
   const header=reportLetterhead(tour,tourName);
   const body=teamPage(hName,aName,hLineup.slice(0,15),hTeam)+teamPage(aName,hName,aLineup.slice(0,15),aTeam);
-  if(mode==='pdf'){printReportAsPDF('قائمة المعلّق',body,header);document.getElementById('reportMsg').textContent='✅ فُتحت نافذة الطباعة';return;}
-  await downloadReportDoc('قائمة المعلق - '+hName+' × '+aName+'.doc','',body,'');
+  if(mode==='pdf'){printReportAsPDF(repTag('قائمة المعلق',hName,aName),body,header);document.getElementById('reportMsg').textContent='✅ فُتحت نافذة الطباعة';return;}
+  await downloadReportDoc(repTag('قائمة المعلق',hName,aName)+'.doc','',body,'');
   document.getElementById('reportMsg').textContent='✅ تم التحميل';
 }
 window.printCommentatorReport=printCommentatorReport;
@@ -2346,8 +2352,8 @@ async function printFullMatchReport(mode='docx'){
   const header=reportLetterhead(tour,tourName);
   const content=`<div class="report-title">محضر المباراة الشامل</div>${metaTable}${scoreCard}${summary}${kpis}${officialsTable}${motmCard}${specialCases}${eventsTable}${injuriesTable}${substitutionsTable}${varTable}${missedTable}${shootoutTable}<div class="report-footnote">أُنشئ هذا المحضر من سجل المباراة المعتمد في منصة البطولة.</div>`;
   const pdfBody=`<section class="report-page full-report-page">${header}${content}</section>`;
-  if(mode==='pdf'){printReportAsPDF('محضر المباراة الشامل',pdfBody,header);document.getElementById('reportMsg').textContent='✅ فُتحت نافذة الطباعة';return;}
-  await downloadReportDoc('محضر المباراة - '+hName+' × '+aName+'.doc','',content,header);
+  if(mode==='pdf'){printReportAsPDF(repTag('محضر المباراة الشامل',hName,aName),pdfBody,header);document.getElementById('reportMsg').textContent='✅ فُتحت نافذة الطباعة';return;}
+  await downloadReportDoc(repTag('محضر المباراة',hName,aName)+'.doc','',content,header);
   document.getElementById('reportMsg').textContent='✅ تم التحميل';
 }
 window.printFullMatchReport=printFullMatchReport;
@@ -2713,6 +2719,6 @@ if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload());
 }
 </script>
-<script src="match-center.js?v=47.2"></script>
+<script src="match-center.js?v=48.0"></script>
 </body>
 </html>

@@ -1350,7 +1350,7 @@ async function boot(){
   try{await loadAll()}catch(_){toast('تعذر تحميل بعض البيانات')}
   try{const r=await sb.from('playstation_competitions').select('id,title,subtitle,is_visible,logo_url').eq('tournament_id',TID).eq('is_visible',true).maybeSingle();PS=r.data||null}catch(_){PS=null}
   try{const r=await sb.from('sponsors').select('name,logo_url,website_url').eq('tournament_id',TID).order('sort_order');SPONSORS=r.data||[]}catch(_){}
-  try{const r=await sb.from('news_items').select('title').eq('tournament_id',TID).order('created_at',{ascending:false}).limit(3);NEWS=(r.data||[]).filter(n=>n.title)}catch(_){}
+  try{const r=await sb.from('news_items').select('title').eq('tournament_id',TID).eq('is_visible',true).order('created_at',{ascending:false}).limit(3);NEWS=(r.data||[]).filter(n=>n.title)}catch(_){}
   drawMenu();
   const h=(location.hash||'#home').slice(1),legacyTab={ma:'matches',st:'standings',sc:'stats',tm:'teams'}[params.get('tab')||h];
   if(h.startsWith('team-')){curTeam=h.slice(5);show('team',false)}else show(legacyTab||h||'home',false);

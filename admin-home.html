@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="admin-theme.js?v=48.0"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -412,7 +413,8 @@ const GROUPS=[
  {id:'live',title:'يوم المباراة',sub:'ما تحتاجه أثناء المباريات',color:'#e5484d',icon:'live',open:true,tools:[
   ['live-desk.html','live','مركز المباريات الحية','كل مباريات اليوم معًا: نتائج وأهداف وبطاقات'],
   ['match-admin.html','ball','إدارة مباراة واحدة','تشغيل الساعة، الأهداف، البطاقات، الفار، رجل المباراة، التقارير'],
-  ['notification-admin.html','bell','تنبيهات البطولة','اختبار تنبيهات البداية والأهداف والنهاية']]},
+  ['notification-admin.html','bell','تنبيهات البطولة','اختبار تنبيهات البداية والأهداف والنهاية'],
+  ['admin-guide.html','map','🧭 دليل الأدمن والخريطة الذهنية','أين تضيف كل شيء وأين يظهر — قابل للتنزيل PDF']]},
  {id:'fans',title:'الجمهور والمحتوى',sub:'الأخبار والتوقعات والنشر',color:'#7c3aed',icon:'target',tools:[
   ['media-admin.html','news','مركز الأخبار والإعلام','الأخبار والصور والفيديو واللوائح'],
   ['predictions-admin.html','target','إدارة التوقعات','اعتماد النتائج وحساب نقاط المشاركين'],
@@ -427,10 +429,10 @@ const GROUPS=[
   ['stats-admin.html','chart','التقارير والإحصائيات','الهدافون والبطاقات والمباريات وترتيب المجموعات (Excel وWord وPDF)']]},
  {id:'more',title:'أدوات أخرى',sub:'استخدام نادر',color:'#5d6676',icon:'wrench',tools:[
   ['playstation-admin.html','game','بطولة البلايستيشن للصغار','المشاركون والمباريات بصلاحية مستقلة'],
-  ['help.html','map','الخريطة الذهنية ودليل الأدمن','ابدأ من المهمة ثم الأداة'],
+  
   ['repair-matches-admin.html','wrench','أدوات الإصلاح القديمة','للحالات الاستثنائية فقط'],
   ['index.html','globe','الموقع العام','ما يراه الجمهور']]}];
-const KW={"live-desk.html": "مباشر مباريات اليوم نتائج", "match-admin.html": "مباراة هدف أهداف بطاقة بطاقات كرت كروت فار رجل المباراة تقرير الحكم تقرير المعلق محضر ساعة", "notification-admin.html": "تنبيه إشعار", "media-admin.html": "خبر أخبار صور فيديو إعلام نشر", "predictions-admin.html": "توقع توقعات ترشيح ترشيحات نقاط مشاركين", "qr-generator.html": "باركود رابط طباعة", "admin-setup.html": "إعداد إعدادات نظام شعار ظهور عامة خاصة", "tournament-import.html": "استيراد إكسل excel ملف تجربة وضع التجربة", "roster-admin.html": "فريق فرق لاعب لاعبين قائمة قوائم وورد word صور", "groups-admin.html": "مجموعة مجموعات توزيع", "schedule-admin.html": "جدول مباريات موعد مواعيد", "stats-admin.html": "تقرير تقارير إحصائيات إحصاء هدافين بطاقات pdf وورد إكسل excel word طباعة تصدير", "playstation-admin.html": "بلايستيشن صغار أطفال", "help.html": "دليل مساعدة شرح خريطة", "repair-matches-admin.html": "إصلاح", "index.html": "موقع جمهور"};
+const KW={"live-desk.html": "مباشر مباريات اليوم نتائج", "match-admin.html": "مباراة هدف أهداف بطاقة بطاقات كرت كروت فار رجل المباراة تقرير الحكم تقرير المعلق محضر ساعة", "notification-admin.html": "تنبيه إشعار", "media-admin.html": "خبر أخبار صور فيديو إعلام نشر", "predictions-admin.html": "توقع توقعات ترشيح ترشيحات نقاط مشاركين", "qr-generator.html": "باركود رابط طباعة", "admin-setup.html": "إعداد إعدادات نظام شعار ظهور عامة خاصة", "tournament-import.html": "استيراد إكسل excel ملف تجربة وضع التجربة", "roster-admin.html": "فريق فرق لاعب لاعبين قائمة قوائم وورد word صور", "groups-admin.html": "مجموعة مجموعات توزيع", "schedule-admin.html": "جدول مباريات موعد مواعيد", "stats-admin.html": "تقرير تقارير إحصائيات إحصاء هدافين بطاقات pdf وورد إكسل excel word طباعة تصدير", "playstation-admin.html": "بلايستيشن صغار أطفال", "help.html": "دليل مساعدة شرح خريطة","admin-guide.html": "دليل مساعدة شرح خريطة ذهنية فهرس أين أجد خبر فيديو تقرير نشرات", "repair-matches-admin.html": "إصلاح", "index.html": "موقع جمهور"};
 const norm=x=>String(x).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال/,'');
 let TID=null,TOURS=[];
 const open=(()=>{try{return JSON.parse(localStorage.getItem('admV2Open')||'null')}catch(_){return null}})()||{live:true};

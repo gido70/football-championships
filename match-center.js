@@ -102,6 +102,12 @@ html.mc .evt-form.show .event-player-grid{max-height:46vh}
 .mc-nm button.on{background:#c9a84c;color:#071426;border-color:#c9a84c;font-weight:800}
 html.mc #refPanel input{min-height:46px;font-size:15.5px}
 html.mc .ev-add.mc-live-hide{display:none}
+.mc-wake{display:block;margin:8px auto 0;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.2);color:#b7c6dc;border-radius:99px;font:inherit;font-size:12px;padding:5px 14px;cursor:pointer}
+.mc-wake.on{background:#22c55e;color:#03140a;border-color:#22c55e;font-weight:800}
+.mc-vid input[type=text],.mc-vid input[type=url]{width:100%;min-height:46px;border-radius:12px;padding:0 12px;font:inherit;font-size:15px;background:rgba(0,0,0,.3);color:#fff;border:1px solid rgba(255,255,255,.16);box-sizing:border-box;margin-bottom:8px}
+.mc-vid .mc-file{display:flex;align-items:center;justify-content:center;gap:8px;min-height:64px;border:2px dashed rgba(201,168,76,.55);border-radius:14px;color:#ffd166;font-weight:800;cursor:pointer;margin-bottom:8px;text-align:center;padding:8px}
+.mc-vid .mc-or{text-align:center;color:#8fa3c0;font-size:12px;margin:2px 0 8px}
+.mc-prog{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:8px}.mc-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a84c,#f0d483);transition:width .3s}
 #mcDim{position:fixed;inset:0;z-index:94;background:rgba(3,10,22,.6);backdrop-filter:blur(2px)}
 .mc-news textarea{width:100%;min-height:84px;border-radius:14px;padding:10px 12px;font:inherit;font-size:15px;background:rgba(0,0,0,.3);color:#fff;border:1px solid rgba(255,255,255,.16);resize:vertical;box-sizing:border-box}
 .mc-news .mc-tpl{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px}
@@ -145,7 +151,7 @@ function build(){
 
   /* ② الرأس الثابت */
   const head=document.createElement('div');head.id='mcHead';
-  head.innerHTML='<div class="mc-sc"><div class="mc-t"><i id="mcHC"></i><b id="mcHN">—</b></div><div class="mc-mid"><div class="mc-score" dir="ltr"><span id="mcHS">0</span><em>-</em><span id="mcAS">0</span></div><div class="mc-clock" id="mcClock">—</div></div><div class="mc-t"><i id="mcAC"></i><b id="mcAN">—</b></div></div><div class="mc-ctl"><button type="button" id="mcMain">…</button><button type="button" id="mcAlt" class="alt" hidden></button></div><div class="mc-note" id="mcNote"></div>';
+  head.innerHTML='<div class="mc-sc"><div class="mc-t"><i id="mcHC"></i><b id="mcHN">—</b></div><div class="mc-mid"><div class="mc-score" dir="ltr"><span id="mcHS">0</span><em>-</em><span id="mcAS">0</span></div><div class="mc-clock" id="mcClock">—</div></div><div class="mc-t"><i id="mcAC"></i><b id="mcAN">—</b></div></div><div class="mc-ctl"><button type="button" id="mcMain">…</button><button type="button" id="mcAlt" class="alt" hidden></button></div><div class="mc-note" id="mcNote"></div><button type="button" id="mcWake" class="mc-wake">📱 منع إطفاء الشاشة</button>';
   panel.insertBefore(head,panel.firstChild);
   const sm=$('statusMsg');if(sm)head.appendChild(sm);
 
@@ -190,6 +196,7 @@ function build(){
   const sbx=$('streamBox');if(sbx){sbx.open=true;mv(sbx,'media')}
   const vid=$('videoPanel')?.closest('.match-meta-panel');if(vid)vid.classList.add('mc-hide');
   panes.media.appendChild(newsCard());
+  panes.media.appendChild(videoCard());
 
   /* الختام */
   const endCard=card('<h4>⭐ نجم المباراة <small>قرار اللجنة — بعد مراجعة تصويت الجمهور</small></h4><div id="mcMotm"></div><div class="mc-row" style="display:flex;gap:10px;align-items:center;margin-top:12px"><button type="button" class="mc-pub" id="mcMotmSave" style="background:linear-gradient(180deg,#f0d483,#c9a84c 55%,#a8862f);color:#071426;min-height:48px;padding:0 22px;border:0;border-radius:14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer">💾 حفظ نجم المباراة</button><span class="mc-msg" id="mcMotmMsg"></span></div>');
@@ -212,7 +219,9 @@ function build(){
   const dim=document.createElement('div');dim.id='mcDim';dim.hidden=true;document.body.appendChild(dim);
   dim.onclick=()=>{['h','a'].forEach(s=>{try{closeEvt(s)}catch(_){}})};
 
+  $('mcWake').onclick=wake;
   $('mcMain').onclick=()=>act('main');$('mcAlt').onclick=()=>act('alt');
+  const gl=document.createElement('a');gl.href='admin-guide.html';gl.className='mc-switch';gl.style.textDecoration='none';gl.style.textAlign='center';gl.textContent='🧭 دليل الأدمن: أين أجد كل شيء';document.querySelector('main.container')?.appendChild(gl);
   switchLink(true);
   setInterval(tick,700);tick();
   loadChips();setInterval(loadChips,60000);
@@ -360,6 +369,46 @@ async function autoPick(){
   if(sM.value)return;
   await loadChips();
   const first=document.querySelector('.mc-mchip');if(first&&!/منتهية/.test(first.textContent))first.click();
+}
+
+/* ===== منع إطفاء الشاشة ===== */
+let wl=null;
+async function wake(){const b=$('mcWake');
+  if(!('wakeLock' in navigator)){b.textContent='📱 جهازك لا يدعم منع إطفاء الشاشة';return}
+  try{if(wl){await wl.release();wl=null;return}
+    wl=await navigator.wakeLock.request('screen');b.classList.add('on');b.textContent='📱 الشاشة لن تنطفئ ✓ (اضغط للإلغاء)';
+    wl.addEventListener('release',()=>{wl=null;b.classList.remove('on');b.textContent='📱 منع إطفاء الشاشة'})}catch(_){b.textContent='📱 تعذّر — جرّب مرة أخرى'}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('mcWake')?.classList.contains('on')&&!wl)wake()});
+
+/* ===== فيديو سريع إلى شريط الفيديوهات ===== */
+function videoCard(){
+  const d=document.createElement('div');d.className='mc-card mc-vid';
+  d.innerHTML='<h4>🎬 فيديو سريع إلى شريط الفيديوهات <small>يظهر في الصفحة الرئيسية وصفحة الفيديوهات ويُشاهَد داخل المنصة</small></h4><input type="text" id="mcVidTitle" maxlength="90" placeholder="العنوان (يُكتب تلقائيًا إن تركته فارغًا)"><label class="mc-file">📹 اختر مقطعًا من الجوال أو صوّر الآن<input type="file" id="mcVidFile" accept="video/*" hidden></label><div class="mc-or">— أو —</div><input type="url" id="mcVidUrl" dir="ltr" inputmode="url" placeholder="رابط يوتيوب أو mp4"><div class="mc-row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="mc-msg" id="mcVidMsg"></span><button type="button" class="mc-pub" id="mcVidPub" style="min-height:48px;padding:0 24px;border:0;border-radius:14px;font:inherit;font-weight:800;font-size:15px;color:#071426;cursor:pointer;background:linear-gradient(180deg,#f0d483,#c9a84c 55%,#a8862f)">🎬 نشر الفيديو</button></div><div class="mc-prog" id="mcVidProg" hidden><i></i></div>';
+  setTimeout(()=>{$('mcVidFile').onchange=e=>{const f=e.target.files[0];d.querySelector('.mc-file').firstChild.textContent=f?('✅ '+f.name+' · '+(f.size/1048576).toFixed(1)+' م.ب'):'📹 اختر مقطعًا من الجوال أو صوّر الآن'};$('mcVidPub').onclick=publishVideo},0);
+  return d;
+}
+async function publishVideo(){
+  const m=G(),c=SB(),msg=$('mcVidMsg'),btn=$('mcVidPub');if(!m||!c){msg.textContent='اختر المباراة أولًا';return}
+  const f=$('mcVidFile').files[0],url=$('mcVidUrl').value.trim();
+  if(!f&&!url){msg.textContent='اختر مقطعًا أو الصق رابطًا';return}
+  if(f&&f.size>48*1048576){msg.style.color='#ff6b6b';msg.textContent='⚠️ المقطع أكبر من 48 م.ب — قصّه أو ارفعه على يوتيوب والصق الرابط';return}
+  if(!f&&!/^https?:\/\//i.test(url)){msg.textContent='الرابط يجب أن يبدأ بـ https://';return}
+  const hn=m.ht?.name_ar||m.ht?.name||'',an=m.at?.name_ar||m.at?.name||'';
+  const title=$('mcVidTitle').value.trim()||('لقطة من مباراة '+hn+' × '+an);
+  btn.disabled=true;msg.style.color='';msg.textContent='⏳ جاري الرفع…';const pr=$('mcVidProg');pr.hidden=false;const bar=pr.querySelector('i');bar.style.width='15%';
+  let video_url=url,video_type=/youtu\.?be/i.test(url)?'youtube':'mp4',source_type=video_type==='youtube'?'youtube':'internal';
+  try{
+    if(f){const ext=(f.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp4';const path='media/'+m.tournament_id+'/clip_'+Date.now()+'.'+ext;
+      const t=setInterval(()=>{const w=parseFloat(bar.style.width)||15;if(w<85)bar.style.width=(w+5)+'%'},700);
+      const up=await c.storage.from('tournament-assets').upload(path,f,{contentType:f.type||'video/mp4',upsert:false});clearInterval(t);
+      if(up.error)throw up.error;video_url=c.storage.from('tournament-assets').getPublicUrl(path).data.publicUrl;video_type='mp4';source_type='internal'}
+    bar.style.width='92%';
+    const {error}=await c.from('videos').insert({tournament_id:m.tournament_id,title,video_type,video_url,content_category:'highlights',media_orientation:'auto',source_type,source_name:'البطولة',description:'مباراة '+(m.match_no??'')+' — '+hn+' × '+an,updated_at:new Date().toISOString()});
+    if(error)throw error;
+    bar.style.width='100%';msg.style.color='#34d399';msg.textContent='✅ نُشر في شريط الفيديوهات';$('mcVidFile').value='';$('mcVidUrl').value='';$('mcVidTitle').value='';d0();
+  }catch(e){msg.style.color='#ff6b6b';msg.textContent='⚠️ '+(e.message||'تعذّر الرفع')}
+  btn.disabled=false;setTimeout(()=>{pr.hidden=true;bar.style.width='0'},2500);
+  function d0(){const l=document.querySelector('.mc-vid .mc-file');if(l)l.firstChild.textContent='📹 اختر مقطعًا من الجوال أو صوّر الآن'}
 }
 
 /* ===== الأخبار المباشرة ===== */

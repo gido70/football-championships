@@ -1,0 +1,123 @@
+/* V0.48.0 — الوضع النهاري المضيء لصفحات الإدارة
+   أبيض مضيء بإطارات زرقاء وذهبية، والشريط العلوي ولوحة النتيجة كحليان مثل الصفحة الرئيسية.
+   يعمل فقط عند html[data-admin-theme=light]. تنسيق فقط — لا يغيّر أي وظيفة. */
+
+/* ===== زر التبديل ===== */
+.mz-at{flex:none;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid rgba(225,188,104,.6);background:rgba(225,188,104,.12);color:#f0d79a;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.mz-at.float{position:fixed;top:10px;left:10px;z-index:200;background:#0d1f3a}
+html[data-admin-theme=light] .mz-at{background:rgba(225,188,104,.16)}
+
+/* ===== لوحة الأدمن الرئيسية admin-home (متغيرات :root) ===== */
+html[data-admin-theme=light]{color-scheme:light;
+  --brand:#0d293b;--brand-2:#174a66;--accent:#a8862f;--accent-ink:#102636;
+  --live:#c83848;--ok:#167b64;--warn:#a86517;
+  --bg:#eef3f9;--surface:#fff;--surface-2:#f5f8fc;--ink:#0d1e35;--muted:#4b5f78;--line:#cfdbea;
+  --header:#0a1e33;--header-top:#13355a;--header-text:#f6f3e9;--header-muted:#c6d8e1;
+  --link:#154d6d;--danger-bg:#fff2f3;--danger-text:#9b2537;
+  --warn-bg:#fff6e7;--warn-line:#e0b96e;--warn-text:#70430b;--success-bg:#e9f6f1;--success-text:#146549;
+  --shadow:0 2px 4px rgba(14,36,53,.05),0 10px 26px rgba(14,36,53,.09)}
+html[data-admin-theme=dark]{color-scheme:dark;
+  --brand:#0d293b;--brand-2:#1b4b66;--accent:#e1bc68;--accent-ink:#102636;
+  --live:#fc7780;--ok:#78d8bd;--warn:#e6bc70;
+  --bg:#081722;--surface:#102636;--surface-2:#142f41;--ink:#f5f2e9;--muted:#b9cbd4;--line:#2d495b;
+  --header:#081a27;--header-top:#15394e;--header-text:#f5f2e9;--header-muted:#b9cbd4;
+  --link:#e1bc68;--danger-bg:#402632;--danger-text:#ffb1b6;
+  --warn-bg:#312d24;--warn-line:#8b713d;--warn-text:#f3d092;--success-bg:#163b3a;--success-text:#9ae6d1;
+  --shadow:0 2px 4px rgba(0,0,0,.16),0 10px 26px rgba(0,0,0,.18)}
+
+/* ===== الصفحات الداخلية body.v37a ===== */
+html[data-admin-theme=light]:has(body.v37a){background:#eef3f9}
+html[data-admin-theme=light] body.v37a{
+  --v-bg:#eef3f9;--v-bg2:#f8fbff;--v-solid:#ffffff;--v-solid2:#f5f8fc;--v-surface:#ffffff;--v-surface2:#eef4fb;
+  --v-line:#c9d8ea;--v-ink:#0d1e35;--v-muted:#4b5f78;--v-accent:#a8862f;--v-accent-ink:#7a5f1a;--v-live:#d33a46;--v-ok:#15805f;
+  --bg:var(--v-bg);--panel:#fff;--text:var(--v-ink);--muted:var(--v-muted);--line:var(--v-line);
+  background:radial-gradient(ellipse at 85% -5%,rgba(201,168,76,.12) 0,transparent 42%),radial-gradient(ellipse at 8% 25%,rgba(59,130,246,.08) 0,transparent 45%),linear-gradient(170deg,#f8fbff,#eef3f9 60%)!important;
+  background-color:#eef3f9!important;color:var(--v-ink)!important}
+
+/* الشريط العلوي: كحلي بحافة ذهبية (مثل الصفحة الرئيسية) */
+html[data-admin-theme=light] body.v37a :is(.topbar,.top,header.top,.header,.admin-header){background:linear-gradient(180deg,#13355a,#0a1e33)!important;border-bottom:2px solid #c9a84c!important;box-shadow:0 6px 18px rgba(13,30,53,.18)!important}
+html[data-admin-theme=light] body.v37a :is(.topbar,.top,header.top,.header,.admin-header) :is(h1,h2,p,.page-title h1,.page-title p,.title h1,.title p){color:#f6f3e9!important}
+html[data-admin-theme=light] body.v37a :is(.topbar,.top,header.top) :is(.btn.secondary,button:not(.mz-at)){background:rgba(255,255,255,.1)!important;color:#fff!important;border-color:rgba(255,255,255,.25)!important}
+
+/* البطاقات واللوحات: أبيض مضيء بإطار أزرق خفيف وظل */
+html[data-admin-theme=light] body.v37a :is(.card,.panel,.feature-card,.box,.section,.block,.match-meta-panel,.var-panel,.var-box,.evt-panel,.evts-log,.fv-panel,.match-board,.stream-box,.mc-card){
+  background:#fff!important;border:1.5px solid #c9d8ea!important;box-shadow:0 1px 0 #fff inset,0 10px 24px rgba(13,30,53,.08),0 2px 6px rgba(13,30,53,.05)!important;color:var(--v-ink)}
+html[data-admin-theme=light] body.v37a :is(.panel,.match-meta-panel,.var-panel,.evt-panel,.evts-log,.mc-card){border-top:3px solid #c9a84c!important}
+
+/* الحقول */
+html[data-admin-theme=light] body.v37a :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):not([type=file]),select,textarea){background:#fbfdff!important;border:1.5px solid #c3d3e7!important;color:#0d1e35!important}
+html[data-admin-theme=light] body.v37a :is(input,textarea)::placeholder{color:#7d8ea6!important}
+html[data-admin-theme=light] body.v37a select option{background:#fff!important;color:#0d1e35!important}
+html[data-admin-theme=light] body.v37a label{color:#33465f}
+
+/* الأزرار الثانوية */
+html[data-admin-theme=light] body.v37a :is(.btn.secondary,button.btn.secondary){background:#f2f6fc!important;border:1.5px solid #c3d3e7!important;color:#0d1e35!important}
+html[data-admin-theme=light] body.v37a .btn:not(.secondary):not(.danger):not(.small-danger){background:linear-gradient(180deg,#2f7fa8,#1d5f84)!important;color:#fff!important;box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 6px 14px rgba(29,95,132,.25)!important}
+
+/* الجداول */
+html[data-admin-theme=light] body.v37a th{background:#13355a!important;color:#fff!important}
+html[data-admin-theme=light] body.v37a td{color:#0d1e35!important;border-color:#d6e1ee!important}
+html[data-admin-theme=light] body.v37a .table-wrap{background:#fff}
+html[data-admin-theme=light] body.v37a :is(.modal-box,.modal-content,.modal .box,.dialog,.sheet,.popup,.modal-card,[role=dialog]>div){background:#fff!important;color:#0d1e35}
+
+/* ألوان رمادية فاتحة مكتوبة داخل العناصر: تصبح داكنة لتُقرأ */
+html[data-admin-theme=light] body.v37a :is([style*="color:#b7c6dc"],[style*="color:#8fa3c0"],[style*="color:#8b949e"],[style*="color:#7d8694"],[style*="color:#9fb1c9"],[style*="color:#aebfd4"],[style*="color:#c4d1df"],[style*="color:#b8c8da"],[style*="color:#e5efff"],[style*="color:#eef6ff"],[style*="color:#fff"]:not(button):not(.btn)){color:#3d5170!important}
+html[data-admin-theme=light] body.v37a :is([style*="color:#9ecbff"],[style*="color:#58a6ff"],[style*="color:#a8d0ff"]){color:#1d5f9e!important}
+html[data-admin-theme=light] body.v37a :is([style*="color:#c9a84c"],[style*="color:#f7c948"],[style*="color:#ffd54f"]){color:#8a6a14!important}
+html[data-admin-theme=light] body.v37a [style*="color:#34d399"]{color:#15805f!important}
+html[data-admin-theme=light] body.v37a :is([style*="background:rgba(0,0,0"],[style*="background:rgba(255,255,255,.0"],[style*="background:rgba(255,255,255,.1"]){background:#f3f7fc!important}
+html[data-admin-theme=light] body.v37a :is(h1,h2,h3,h4,.meta-title,.var-title,.evt-title,.evts-log-hd,.fv-head b){color:#0d1e35}
+html[data-admin-theme=light] body.v37a :is(.meta-title,.var-title)[style*="color"]{filter:saturate(1.1) brightness(.75)}
+
+/* ===== إدارة المباراة (عناصر قديمة) ===== */
+html[data-admin-theme=light] body.v37a :is(.evt-btn){background:#f3f7fc!important;color:#0d1e35!important;border:1.5px solid #c3d3e7!important}
+html[data-admin-theme=light] body.v37a .evt-btn.g{background:linear-gradient(180deg,#dcfce7,#bbf7d0)!important;border-color:#4ade80!important}
+html[data-admin-theme=light] body.v37a .evt-btn.y{background:linear-gradient(180deg,#fef9c3,#fde68a)!important;border-color:#eab308!important}
+html[data-admin-theme=light] body.v37a .evt-btn.r{background:linear-gradient(180deg,#fee2e2,#fecaca)!important;border-color:#f87171!important}
+html[data-admin-theme=light] body.v37a .evt-btn:disabled{opacity:.55}
+html[data-admin-theme=light] body.v37a :is(.ev-row,.evt-row,#evtsList>div){border-color:#e1e9f3!important}
+html[data-admin-theme=light] body.v37a #evtsList :is(b,strong,span,div){color:inherit}
+html[data-admin-theme=light] body.v37a #evtsList{color:#0d1e35}
+html[data-admin-theme=light] body.v37a :is(.lu-admin-team-hd){color:#0d1e35!important}
+html[data-admin-theme=light] body.v37a .collapsible-summary{color:#4b5f78!important}
+html[data-admin-theme=light] body.v37a :is(.suspension-alert,.roster-alert){color:#3b2a05}
+html[data-admin-theme=light] body.v37a :is(.vr-counts>div,.vr-log,.fv-panel .fv-row,#fvList>div){background:#f5f8fc!important;color:#0d1e35!important;border-color:#d6e1ee!important}
+html[data-admin-theme=light] body.v37a :is(.event-player-grid button,.motm-player-grid button,.quick-player-chip,.lu-row,.inj-row){background:#f7fafd!important;color:#0d1e35!important;border-color:#c9d8ea!important}
+html[data-admin-theme=light] body.v37a :is(.event-player-grid button,.motm-player-grid button).selected,html[data-admin-theme=light] body.v37a :is(.event-player-grid button,.motm-player-grid button)[aria-pressed=true]{background:#fff6dc!important;border-color:#c9a84c!important;box-shadow:0 0 0 2px rgba(201,168,76,.4)!important}
+
+/* ===== مركز المباراة ===== */
+html[data-admin-theme=light] .mc-pick-h{color:#33465f}
+html[data-admin-theme=light] .mc-mchip{background:#fff;color:#0d1e35;border:1.5px solid #c9d8ea;box-shadow:0 8px 18px rgba(13,30,53,.08)}
+html[data-admin-theme=light] .mc-mchip small{color:#4b5f78}
+html[data-admin-theme=light] .mc-mchip .lv{color:#d33a46}
+html[data-admin-theme=light] .mc-mchip.on{border-color:#c9a84c;box-shadow:0 0 0 2px rgba(201,168,76,.45),0 10px 22px rgba(13,30,53,.12)}
+html[data-admin-theme=light] .mc-more>summary{color:#4b5f78}
+html[data-admin-theme=light] #mcTabs{background:#fff;border:1.5px solid #c9d8ea;box-shadow:0 6px 16px rgba(13,30,53,.07)}
+html[data-admin-theme=light] #mcTabs button{color:#4b5f78}
+html[data-admin-theme=light] #mcTabs button.on{background:linear-gradient(180deg,#13355a,#0a1e33);color:#fff;outline:1.5px solid #c9a84c}
+html[data-admin-theme=light] .mc-card h4{color:#0d1e35}
+html[data-admin-theme=light] .mc-card h4 small,html[data-admin-theme=light] .mc-added{color:#4b5f78}
+html[data-admin-theme=light] .mc-added button{background:#fff8e6;border-color:#e0b96e;color:#7a5f1a}
+html[data-admin-theme=light] .mc-tools button:not(.var):not(.inj):not(.news){background:linear-gradient(180deg,#f8fbff,#e9f1fb);color:#0d1e35;border-color:#c3d3e7;box-shadow:0 6px 14px rgba(13,30,53,.08)}
+html[data-admin-theme=light] .mc-news textarea,html[data-admin-theme=light] .mc-vid input[type=text],html[data-admin-theme=light] .mc-vid input[type=url]{background:#fbfdff;color:#0d1e35;border:1.5px solid #c3d3e7}
+html[data-admin-theme=light] .mc-news .mc-tpl button,html[data-admin-theme=light] .mc-nm button{background:#f3f7fc;color:#0d1e35;border-color:#c3d3e7}
+html[data-admin-theme=light] .mc-nm button.on{background:#c9a84c;color:#071426;border-color:#a8862f}
+html[data-admin-theme=light] .mc-news .mc-row label{color:#33465f}
+html[data-admin-theme=light] .mc-ni{background:#f5f8fc;color:#0d1e35}
+html[data-admin-theme=light] .mc-ni time{color:#4b5f78}
+html[data-admin-theme=light] .mc-ni button{color:#33465f;border-color:#c3d3e7}
+html[data-admin-theme=light] .mc-vid .mc-file{color:#7a5f1a;background:#fffbef}
+html[data-admin-theme=light] .mc-vid .mc-or{color:#4b5f78}
+html[data-admin-theme=light] .mc-fix>summary{background:#f6f2ff;color:#5b3fb0;border-color:#c4b5fd}
+html[data-admin-theme=light] .mc-crew-top button:not(.save){background:linear-gradient(180deg,#f8fbff,#e9f1fb);color:#0d1e35;border-color:#c3d3e7}
+html[data-admin-theme=light] .mc-switch{color:#4b5f78;border-color:#b9c9de}
+html[data-admin-theme=light] .mc-ctl button.alt{background:linear-gradient(180deg,#2a466e,#1a3050);color:#fff}
+html[data-admin-theme=light] .evt-form.show{background:#fff!important;border-color:#c9a84c!important;color:#0d1e35}
+html[data-admin-theme=light] .evt-form.show [id$=FormLbl]{color:#0d1e35!important}
+html[data-admin-theme=light] .evt-form.show .ef-btns{background:#fff!important}
+html[data-admin-theme=light] #mcDim{background:rgba(13,30,53,.35)}
+
+/* ===== مركز المباريات الحية live-desk ===== */
+html[data-admin-theme=light] body.v37a :is(.mcard,.match-card,.desk-card){background:#fff!important;color:#0d1e35!important;border:1.5px solid #c9d8ea!important}
+html[data-admin-theme=light] body.v37a .ev-audit{color:#7a5f1a!important;background:#fffbef!important}
+html[data-admin-theme=light] body.v37a :is(.ev-edit,.ev-del){color:#0d1e35}

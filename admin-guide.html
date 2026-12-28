@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a1e33">
+<title>دليل الأدمن — كأس منصور بن زايد 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a1e33;--navy2:#13355a;--gold:#c9a84c;--gold2:#a8862f;--ink:#0d1e35;--muted:#4b5f78;--line:#c9d8ea;--bg:#eef3f9;
+ --live:#d33a46;--prep:#1d5f9e;--fans:#7c3aed;--after:#15805f;--rep:#a8862f;--setup:#334155}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 85% -5%,rgba(201,168,76,.14) 0,transparent 42%),linear-gradient(170deg,#f8fbff,var(--bg) 60%);line-height:1.75}
+h1,h2,h3{font-family:'Amiri','Traditional Arabic',serif;font-weight:700;line-height:1.3;margin:0}
+a{color:#154d6d}
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--navy2),var(--navy));border-bottom:2px solid var(--gold);color:#f6f3e9;box-shadow:0 6px 18px rgba(13,30,53,.18)}
+.top-in{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px calc(12px);padding-top:calc(12px + env(safe-area-inset-top))}
+.top h1{font-size:24px}.top p{margin:0;font-size:13px;color:#c6d8e1}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{min-height:42px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+.acts .dl{background:linear-gradient(180deg,#f0d483,var(--gold) 55%,var(--gold2));color:#071426;border:0;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+main{max-width:1100px;margin:auto;padding:18px 16px 60px}
+.intro{background:#fff;border:1.5px solid var(--line);border-top:3px solid var(--gold);border-radius:20px;padding:16px 18px;box-shadow:0 10px 24px rgba(13,30,53,.07);margin-bottom:18px}
+.intro h2{font-size:22px;margin-bottom:4px}.intro p{margin:0;color:var(--muted)}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:13px}
+.legend span{padding:3px 10px;border-radius:99px;background:#f3f7fc;border:1px solid var(--line)}
+.sec-t{display:flex;align-items:center;gap:10px;margin:28px 0 12px}
+.sec-t h2{font-size:24px}.sec-t:before{content:"";width:6px;height:28px;border-radius:9px;background:var(--gold)}
+/* ===== الخريطة الذهنية ===== */
+.map{position:relative;display:grid;grid-template-columns:1fr minmax(200px,.8fr) 1fr;gap:16px;align-items:center}
+.col{display:flex;flex-direction:column;gap:14px}
+.core{align-self:center;text-align:center;padding:22px 16px;border-radius:26px;background:radial-gradient(120% 120% at 50% 0,#1d3d68,var(--navy));color:#fff;border:2px solid var(--gold);box-shadow:0 18px 36px rgba(13,30,53,.25),0 1px 0 rgba(255,255,255,.15) inset}
+.core b{display:block;font-family:'Amiri',serif;font-size:26px}.core small{color:#c6d8e1;font-size:13px}
+.core .cup{font-size:40px;display:block;margin-bottom:4px}
+.br{--c:var(--prep);background:#fff;border:1.5px solid color-mix(in srgb,var(--c) 30%,var(--line));border-inline-start:6px solid var(--c);border-radius:18px;padding:12px 14px;box-shadow:0 10px 22px rgba(13,30,53,.07);position:relative}
+.br h3{font-size:19px;color:var(--c);display:flex;align-items:center;gap:8px}
+.br h3 em{font-style:normal;font-family:'IBM Plex Sans Arabic',sans-serif;font-size:12px;color:var(--muted);font-weight:600}
+.br .lv{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.br .lv a{font-size:13px;text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--c) 8%,#fff);border:1px solid color-mix(in srgb,var(--c) 28%,transparent);padding:4px 10px;border-radius:99px;transition:transform .12s}
+.br .lv a:hover{transform:translateY(-1px)}
+.col.r .br:after,.col.l .br:after{content:"";position:absolute;top:50%;width:16px;height:2px;background:var(--gold)}
+.col.r .br:after{left:-17px}.col.l .br:after{right:-17px}
+/* ===== التدفق ===== */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;counter-reset:s}
+.st{counter-increment:s;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px;position:relative;box-shadow:0 6px 16px rgba(13,30,53,.06)}
+.st:before{content:counter(s);position:absolute;top:-10px;inset-inline-start:10px;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;border:2px solid var(--gold)}
+.st b{display:block;margin-top:6px;font-size:15px}.st span{font-size:13px;color:var(--muted)}
+.st.k{border-color:#e0b96e;background:#fffbef}
+/* ===== أين أجد ===== */
+.find{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1.5px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 6px 16px rgba(13,30,53,.06);font-size:14px}
+.find th{background:var(--navy);color:#fff;padding:10px;text-align:start;font-weight:700}
+.find td{padding:9px 10px;border-top:1px solid #e1e9f3;vertical-align:top}
+.find tr:nth-child(even) td{background:#f8fbfe}
+/* ===== الفهرس ===== */
+.toc{columns:3 220px;column-gap:18px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px 18px;box-shadow:0 6px 16px rgba(13,30,53,.06)}
+.toc div{break-inside:avoid;margin-bottom:10px}.toc b{display:block;color:var(--navy2)}
+.toc a{display:block;font-size:13.5px;text-decoration:none;padding:2px 0}
+.part{margin-top:22px}
+.part>h2{font-size:22px;padding:8px 14px;border-radius:14px;color:#fff;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 70%,#000))}
+.it{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px;box-shadow:0 4px 12px rgba(13,30,53,.05);scroll-margin-top:90px}
+.it h3{font-size:19px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.it h3 .tag{font-family:'IBM Plex Sans Arabic',sans-serif;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px}
+.ok{background:#e9f6f1;color:#146549}.no{background:#fff6e7;color:#70430b}
+.it dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:8px 0 0;font-size:14px}
+.it dt{font-weight:700;color:var(--navy2)}.it dd{margin:0}
+.it ol{margin:6px 0 0;padding-inline-start:20px;font-size:14px}
+kbd{font-family:inherit;background:#f3f7fc;border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;padding:0 6px;font-size:13px;white-space:nowrap}
+.rule{margin-top:22px;padding:14px 16px;border-radius:16px;background:#fffbef;border:1.5px solid #e0b96e}
+.rule li{font-size:14px}
+@media (max-width:820px){
+ .map{grid-template-columns:1fr}.core{order:-1}.col.r .br:after,.col.l .br:after{display:none}
+ .flow{grid-template-columns:1fr 1fr}
+ .top h1{font-size:20px}.top p{display:none}
+ .it dl{grid-template-columns:1fr}.it dt{margin-top:4px}
+ .find{font-size:13px}
+}
+@media print{
+ .top{position:static;box-shadow:none}.acts{display:none}
+ body{background:#fff}main{padding:0 6mm}
+ .it,.br,.st,.toc,.find,.intro{box-shadow:none;break-inside:avoid}
+ .part>h2{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .core,.find th,.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ a{text-decoration:none;color:inherit}
+ @page{size:A4;margin:10mm}
+ .map{grid-template-columns:1fr 150px 1fr!important;gap:10px}.core{order:0!important;padding:14px 8px}.core b{font-size:20px}.br{padding:8px 10px}.br h3{font-size:15px}.br .lv a{font-size:11px;padding:2px 7px}
+ .col.r .br:after,.col.l .br:after{display:block!important;width:10px}.col.r .br:after{left:-11px}.col.l .br:after{right:-11px}
+ .flow{grid-template-columns:repeat(4,1fr)!important}
+ .sec-t,.part>h2{break-after:avoid;page-break-after:avoid}
+ .find{break-inside:auto}.find tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div><h1>🧭 دليل الأدمن والخريطة الذهنية</h1><p>كأس منصور بن زايد 2027 — كل جزئية: أين تضيفها، وأين تظهر للجمهور</p></div>
+  <div class="acts"><button type="button" class="dl" onclick="window.print()">⬇️ تنزيل الدليل PDF</button><a href="admin-home.html">← لوحة الأدمن</a></div>
+</div></header>
+<main>
+<section class="intro">
+  <h2>ابدأ من هنا</h2>
+  <p>كل العمل يبدأ من <b>لوحة الأدمن</b>. يوم المباراة كله من صفحة واحدة: <b>إدارة مباراة واحدة ← «مركز المباراة»</b> بأربعة تبويبات: التحضير، المباراة، البث والأخبار، الختام. اضغط أي فرع في الخريطة لتنتقل إلى شرحه في الفهرس. للطباعة أو الحفظ اضغط «تنزيل الدليل PDF» ثم اختر «حفظ كـ PDF».</p>
+  <div class="legend"><span>✅ جُرِّب فعليًا</span><span>⚠️ موجود ولم يُجرَّب بعد</span><span>🔒 لا حذف في المنصة: الخطأ يُخفى أو يُصحَّح</span></div>
+</section>
+
+<div class="sec-t"><h2>الخريطة الذهنية</h2></div>
+<section class="map">
+  <div class="col r">
+    <div class="br" style="--c:var(--setup)"><h3>🧱 قبل البطولة <em>مرة واحدة</em></h3><div class="lv"><a href="#s1">إعدادات البطولة والرعاة</a><a href="#s2">الفرق واللاعبون</a><a href="#s3">بوابة إداري الفريق</a><a href="#s4">المجموعات والجدول</a></div></div>
+    <div class="br" style="--c:var(--prep)"><h3>📋 التحضير <em>قبل كل مباراة</em></h3><div class="lv"><a href="#p1">فتح المباراة</a><a href="#p2">الحكام والمعلق والملعب</a><a href="#p3">التشكيلة</a><a href="#p4">الموقوفون وتغييرات القوائم</a><a href="#p5">تقرير الحكم للطباعة</a></div></div>
+    <div class="br" style="--c:var(--live)"><h3>⚽ أثناء المباراة <em>الزر الذهبي يقودك</em></h3><div class="lv"><a href="#m1">البدء والتأخير</a><a href="#m2">هدف وعكسي وجزاء</a><a href="#m3">البطاقات والإيقاف</a><a href="#m4">التبديل والإصابة</a><a href="#m5">الفار</a><a href="#m6">بدل الضائع والأشواط</a><a href="#m7">إضافي وترجيح</a><a href="#m8">التصحيح والطوارئ</a></div></div>
+  </div>
+  <div class="core"><span class="cup">🏆</span><b>كأس منصور 2027</b><small>لوحة الأدمن ← مركز المباراة</small></div>
+  <div class="col l">
+    <div class="br" style="--c:var(--fans)"><h3>📣 الجمهور والمحتوى <em>في أي وقت</em></h3><div class="lv"><a href="#f1">خبر مباشر</a><a href="#f2">الأخبار التلقائية</a><a href="#f3">البث والإعادة</a><a href="#f4">فيديو سريع</a><a href="#f5">مركز الأخبار والإعلام</a><a href="#f6">النشرات PDF</a><a href="#f7">التصويت والترشيحات</a><a href="#f8">التنبيهات والباركود</a></div></div>
+    <div class="br" style="--c:var(--after)"><h3>🏁 بعد المباراة <em>تبويب الختام</em></h3><div class="lv"><a href="#a1">إنهاء المباراة</a><a href="#a2">نجم المباراة</a><a href="#a3">رابط الإعادة</a><a href="#a4">حدث متأخر أو تصحيح</a></div></div>
+    <div class="br" style="--c:var(--rep)"><h3>🖨️ التقارير <em>برقم المباراة وتاريخها</em></h3><div class="lv"><a href="#r1">تقرير الحكم</a><a href="#r2">قائمتا المعلق</a><a href="#r3">محضر المباراة الشامل</a><a href="#r4">تقارير البطولة</a></div></div>
+  </div>
+</section>
+
+<div class="sec-t"><h2>تدفق يوم المباراة</h2></div>
+<section class="flow">
+  <div class="st"><b>افتح المباراة</b><span>إدارة مباراة واحدة ← تُفتح وحدها المباشرة أو الأقرب</span></div>
+  <div class="st"><b>التحضير</b><span>الطاقم بلمسات ← التشكيلة ← اطبع تقرير الحكم</span></div>
+  <div class="st"><b>البث</b><span>البث والأخبار ← الصق رابط البث ← حفظ</span></div>
+  <div class="st k"><b>▶ ابدأ المباراة</b><span>لمستان. العداد يبدأ لحظة الضغط حتى لو تأخرت</span></div>
+  <div class="st"><b>سجّل الأحداث</b><span>زر الحدث ← اختر اللاعب ← الدقيقة تلقائية ← تأكيد</span></div>
+  <div class="st k"><b>⏸ نهاية الشوط</b><span>ثم ▶ بدء الشوط الثاني من الزر نفسه</span></div>
+  <div class="st"><b>أخبار وفيديو</b><span>خبر مباشر أو لقطة سريعة في أي لحظة</span></div>
+  <div class="st k"><b>⏹ إنهاء</b><span>مراجعة النتيجة ← تأكيد. الإقصاء: إضافي ثم ترجيح عند التعادل</span></div>
+</section>
+
+<div class="sec-t"><h2>أين أجد…؟</h2></div>
+<table class="find">
+  <tr><th>أريد أن…</th><th>أذهب إلى</th><th>يظهر للجمهور في</th></tr>
+  <tr><td>أسجّل هدفًا أو بطاقة</td><td>مركز المباراة ← تبويب <kbd>⚽ المباراة</kbd> ← زر الحدث تحت اسم الفريق</td><td>صفحة المباراة، النتيجة، الهدافون، الترتيب</td></tr>
+  <tr><td>أكتب خبرًا مباشرًا</td><td>زر <kbd>📰 خبر</kbd> أو تبويب <kbd>📺 البث والأخبار</kbd></td><td>«آخر الأخبار» في صفحة المباراة + شريط العناوين أعلى الرئيسية</td></tr>
+  <tr><td>أرفع لقطة فيديو سريعة</td><td>تبويب <kbd>📺 البث والأخبار</kbd> ← فيديو سريع</td><td>شريط الفيديوهات في الرئيسية + صفحة الفيديوهات</td></tr>
+  <tr><td>أضع رابط البث أو الإعادة</td><td>تبويب <kbd>📺 البث والأخبار</kbd> ← البث المباشر والإعادة</td><td>زر «مشاهدة البث» أثناء المباراة و«الإعادة» بعدها (داخل المنصة فقط)</td></tr>
+  <tr><td>أسجّل الحكام والمعلق</td><td>تبويب <kbd>📋 التحضير</kbd> ← لمسة على الاسم ← حفظ الطاقم</td><td>صفحة المباراة وتقرير الحكم</td></tr>
+  <tr><td>أطبع تقرير الحكم</td><td>تبويب <kbd>📋 التحضير</kbd> ← ⚖️ تقرير الحكم</td><td>— (للطباعة)</td></tr>
+  <tr><td>أعرف كل ما حدث في المباراة</td><td>تبويب <kbd>🏁 الختام</kbd> ← نماذج المباراة ← محضر المباراة (Word أو PDF)</td><td>— (للأرشيف واللجنة)</td></tr>
+  <tr><td>أعتمد نجم المباراة</td><td>تبويب <kbd>🏁 الختام</kbd> ← اختر البطاقة ← حفظ</td><td>صفحة المباراة وجوائز البطولة</td></tr>
+  <tr><td>أخفي خبرًا خاطئًا</td><td>تبويب <kbd>📺 البث والأخبار</kbd> ← قائمة الأخبار ← إخفاء</td><td>يختفي من صفحة المباراة والشريط (لا يُحذف)</td></tr>
+  <tr><td>أدير عدة مباريات معًا</td><td>لوحة الأدمن ← مركز المباريات الحية</td><td>—</td></tr>
+</table>
+
+<div class="sec-t"><h2>الفهرس</h2></div>
+<nav class="toc">
+  <div><b>1. قبل البطولة</b><a href="#s1">1.1 إعدادات البطولة والرعاة</a><a href="#s2">1.2 الفرق واللاعبون</a><a href="#s3">1.3 بوابة إداري الفريق</a><a href="#s4">1.4 المجموعات والجدول</a></div>
+  <div><b>2. التحضير</b><a href="#p1">2.1 فتح المباراة</a><a href="#p2">2.2 الحكام والمعلق والملعب</a><a href="#p3">2.3 التشكيلة</a><a href="#p4">2.4 الموقوفون وتغييرات القوائم</a><a href="#p5">2.5 تقرير الحكم</a></div>
+  <div><b>3. أثناء المباراة</b><a href="#m1">3.1 البدء والتأخير</a><a href="#m2">3.2 الأهداف</a><a href="#m3">3.3 البطاقات والإيقاف</a><a href="#m4">3.4 التبديل والإصابة</a><a href="#m5">3.5 الفار</a><a href="#m6">3.6 بدل الضائع والأشواط</a><a href="#m7">3.7 الإضافي والترجيح</a><a href="#m8">3.8 التصحيح والطوارئ</a><a href="#m9">3.9 منع إطفاء الشاشة</a></div>
+  <div><b>4. الجمهور والمحتوى</b><a href="#f1">4.1 خبر مباشر</a><a href="#f2">4.2 الأخبار التلقائية</a><a href="#f3">4.3 البث والإعادة</a><a href="#f4">4.4 فيديو سريع</a><a href="#f5">4.5 مركز الأخبار والإعلام</a><a href="#f6">4.6 النشرات PDF</a><a href="#f7">4.7 التصويت والترشيحات</a><a href="#f8">4.8 التنبيهات والباركود</a></div>
+  <div><b>5. بعد المباراة</b><a href="#a1">5.1 إنهاء المباراة</a><a href="#a2">5.2 نجم المباراة</a><a href="#a3">5.3 رابط الإعادة</a><a href="#a4">5.4 حدث متأخر أو تصحيح</a></div>
+  <div><b>6. التقارير</b><a href="#r1">6.1 تقرير الحكم</a><a href="#r2">6.2 قائمتا المعلق</a><a href="#r3">6.3 محضر المباراة الشامل</a><a href="#r4">6.4 تقارير البطولة</a></div>
+</nav>
+
+<section class="part" style="--c:var(--setup)"><h2>1. قبل البطولة</h2>
+ <div class="it" id="s1"><h3>1.1 إعدادات البطولة والرعاة <span class="tag ok">✅</span></h3><dl><dt>أين</dt><dd>لوحة الأدمن ← إعداد البطولة ← إعدادات البطولة</dd><dt>ماذا</dt><dd>الاسم، النظام، الشعار، الألوان، الظهور للجمهور، الرعاة وشعاراتهم، الإعلان العام في شريط الأخبار.</dd><dt>يظهر في</dt><dd>رأس صفحة البطولة، شريط الرعاة، شريط العناوين.</dd></dl></div>
+ <div class="it" id="s2"><h3>1.2 الفرق واللاعبون <span class="tag ok">✅</span></h3><dl><dt>أين</dt><dd>إعداد البطولة ← الفرق واللاعبون، أو «استيراد من Excel» دفعة واحدة.</dd><dt>ماذا</dt><dd>الأسماء (الاسم الأول ثم العائلة)، الأرقام، المراكز، الصور. لا حذف: اللاعب يُستبعد ويبقى في السجل.</dd><dt>يظهر في</dt><dd>صفحة الفريق، صفحة اللاعب، اختيار اللاعب في مركز المباراة.</dd></dl></div>
+ <div class="it" id="s3"><h3>1.3 بوابة إداري الفريق <span class="tag ok">✅</span></h3><dl><dt>أين</dt><dd>مراجعة بيانات الفرق ← «إصدار رمز» لكل فريق ← إرساله بواتساب.</dd><dt>ماذا</dt><dd>الإداري يدخل بالرمز ويرفع الصورة والهوية (الهوية لا تظهر للجمهور) والرقم والمركز، ويستبدل لاعبًا. التغييرات تنتظر اعتمادك، وتظهر لك لافتة في تبويب التحضير.</dd></dl></div>
+ <div class="it" id="s4"><h3>1.4 المجموعات والجدول <span class="tag ok">✅</span></h3><dl><dt>أين</dt><dd>إعداد البطولة ← المجموعات، ثم الجدول والمباريات.</dd><dt>ماذا</dt><dd>مجموعتان من 10 فرق، 3 مباريات لكل فريق، يتأهل 4 من كل مجموعة. خانات الأدوار الإقصائية (1A، W31…) تمتلئ تلقائيًا عند اكتمال المجموعة أو انتهاء المباراة.</dd></dl></div>
+</section>
+
+<section class="part" style="--c:var(--prep)"><h2>2. التحضير — تبويب 📋</h2>
+ <div class="it" id="p1"><h3>2.1 فتح المباراة <span class="tag ok">✅</span></h3><ol><li>لوحة الأدمن ← <kbd>إدارة مباراة واحدة</kbd>.</li><li>المباراة المباشرة أو الأقرب موعدًا تُفتح وحدها، والبطاقات أعلى الصفحة للتنقل بين المباريات.</li><li>التبويب المناسب يُفتح تلقائيًا: التحضير قبل البداية، المباراة أثناءها، الختام بعدها.</li></ol></div>
+ <div class="it" id="p2"><h3>2.2 الحكام والمعلق والملعب <span class="tag ok">✅</span></h3><ol><li>تحت كل خانة أزرار بأسماء سابقة: لمسة تعبّئ ولمسة ثانية تمسح.</li><li><kbd>↺ نفس طاقم المباراة السابقة</kbd> يعبّئ الكل بلمسة.</li><li>اسم جديد؟ اكتبه مرة واحدة فيظهر زرًا في المباريات القادمة.</li><li>اضغط <kbd>💾 حفظ الطاقم</kbd>.</li></ol></div>
+ <div class="it" id="p3"><h3>2.3 التشكيلة <span class="tag ok">✅</span></h3><dl><dt>أين</dt><dd>تبويب التحضير ← التشكيلة الأساسية ← حدّد اللاعبين ← حفظ.</dd><dt>يظهر في</dt><dd>صفحة المباراة وتقرير المعلق.</dd></dl></div>
+ <div class="it" id="p4"><h3>2.4 الموقوفون وتغييرات القوائم <span class="tag ok">✅</span></h3><dl><dt>القاعدة</dt><dd>إنذاران في مباراتين مختلفتين = إيقاف مباراة. الحمراء = إيقاف المباراة التالية. يُنفَّذ إيقاف واحد في كل مباراة.</dd><dt>أين</dt><dd>تنبيه أحمر أعلى مركز المباراة بأسماء الموقوفين، ولافتة تغييرات القوائم في تبويب التحضير مع زر اعتماد.</dd><dt>يظهر في</dt><dd>شارة «🚫 موقوف في المباراة القادمة» في صفحتي الفريق واللاعب.</dd></dl></div>
+ <div class="it" id="p5"><h3>2.5 تقرير الحكم للطباعة <span class="tag ok">✅</span></h3><dl><dt>أين</dt><dd>تبويب التحضير ← <kbd>⚖️ تقرير الحكم</kbd> (يفتح نافذة الطباعة).</dd><dt>اسم الملف</dt><dd>«مباراة 37 - 2026-12-28 - تقرير الحكم - الفريق × الفريق»، وفي داخله رقم المباراة والتاريخ والوقت.</dd></dl></div>
+</section>
+
+<section class="part" style="--c:var(--live)"><h2>3. أثناء المباراة — تبويب ⚽</h2>
+ <div class="it" id="m1"><h3>3.1 البدء والتأخير <span class="tag ok">✅</span></h3><dl><dt>كيف</dt><dd>الزر الكبير في الرأس <kbd>▶ ابدأ المباراة الآن</kbd> ← لمسة ثانية للتأكيد.</dd><dt>التأخير</dt><dd>الرأس يعرض «متأخرة 7 د». العداد يبدأ من لحظة ضغطك لا من الموعد، وكأس منصور لا يبدأ تلقائيًا أبدًا.</dd></dl></div>
+ <div class="it" id="m2"><h3>3.2 هدف، هدف عكسي، جزاء <span class="tag ok">✅</span></h3><ol><li>تحت اسم الفريق: <kbd>⚽ هدف</kbd> أو <kbd>↩️ هدف عكسي</kbd> (اختر اللاعب الذي سجّل في مرماه) أو <kbd>❌ جزاء ضائع</kbd>.</li><li>تنزلق نافذة اللاعبين من الأسفل ← اختر اللاعب ← الدقيقة تُكتب تلقائيًا ← علّم «من ركلة جزاء» إن لزم ← <kbd>✓ تأكيد</kbd>.</li><li>النتيجة تتحدث وحدها، ويُنشر خبر تلقائي، ويصل تنبيه للمشتركين.</li><li>مكان واحد فقط للتسجيل أثناء المباراة؛ لا تستخدم أدوات التصحيح إلا للخطأ.</li></ol></div>
+ <div class="it" id="m3"><h3>3.3 البطاقات والإيقاف <span class="tag ok">✅</span></h3><dl><dt>كيف</dt><dd><kbd>🟨 صفراء</kbd> أو <kbd>🟥 حمراء</kbd> ← اختر اللاعب ← تأكيد.</dd><dt>تلقائيًا</dt><dd>المطرود لا يمكن تسجيل حدث باسمه بعدها، والإيقاف يُحسب للمباراة التالية.</dd><dt>⚠️</dt><dd>الحمراء المباشرة من الواجهة لم تُجرَّب على مباراة حية بعد.</dd></dl></div>
+ <div class="it" id="m4"><h3>3.4 التبديل والإصابة <span class="tag ok">✅</span></h3><dl><dt>التبديل</dt><dd><kbd>🔄 تبديل</kbd> تحت اسم الفريق.</dd><dt>الإصابة</dt><dd>زر <kbd>🩹 إصابة</kbd> ← يفتح قسم الإصابات ← اختر اللاعب ← حفظ.</dd></dl></div>
+ <div class="it" id="m5"><h3>3.5 الفار <span class="tag ok">✅</span></h3><dl><dt>كيف</dt><dd>زر <kbd>📺 فار</kbd> ← اختر الفريق ونوع الحالة ← القرار. لكل فريق عدد مراجعات يظهر في لوحة الفار.</dd><dt>يظهر في</dt><dd>صفحة المباراة وسجل الأحداث، مع خبر تلقائي بالقرار.</dd></dl></div>
+ <div class="it" id="m6"><h3>3.6 بدل الضائع والأشواط <span class="tag ok">✅</span></h3><ol><li>بدل الضائع: أزرار <kbd>+1</kbd> إلى <kbd>+5</kbd> تحت الأزرار السريعة.</li><li>نهاية الشوط: الزر الذهبي يصبح <kbd>⏸ نهاية الشوط الأول</kbd>، ثم <kbd>▶ بدء الشوط الثاني</kbd>. مدة الشوط 20 دقيقة.</li></ol></div>
+ <div class="it" id="m7"><h3>3.7 الوقت الإضافي والترجيح (الإقصاء فقط) <span class="tag ok">✅</span></h3><dl><dt>كيف</dt><dd>عند التعادل بعد الشوط الثاني يعرض الزر <kbd>▶ الوقت الإضافي الأول</kbd> (5 دقائق) أو <kbd>🎯 ترجيح مباشرة</kbd>. بعد الإضافي: <kbd>🎯 بدء ركلات الترجيح</kbd>، وزر <kbd>🥅 الترجيح</kbd> يفتح لوحة الركلات.</dd><dt>ملاحظة</dt><dd>لا ترجيح في دور المجموعات.</dd></dl></div>
+ <div class="it" id="m8"><h3>3.8 التصحيح والطوارئ <span class="tag ok">✅</span></h3><dl><dt>أين</dt><dd>أسفل تبويب المباراة: <kbd>🛠 أدوات التصحيح والطوارئ</kbd> (النتيجة يدويًا، المرحلة، مدة الشوط، الدقيقة، نسخة Excel للطوارئ).</dd><dt>الحدث الخاطئ</dt><dd>سجل الأحداث ← ✏️ تعديل. النتيجة تُعاد حسابها وحدها.</dd><dt>الشكل القديم</dt><dd>زر «الشكل القديم للصفحة» في أسفلها للرجوع عند الحاجة.</dd></dl></div>
+ <div class="it" id="m9"><h3>3.9 منع إطفاء الشاشة <span class="tag ok">✅</span></h3><dl><dt>ما هو</dt><dd>زر <kbd>📱 منع إطفاء الشاشة</kbd> في الرأس: يمنع الجوال من إطفاء الشاشة تلقائيًا طوال إدارة المباراة. ليس له علاقة بالوضع النهاري/الليلي.</dd><dt>⚠️</dt><dd>يحتاج متصفحًا حديثًا؛ إن لم يدعمه جهازك يظهر ذلك على الزر نفسه.</dd></dl></div>
+</section>
+
+<section class="part" style="--c:var(--fans)"><h2>4. الجمهور والمحتوى — تبويب 📺</h2>
+ <div class="it" id="f1"><h3>4.1 خبر مباشر <span class="tag ok">✅</span></h3><ol><li>زر <kbd>📰 خبر</kbd> أو تبويب البث والأخبار.</li><li>اختر قالبًا سريعًا (فرصة خطيرة، تصدٍّ، توقف لإصابة…) أو اكتب بحرّيتك. الدقيقة تُضاف تلقائيًا.</li><li><kbd>📣 نشر الآن</kbd>.</li></ol><dl><dt>يظهر في</dt><dd>«آخر الأخبار» داخل صفحة المباراة فورًا، وآخر ثلاثة أخبار في شريط العناوين أعلى الرئيسية.</dd><dt>الخطأ</dt><dd>قائمة الأخبار تحت الناشر ← <kbd>إخفاء</kbd> (لا حذف).</dd></dl></div>
+ <div class="it" id="f2"><h3>4.2 الأخبار التلقائية <span class="tag ok">✅</span></h3><p>تُنشر وحدها عند: بداية كل شوط، الاستراحة، بدل الضائع، الأهداف والبطاقات، الجزاء الضائع، الإصابة، الفار، نتيجة الترجيح، نجم المباراة، النهاية. وتظهر في القائمة نفسها ويمكن إخفاؤها.</p></div>
+ <div class="it" id="f3"><h3>4.3 البث المباشر والإعادة <span class="tag ok">✅</span></h3><dl><dt>أين</dt><dd>تبويب البث والأخبار ← رابط البث (يوتيوب أو mp4) ورابط الإعادة ← حفظ.</dd><dt>القاعدة</dt><dd>الفيديو يُشاهَد داخل المنصة فقط، ولا يوجد زر يُخرج الجمهور إلى يوتيوب.</dd></dl></div>
+ <div class="it" id="f4"><h3>4.4 فيديو سريع إلى شريط الفيديوهات <span class="tag no">⚠️ جديد</span></h3><ol><li>تبويب البث والأخبار ← <kbd>📹 اختر مقطعًا</kbd> من الجوال (أو صوّر الآن)، أو الصق رابطًا.</li><li>العنوان اختياري؛ يُكتب تلقائيًا «لقطة من مباراة…».</li><li><kbd>🎬 نشر الفيديو</kbd>. الحد الأقصى للمقطع نحو 48 م.ب؛ الأطول يُرفع على يوتيوب ويُلصق رابطه.</li></ol><dl><dt>يظهر في</dt><dd>شريط الفيديوهات في الرئيسية وصفحة الفيديوهات. للإخفاء: إدارة الفيديوهات.</dd></dl></div>
+ <div class="it" id="f5"><h3>4.5 مركز الأخبار والإعلام <span class="tag ok">✅</span></h3><dl><dt>أين</dt><dd>لوحة الأدمن ← الجمهور والمحتوى ← مركز الأخبار والإعلام.</dd><dt>فيه</dt><dd>الأخبار المطوّلة، الصور والتغطية الإعلامية، الفيديوهات بتصنيفاتها (ملخص، مؤتمر، تتويج…)، المعلومات العامة، النشرات.</dd></dl></div>
+ <div class="it" id="f6"><h3>4.6 النشرات الرسمية PDF <span class="tag no">⚠️ لم تُجرَّب</span></h3><dl><dt>أين</dt><dd>مركز الأخبار والإعلام ← إدارة النشرات (PDF): ترفع ملفًا جاهزًا ولا تُكتب النشرة هنا.</dd><dt>يظهر في</dt><dd>صفحة «نشرات البطولة».</dd></dl></div>
+ <div class="it" id="f7"><h3>4.7 تصويت الجمهور والترشيحات <span class="tag ok">✅</span></h3><dl><dt>نجم المباراة</dt><dd>التصويت يُفتح مع بداية المباراة وتراه مباشرة في تبويب المباراة؛ القرار النهائي للجنة في تبويب الختام.</dd><dt>الترشيحات</dt><dd>إدارة الترشيحات: الجولات واعتماد النتائج. الجمهور يرى «تحدي الترشيحات» ولوحة المتصدرين. الترجيح يُتوقع في الأدوار الإقصائية فقط.</dd></dl></div>
+ <div class="it" id="f8"><h3>4.8 التنبيهات والباركود <span class="tag no">⚠️ التنبيهات لم تُجرَّب على جوال حقيقي</span></h3><dl><dt>التنبيهات</dt><dd>تُرسل تلقائيًا عند البداية والأهداف والنهاية؛ صفحة «تنبيهات البطولة» للاختبار.</dd><dt>الباركود</dt><dd>باركود المنصة (QR) جاهز للطباعة والتوزيع.</dd></dl></div>
+</section>
+
+<section class="part" style="--c:var(--after)"><h2>5. بعد المباراة — تبويب 🏁</h2>
+ <div class="it" id="a1"><h3>5.1 إنهاء المباراة <span class="tag ok">✅</span></h3><p>الزر الذهبي <kbd>⏹ إنهاء المباراة</kbd> ← نافذة مراجعة النتيجة ← تأكيد. يُنشر خبر النهاية وأقرب توقع للجمهور، وتمتلئ خانات الدور التالي تلقائيًا. اعتماد نقاط الترشيحات من «إدارة الترشيحات».</p></div>
+ <div class="it" id="a2"><h3>5.2 نجم المباراة <span class="tag ok">✅</span></h3><p>تبويب الختام: ترتيب تصويت الجمهور للاسترشاد ← اختر بطاقة اللاعب ← <kbd>💾 حفظ نجم المباراة</kbd>.</p></div>
+ <div class="it" id="a3"><h3>5.3 رابط الإعادة <span class="tag ok">✅</span></h3><p>تبويب الختام ← <kbd>📺 إضافة رابط الإعادة / الملخص</kbd> ينقلك للخانة مباشرة.</p></div>
+ <div class="it" id="a4"><h3>5.4 حدث متأخر أو تصحيح <span class="tag ok">✅</span></h3><p>بعد النهاية تُقفل الأزرار الكبيرة، ويظهر في سجل الأحداث زر <kbd>➕ إضافة حدث متأخر / تصحيح</kbd>، و✏️ لتعديل أي حدث.</p></div>
+</section>
+
+<section class="part" style="--c:var(--rep)"><h2>6. التقارير</h2>
+ <div class="it" id="r1"><h3>6.1 تقرير الحكم <span class="tag ok">✅</span></h3><p>تبويب التحضير أو الختام ← <kbd>⚖️ تقرير الحكم</kbd>. اسم الملف يبدأ برقم المباراة وتاريخها، وفي داخله رقم المباراة والتاريخ والوقت والفريقان والتشكيلتان وخانات الحكم.</p></div>
+ <div class="it" id="r2"><h3>6.2 قائمتا المعلق <span class="tag ok">✅</span></h3><p><kbd>🎙️ قائمتا المعلّق</kbd>: قائمة كل فريق بالأرقام والأسماء، باسم ملف يحمل رقم المباراة وتاريخها.</p></div>
+ <div class="it" id="r3"><h3>6.3 محضر المباراة الشامل — كل ما حدث <span class="tag ok">✅</span></h3><p>تبويب الختام ← نماذج المباراة ← <kbd>📰 محضر المباراة (Word)</kbd> أو <kbd>🖨️ (PDF)</kbd>: النتيجة، الأهداف والبطاقات بالدقائق، الطاقم التحكيمي والإعلامي، نجم المباراة، وملخص الحالات الخاصة (الفار والجزاء والطرد).</p></div>
+ <div class="it" id="r4"><h3>6.4 تقارير البطولة <span class="tag ok">✅</span></h3><p>لوحة الأدمن ← التقارير والإحصائيات: الهدافون، البطاقات، المباريات، ترتيب المجموعات (Excel وWord وPDF).</p></div>
+</section>
+
+<div class="rule"><b>قواعد ثابتة</b><ul>
+ <li>لا حذف في المنصة: الخطأ يُخفى أو يُصحَّح.</li>
+ <li>الفيديو يُشاهَد داخل المنصة فقط.</li>
+ <li>تأكد من اسم البطولة أعلى الأداة قبل أي إضافة.</li>
+ <li>كل شيء «في طور الدراسة» ويمكن تعديله بقرار اللجنة.</li>
+</ul></div>
+</main>
+</body>
+</html>

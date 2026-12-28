@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script src="admin-theme.js?v=48.0"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071426">
@@ -38,6 +39,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(1) brightnes
 @media(min-width:851px){.controls{grid-template-columns:1.4fr 1fr auto auto auto}}
 @media(max-width:520px){.api-panel{padding:9px;border-radius:14px}.api-head{align-items:flex-start}.api-row{grid-template-columns:1fr auto;padding:8px;gap:7px}.api-row .api-actions{grid-column:1/-1}.api-row .btn{width:100%;min-height:44px}.api-score{font-size:18px}.api-teams{font-size:12px}.api-event{grid-template-columns:36px 20px 1fr}.api-event span:last-child{grid-column:1/-1}.api-events-head{align-items:flex-start}}
 @media(max-width:430px){.player-choice-grid{grid-template-columns:1fr}.player-choice{min-height:60px}.player-choice-number{font-size:19px}}
+#wakeBtn{font-size:13px!important;font-weight:700;white-space:nowrap}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="admin-v37.css?v=37.7">
@@ -60,7 +62,7 @@ body.v37a .api-block{background:var(--v-surface)!important}
 <script src="admin-ux.js?v=37.6" defer></script>
 </head>
 <body class="v37a">
-<header class="top"><div class="topin"><div class="title"><h1>🔴 مركز إدارة المباريات الحية</h1><p>كل مباريات اليوم في شاشة واحدة — أهداف وبطاقات ونتائج فقط</p></div><div class="toptools"><button id="wakeBtn" type="button" title="إبقاء الشاشة نشطة">☀️</button><a href="admin-home.html" title="العودة للأدمن">الأدمن</a></div></div></header>
+<header class="top"><div class="topin"><div class="title"><h1>🔴 مركز إدارة المباريات الحية</h1><p>كل مباريات اليوم في شاشة واحدة — أهداف وبطاقات ونتائج فقط</p></div><div class="toptools"><button id="wakeBtn" type="button" title="إبقاء الشاشة نشطة">📱 منع إطفاء الشاشة</button><a href="admin-home.html" title="العودة للأدمن">الأدمن</a></div></div></header>
 <main class="wrap">
   <div class="controls">
     <select id="tournament" class="wide" aria-label="البطولة"><option value="">جاري تحميل البطولات…</option></select>
@@ -239,13 +241,13 @@ async function toggleWakeLock(){
   if(!('wakeLock' in navigator)){toast('إبقاء الشاشة نشطة غير مدعوم في هذا المتصفح','err');return}
   try{
     if(wakeLock){
-      await wakeLock.release();wakeLock=null;$('wakeBtn').textContent='☀️';
+      await wakeLock.release();wakeLock=null;$('wakeBtn').textContent='📱 منع إطفاء الشاشة';
       toast('تم إلغاء إبقاء الشاشة نشطة');return;
     }
     wakeLock=await navigator.wakeLock.request('screen');
-    $('wakeBtn').textContent='🔆';
-    toast('ستبقى الشاشة نشطة أثناء إدارة المباريات');
-    wakeLock.addEventListener('release',()=>{wakeLock=null;$('wakeBtn').textContent='☀️'});
+    $('wakeBtn').textContent='📱 الشاشة لن تنطفئ ✓';
+    toast('الجوال لن يطفئ الشاشة تلقائيًا طوال إدارة المباراة');
+    wakeLock.addEventListener('release',()=>{wakeLock=null;$('wakeBtn').textContent='📱 منع إطفاء الشاشة'});
   }catch(e){toast('تعذر إبقاء الشاشة نشطة','err')}
 }
 
