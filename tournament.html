@@ -683,6 +683,23 @@ a,button,[data-go],.tchip,.vote-strip{touch-action:manipulation;-webkit-user-sel
 html[data-theme=light] .hero,html[data-theme=light] .champ,html[data-theme=light] .card{box-shadow:0 1px 0 #fff inset,0 12px 26px rgba(13,30,53,.14),0 3px 8px rgba(13,30,53,.1)}
 @media (prefers-reduced-motion:reduce){.btn,.tchip,.card,.hero{transition:none}}
 </style>
+<style id="v0481-arrows">
+/* V0.48.1 — أسهم الفرق للكمبيوتر فقط؛ الجوال يسحب باليد */
+.tstrip-wrap{position:relative}
+.tarrow{display:none}
+@media (hover:hover) and (pointer:fine){
+ .tstrip-wrap{padding:0 46px}
+ .tarrow{direction:ltr;unicode-bidi:isolate;display:grid;place-items:center;position:absolute;top:50%;transform:translateY(-60%);z-index:3;width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(201,168,76,.7);background:linear-gradient(180deg,#1d3d68,#0d1f3a);color:#f0d483;font-size:26px;line-height:1;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35);transition:transform .15s,filter .15s}
+ .tarrow:hover{filter:brightness(1.2);transform:translateY(-60%) scale(1.08)}
+ .tarrow:active{transform:translateY(-60%) scale(.94)}
+ .tprev{left:0}.tnext{right:0}
+ .tstrip-wrap:not(:has(.rolling)) .tarrow{display:none}.tstrip-wrap:not(:has(.rolling)){padding:0}
+ html[data-theme=light] .tarrow{background:linear-gradient(180deg,#fff,#eef3f9);color:#8a6a14;box-shadow:0 6px 14px rgba(13,30,53,.15)}
+}
+</style>
+<script>
+document.addEventListener('click',function(e){var b=e.target.closest('.tarrow');if(!b)return;var st=document.getElementById('teamStrip');if(!st)return;st.scrollBy({left:(+b.dataset.dir)*94*3,behavior:'smooth'})});
+</script>
 </head>
 <body>
 <!-- رمز الدخول للبطولات الخاصة -->
@@ -736,7 +753,7 @@ html[data-theme=light] .hero,html[data-theme=light] .champ,html[data-theme=light
   <div class="quick" id="quick"></div>
   <div class="sec teams-sec">
     <div class="sec-h"><h2>الفرق المشاركة</h2><button type="button" data-go="teams">كل الفرق</button></div>
-    <div class="trow tmarq" id="teamStrip"></div>
+    <div class="tstrip-wrap"><button type="button" class="tarrow tprev" dir="ltr" aria-label="الفرق السابقة" data-dir="-1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><div class="trow tmarq" id="teamStrip"></div><button type="button" class="tarrow tnext" dir="ltr" aria-label="الفرق التالية" data-dir="1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
   </div>
   <!-- V0.39.1: شريط الفيديوهات فقط (البث المباشر أولًا ثم الأحدث) — تُشاهد داخل المنصة -->
   <div class="promo" id="promo" aria-label="فيديوهات البطولة"></div>
