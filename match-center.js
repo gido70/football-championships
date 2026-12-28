@@ -227,6 +227,7 @@ async function crewHelper(){
   const top=document.createElement('div');top.className='mc-crew-top';
   top.innerHTML='<button type="button" id="mcCrewCopy">↺ نفس طاقم المباراة السابقة</button><button type="button" class="save" id="mcCrewSave">💾 حفظ الطاقم</button><span class="mc-msg" id="mcCrewMsg"></span>';
   box.insertBefore(top,box.firstChild);
+  box.querySelectorAll(':scope > .meta-save-row').forEach(r=>r.classList.add('mc-hide'));
   CREW.forEach(([id])=>{const i=$(id);if(!i)return;const f=i.closest('.meta-field');const d=document.createElement('div');d.className='mc-nm';d.dataset.for=id;f.appendChild(d);i.addEventListener('input',markCrew)});
   box.addEventListener('click',e=>{const b=e.target.closest('.mc-nm button');if(!b)return;const i=$(b.parentNode.dataset.for);i.value=i.value===b.dataset.v?'':b.dataset.v;markCrew()});
   $('mcCrewSave').onclick=async()=>{const m=$('mcCrewMsg');m.style.color='';m.textContent='⏳';try{await saveMeta();m.style.color='#34d399';m.textContent='✅ حُفظ';loadCrew()}catch(_){m.style.color='#ff6b6b';m.textContent='⚠️ تعذّر'}setTimeout(()=>m.textContent='',3000)};
@@ -238,7 +239,7 @@ async function crewHelper(){
 }
 async function loadCrew(){
   const db=SB();if(!db)return;
-  const [mm,rr,cc]=await Promise.all([db.from('matches').select('referee_1,referee_2,commentator,venue_name,match_date').order('match_date',{ascending:false}).limit(400),db.from('referees').select('full_name').eq('is_active',true),db.from('commentators').select('full_name').eq('is_active',true)]);
+  const [mm,rr,cc]=await Promise.all([db.from('matches').select('referee_1,referee_2,commentator,venue_name,match_date').neq('tournament_id','eee33333-5d2a-4f3b-a981-d4b8f5f86143').order('match_date',{ascending:false}).limit(400),db.from('referees').select('full_name').eq('is_active',true),db.from('commentators').select('full_name').eq('is_active',true)]);
   const cnt={r:new Map(),c:new Map(),v:new Map()};const add=(k,n)=>{n=String(n||'').replace(/[\u200e\u200f]/g,'').trim();if(n.length>1)cnt[k].set(n,(cnt[k].get(n)||0)+1)};
   (rr.data||[]).forEach(x=>add('r',x.full_name));(cc.data||[]).forEach(x=>add('c',x.full_name));
   (mm.data||[]).forEach(x=>{add('r',x.referee_1);add('r',x.referee_2);add('c',x.commentator);add('v',x.venue_name)});
