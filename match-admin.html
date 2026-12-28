@@ -70,6 +70,10 @@ select option{background:#0f2a45;color:#ffffff}
 .inj-player-card.current{border-color:#f85149;background:rgba(248,81,73,.13)}
 .suspension-alert{display:none;margin:0 0 16px;padding:15px 17px;border:2px solid #f85149;border-radius:14px;background:linear-gradient(135deg,rgba(127,29,29,.96),rgba(69,10,10,.96));color:#fff;box-shadow:0 10px 28px rgba(248,81,73,.22)}
 .suspension-alert.show{display:block}
+.stream-box{margin:0 0 16px;padding:12px 16px;border:1px solid rgba(201,168,76,.5);border-radius:14px;background:rgba(13,30,53,.55);color:#fff}
+.stream-box summary{cursor:pointer;font-weight:800;font-size:15px}.stream-box .sb-row{margin:10px 0}.stream-box label{display:block;font-size:13px;margin-bottom:4px;color:#ffe7a3}
+.stream-box input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#0b1726;color:#fff;font-size:14px}
+.stream-box .sb-act{display:flex;align-items:center;gap:10px;margin:6px 0}.stream-box small{color:#c3cfe2}
 .roster-alert{display:none;margin:0 0 16px;padding:14px 16px;border:2px solid #f0b429;border-radius:14px;background:linear-gradient(135deg,rgba(92,64,6,.95),rgba(60,40,4,.95));color:#fff}
 .roster-alert.show{display:block}.roster-alert h3{margin:0 0 8px;color:#ffe7a3;font-size:15.5px}
 .roster-alert li{margin:5px 0;line-height:1.6}.roster-alert .ra-btn{margin-inline-start:8px;border:1px solid #ffe7a3;background:transparent;color:#ffe7a3;border-radius:8px;padding:3px 10px;font-weight:700;cursor:pointer}.suspension-alert h3{margin:0 0 8px;color:#ffd6d6;font-size:16px}.suspension-alert ul{margin:0;padding:0 20px 0 0}.suspension-alert li{margin:5px 0;font-weight:800}.suspension-alert small{display:block;margin-top:9px;color:#ffd6d6}
@@ -369,6 +373,12 @@ body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!impor
     <div id="matchLockBanner" class="match-lock-banner">🔒 المباراة ليست مباشرة الآن؛ أدوات النتيجة والأحداث مقفلة لحماية البيانات.</div>
     <div id="suspensionAlert" class="suspension-alert" role="alert" aria-live="polite"></div>
     <div id="rosterAlert" class="roster-alert" aria-live="polite"></div>
+    <details id="streamBox" class="stream-box"><summary>📺 البث المباشر والإعادة لهذه المباراة <span id="streamState"></span></summary>
+      <div class="sb-row"><label>رابط البث المباشر (يوتيوب أو mp4)</label><input id="streamUrlIn" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." dir="ltr"></div>
+      <div class="sb-row"><label>رابط الإعادة / الملخص بعد المباراة</label><input id="hlUrlIn" type="url" inputmode="url" placeholder="https://youtu.be/..." dir="ltr"></div>
+      <div class="sb-act"><button type="button" class="ra-btn" onclick="saveStreamLinks()">💾 حفظ الروابط</button><span id="streamMsg"></span></div>
+      <small>يُشاهَد الفيديو داخل المنصة فقط. البث يظهر للجمهور أثناء المباراة، والإعادة بعدها.</small>
+    </details>
     <!-- لوحة النتيجة -->
     <div class="match-board">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
@@ -764,6 +774,20 @@ async function renderRosterAlert(m){
     ${pending.length?`<b>بانتظار الاعتماد (لا يظهرون في القائمة حتى تعتمدهم):</b><ul>${pending.slice(0,15).map(p=>`<li>${escHtml(tn(p.team_id))}: ${p.number?'#'+p.number+' — ':''}${escHtml(p.full_name_ar||p.name)} <button class="ra-btn" onclick="raApprove('${p.id}')">✅ اعتماد</button></li>`).join('')}${pending.length>15?`<li>و${pending.length-15} آخرون — راجعهم من صفحة «مراجعة بيانات الفرق»</li>`:''}</ul>`:''}
     ${changes.length?`<b>آخر التغييرات:</b><ul>${changes.map(c=>`<li>${L[c.action]||'•'} ${escHtml(tn(c.team_id))}: ${escHtml(c.summary)}</li>`).join('')}</ul><button class="ra-btn" onclick="raSeen()">تمت المراجعة</button>`:''}`;
 }
+function fillStreamBox(m){
+  const a=document.getElementById('streamUrlIn'),b=document.getElementById('hlUrlIn');if(!a||!m)return;
+  a.value=m.stream_url||'';b.value=m.highlight_video_url||'';document.getElementById('streamMsg').textContent='';
+  document.getElementById('streamState').textContent=m.stream_url?'· بث مضبوط ✅':(m.highlight_video_url?'· إعادة مضبوطة ✅':'· لا يوجد رابط');
+}
+async function saveStreamLinks(){
+  if(!cur)return;const st=document.getElementById('streamMsg');
+  const clean=v=>{v=String(v||'').trim();if(!v)return null;if(!/^https?:\/\//i.test(v))return 'BAD';return v};
+  const su=clean(document.getElementById('streamUrlIn').value),hu=clean(document.getElementById('hlUrlIn').value);
+  if(su==='BAD'||hu==='BAD'){st.textContent='⚠️ الرابط يجب أن يبدأ بـ https://';return;}
+  const {error}=await sb.from('matches').update({stream_url:su,highlight_video_url:hu}).eq('id',cur.id);
+  if(error){st.textContent='❌ تعذر الحفظ: '+error.message;return;}
+  cur.stream_url=su;cur.highlight_video_url=hu;fillStreamBox(cur);document.getElementById('streamMsg').textContent='✅ حُفظ — يظهر للجمهور فورًا';
+}
 function escHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function raApprove(id){
   const {error}=await sb.from('players').update({submission_status:'approved'}).eq('id',id);
@@ -856,6 +880,7 @@ async function onMatchChange(){
   }
   renderSuspensionAlert();
   renderRosterAlert(m);
+  fillStreamBox(m);
   fillEventPlayerCards('h',hPl);fillEventPlayerCards('a',aPl);
   fillManOfMatchTeams(m);
   fillManOfMatch([]);
