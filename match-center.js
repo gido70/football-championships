@@ -93,6 +93,15 @@ html.mc .evt-form.show .ef-btns{display:flex;gap:10px;position:sticky;bottom:-18
 @keyframes mcSheet{from{transform:translate(-50%,40px);opacity:0}to{transform:translateX(-50%);opacity:1}}
 html.mc .evt-form.show .event-player-grid{max-height:46vh}
 @media (max-width:640px){html.mc .evt-form.show .event-player-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.mc-crew-top{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.mc-crew-top button{flex:1 1 150px;min-height:46px;border-radius:14px;border:1px solid rgba(201,168,76,.5);background:linear-gradient(180deg,#2a466e,#1a3050);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.3)}
+.mc-crew-top button.save{background:linear-gradient(180deg,#f0d483,#c9a84c 55%,#a8862f);color:#071426;border:0}
+.mc-crew-top button:active,.mc-nm button:active{transform:scale(.96)}
+.mc-nm{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.mc-nm button{border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#e8eef8;font:inherit;font-size:13px;padding:7px 12px;cursor:pointer;touch-action:manipulation}
+.mc-nm button.on{background:#c9a84c;color:#071426;border-color:#c9a84c;font-weight:800}
+html.mc #refPanel input{min-height:46px;font-size:15.5px}
+html.mc .ev-add.mc-live-hide{display:none}
 #mcDim{position:fixed;inset:0;z-index:94;background:rgba(3,10,22,.6);backdrop-filter:blur(2px)}
 .mc-news textarea{width:100%;min-height:84px;border-radius:14px;padding:10px 12px;font:inherit;font-size:15px;background:rgba(0,0,0,.3);color:#fff;border:1px solid rgba(255,255,255,.16);resize:vertical;box-sizing:border-box}
 .mc-news .mc-tpl{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px}
@@ -172,6 +181,7 @@ function build(){
   const votes=['voteResultBox','predictResultBox','reactResultBox'].map($);
   panes.prep.appendChild(card('<h4>📋 قبل صافرة البداية <small>الحكام والمعلق والملعب ← التشكيلة ← تقرير الحكم</small></h4><div class="mc-tools"><button type="button" onclick="printRefereeReport(\'pdf\')">⚖️ تقرير الحكم</button><button type="button" onclick="printCommentatorReport(\'pdf\')">🎙️ قائمتا المعلّق</button></div>'));
   mv(refWrap,'prep');if(refBody&&!refBody.classList.contains('open'))toggleSection('refPanel');
+  crewHelper();
   mv($('lineupPanel'),'prep');
   const ra=$('rosterAlert');if(ra)panes.prep.insertBefore(ra,panes.prep.children[1]||null);
   $('matchLockBanner')?.classList.add('mc-hide');
@@ -208,6 +218,35 @@ function build(){
   loadChips();setInterval(loadChips,60000);
   autoPick();
 }
+
+/* ===== تسجيل الطاقم بسهولة ===== */
+const CREW=[['referee1','r'],['referee2','r'],['commentator','c'],['venueName','v']];
+let crewNames={r:[],c:[],v:[]},lastCrew='';
+async function crewHelper(){
+  const box=$('refPanel');if(!box)return;
+  const top=document.createElement('div');top.className='mc-crew-top';
+  top.innerHTML='<button type="button" id="mcCrewCopy">↺ نفس طاقم المباراة السابقة</button><button type="button" class="save" id="mcCrewSave">💾 حفظ الطاقم</button><span class="mc-msg" id="mcCrewMsg"></span>';
+  box.insertBefore(top,box.firstChild);
+  CREW.forEach(([id])=>{const i=$(id);if(!i)return;const f=i.closest('.meta-field');const d=document.createElement('div');d.className='mc-nm';d.dataset.for=id;f.appendChild(d);i.addEventListener('input',markCrew)});
+  box.addEventListener('click',e=>{const b=e.target.closest('.mc-nm button');if(!b)return;const i=$(b.parentNode.dataset.for);i.value=i.value===b.dataset.v?'':b.dataset.v;markCrew()});
+  $('mcCrewSave').onclick=async()=>{const m=$('mcCrewMsg');m.style.color='';m.textContent='⏳';try{await saveMeta();m.style.color='#34d399';m.textContent='✅ حُفظ';loadCrew()}catch(_){m.style.color='#ff6b6b';m.textContent='⚠️ تعذّر'}setTimeout(()=>m.textContent='',3000)};
+  $('mcCrewCopy').onclick=async()=>{const c=G(),db=SB(),m=$('mcCrewMsg');if(!c||!db)return;
+    const {data}=await db.from('matches').select('referee_1,referee_2,commentator,venue_name,match_date,match_time').eq('tournament_id',c.tournament_id).neq('id',c.id).not('referee_1','is',null).order('match_date',{ascending:false}).order('match_time',{ascending:false}).limit(1);
+    const p=data&&data[0];if(!p){m.textContent='لا توجد مباراة سابقة مسجّل فيها طاقم';return}
+    $('referee1').value=p.referee_1||'';$('referee2').value=p.referee_2||'';$('commentator').value=p.commentator||'';$('venueName').value=p.venue_name||'';markCrew();m.style.color='#ffd166';m.textContent='عُبّئ — اضغط «حفظ الطاقم»'};
+  loadCrew();
+}
+async function loadCrew(){
+  const db=SB();if(!db)return;
+  const [mm,rr,cc]=await Promise.all([db.from('matches').select('referee_1,referee_2,commentator,venue_name,match_date').order('match_date',{ascending:false}).limit(400),db.from('referees').select('full_name').eq('is_active',true),db.from('commentators').select('full_name').eq('is_active',true)]);
+  const cnt={r:new Map(),c:new Map(),v:new Map()};const add=(k,n)=>{n=String(n||'').replace(/[\u200e\u200f]/g,'').trim();if(n.length>1)cnt[k].set(n,(cnt[k].get(n)||0)+1)};
+  (rr.data||[]).forEach(x=>add('r',x.full_name));(cc.data||[]).forEach(x=>add('c',x.full_name));
+  (mm.data||[]).forEach(x=>{add('r',x.referee_1);add('r',x.referee_2);add('c',x.commentator);add('v',x.venue_name)});
+  for(const k in cnt)crewNames[k]=[...cnt[k].entries()].sort((a,b)=>b[1]-a[1]).slice(0,10).map(e=>e[0]);
+  CREW.forEach(([id,k])=>{const d=document.querySelector('.mc-nm[data-for="'+id+'"]');if(d)d.innerHTML=crewNames[k].map(n=>`<button type="button" data-v="${esc(n)}">${esc(n)}</button>`).join('')});
+  markCrew();
+}
+function markCrew(){CREW.forEach(([id])=>{const v=($(id)?.value||'').trim();document.querySelectorAll('.mc-nm[data-for="'+id+'"] button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))})}
 
 /* ===== التبويبات ===== */
 let userTab=false,lastKey='',curTab='';
@@ -276,6 +315,8 @@ function tick(){
     else note.textContent='';
   }else{ck.textContent='انتهت';note.textContent=(m.home_penalties!=null?`ترجيح ${m.home_penalties}-${m.away_penalties}`:'')}
   const an=$('mcAddedNow');if(an)an.textContent=m.added_minutes?('معلن: +'+m.added_minutes):'';
+  document.querySelectorAll('.ev-add').forEach(b=>{b.classList.toggle('mc-live-hide',s==='live');b.textContent=s==='live'?'➕ إضافة حدث':'➕ إضافة حدث متأخر / تصحيح'});
+  if(lastCrew!==m.id){lastCrew=m.id;markCrew()}
   const soB=$('mcSo');if(soB)soB.hidden=!isKO(m);
   const so=document.querySelector('.mc-pane .var-box');if(so)so.style.display=isKO(m)?'':'none';
   // شارة «مباشر» على تبويب المباراة
