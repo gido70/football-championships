@@ -636,6 +636,9 @@ table.st tr.po .pos::before{content:"";position:absolute;inset-inline-start:0;to
   .ps-entry{display:flex;align-items:center;gap:14px;margin:18px 0 0;padding:12px 16px;border-radius:20px;text-decoration:none!important;color:#fff!important;
     background:radial-gradient(circle at 15% 20%,rgba(74,229,255,.35),transparent 45%),linear-gradient(135deg,#101d4a,#28408f 55%,#5b2a86);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 26px rgba(16,29,74,.45)}
   .ps-entry[hidden]{display:none}
+  /* V0.41.0 سطر تحدي الترشيحات */
+  .pc-line{display:flex;align-items:center;gap:12px;margin:18px 0 0;padding:12px 14px;border-radius:18px;text-decoration:none!important;color:inherit!important;border:1px solid color-mix(in srgb,var(--accent,#c9a84c) 45%,transparent)}
+  .pc-line[hidden]{display:none}.pc-ic{font-size:24px;flex:none}.pc-t{flex:1;min-width:0}.pc-t b{display:block;font-size:15px}.pc-t small{display:block;font-size:12.5px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc-go{flex:none;font-weight:700;font-size:13px;color:var(--accent,#c9a84c)}
   .ps-logo{flex:none;width:84px;height:84px;display:grid;place-items:center;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
   .ps-logo img{width:100%;height:100%;object-fit:contain}
   .ps-t{flex:1;min-width:0;display:grid;gap:2px}
@@ -708,6 +711,7 @@ table.st tr.po .pos::before{content:"";position:absolute;inset-inline-start:0;to
     <div class="sec-h"><h2>الفرق المشاركة</h2><button type="button" data-go="teams">كل الفرق</button></div>
     <div class="trow" id="teamStrip"></div>
   </div>
+  <a class="pc-line card" id="pcLine" hidden><span class="pc-ic">🎯</span><span class="pc-t"><b>تحدي الترشيحات</b><small id="pcSub"></small></span><span class="pc-go">الترتيب ‹</span></a>
   <a class="ps-entry card" id="psEntry" hidden aria-label="بطولة البلايستيشن"><span class="ps-logo"><img id="psLogo" alt="" width="84" height="84"></span><span class="ps-t"><small>الفعالية المصاحبة</small><b id="psTitle">بطولة البلايستيشن</b><span id="psSub"></span></span><span class="ps-go">ادخل ‹</span></a>
   <div class="sec share-sec">
     <div class="share-row card">
@@ -860,6 +864,7 @@ function liveMinute(m){if(!m)return '';if(m.current_half===5)return 'ترجيح'
   const hl=m.half_length_minutes||45,h=m.current_half||1,base={1:0,2:hl,3:hl*2,4:hl*2+(m.extra_time_minutes||(hl>=40?15:5))}[h]||0,len={1:hl,2:hl,3:(m.extra_time_minutes||(hl>=40?15:5)),4:(m.extra_time_minutes||(hl>=40?15:5))}[h]||hl;
   const el=Math.max(1,Math.floor((Date.now()-new Date(m.phase_started_at).getTime())/60000)+1);return (el>len?(base+len)+'+'+(el-len):String(base+el))+'′'}
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)};
+const challengeUrl=()=>[EUROPE,M2027].includes(TID)?scope('challenge.html?tid='+encodeURIComponent(TID)):scope('leaderboard.html?tid='+TID);
 const predictUrl=()=>[EUROPE,M2027].includes(TID)?scope('predictions.html?tid='+encodeURIComponent(TID)):scope('leaderboard.html?tid='+TID);
 
 /* ---------- بطاقة مباراة ---------- */
@@ -1036,6 +1041,12 @@ function drawHome(){
   const sl=scorerList();$('miniScorers').innerHTML=sl.length?`<div class="card">${sl.slice(0,3).map(scRow).join('')}</div>`:'';
   drawNews();
 }
+let PC_AT=0;
+async function drawChallenge(){const el=$('pcLine');if(!el||![EUROPE,M2027].includes(TID)||Date.now()-PC_AT<60000)return;PC_AT=Date.now();
+  try{const {data,error}=await sb.rpc('get_prediction_board',{p_tournament_id:TID});if(error||!data||!data.total_fixtures)return;
+    const top=(data.rows||[])[0];el.href=challengeUrl();
+    $('pcSub').textContent=top&&top.points>0?`المتصدر: ${top.name} · ${top.points} نقطة · ${data.participants} مشاركًا`:(data.participants?`${data.participants} مشاركًا — الترتيب يبدأ مع أول نتيجة`:'رشّح النتائج واجمع النقاط');
+    el.hidden=false}catch(_){}}
 function drawPS(){const el=$('psEntry');if(!el)return;el.hidden=!PS;if(!PS)return;
   el.href=scope(`playstation.html?tid=${TID}&scope_tid=${TID}`);$('psTitle').textContent=PS.title||'بطولة البلايستيشن';$('psSub').textContent=PS.subtitle||'';
   const img=$('psLogo');if(window.PLAYSTATION_LOGO_2027){img.src=window.PLAYSTATION_LOGO_2027;return}
@@ -1051,7 +1062,7 @@ function drawPromo(){
   if(lv)sl.push(`<button type="button" class="slide s0 vslide" data-play="${esc(lv.stream_url)}" data-ptitle="${esc(teamName(TEAMS[lv.home_team_id])+' × '+teamName(TEAMS[lv.away_team_id]))}" style="${vThumb(lv.stream_url)?`background:linear-gradient(180deg,transparent 30%,rgba(5,14,22,.88)),url('${esc(vThumb(lv.stream_url))}') center/cover no-repeat #10324a`:''}"><small class="live">● مباشر الآن</small><span class="vplay" aria-hidden="true">▶</span><b>${esc(teamName(TEAMS[lv.home_team_id]))} × ${esc(teamName(TEAMS[lv.away_team_id]))}</b><span>شاهد البث</span></button>`);
   VIDEOS.slice(0,6).forEach(v=>{const th=vThumb(v.video_url,v.thumbnail_url);
     sl.push(`<button type="button" class="slide s2 vslide" data-play="${esc(v.video_url||'')}" data-ptitle="${esc(v.title||'')}" data-ptype="${esc(v.video_type||'')}" data-orient="${esc(v.media_orientation||'')}" style="${th?`background:linear-gradient(180deg,transparent 30%,rgba(5,14,22,.88)),url('${esc(th)}') center/cover no-repeat #10324a`:''}"><small>فيديو</small><span class="vplay" aria-hidden="true">▶</span><b>${esc(v.title||'فيديو')}</b><span>شاهد الآن</span></button>`)});
-  drawSponsors();drawPS();
+  drawSponsors();drawPS();drawChallenge();
   const sec=$('promo');sec.hidden=!sl.length;$('promoDots').hidden=!sl.length;
   sec.innerHTML=sl.join('');requestAnimationFrame(()=>{promoBuildDots();promoGo(0,false)});promoStart()}
 
@@ -1155,12 +1166,12 @@ function drawMedia(){const live=LIVE[0];const stream=live?.stream_url||T.youtube
 /* ---------- التوقعات ---------- */
 function drawPredict(){$('predictBody').innerHTML=`<div class="card login"><h3>تحدّي التوقعات</h3><p>ادخل بكودك الشخصي وتوقّع نتائج المباريات واجمع النقاط طوال البطولة</p><a class="btn btn-gold" style="width:100%" href="${predictUrl()}">ادخل التحدّي</a></div>
   ${NEXT?`<div class="sec-h" style="margin-top:18px"><h2 style="font-size:20px">المباراة القادمة</h2></div>${matchCard(NEXT)}`:''}
-  <a class="card teaser press" href="${scope('leaderboard.html?tid='+TID)}"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/></svg></span><span><b>لوحة الصدارة</b><small>ترتيب المشاركين</small></span><span class="go">عرض ←</span></a>`}
+  <a class="card teaser press" href="${challengeUrl()}"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/></svg></span><span><b>${[EUROPE,M2027].includes(TID)?'تحدي الترشيحات':'لوحة الصدارة'}</b><small>ترتيب المشاركين والمنصة</small></span><span class="go">عرض ←</span></a>`}
 
 /* ---------- قائمة «المزيد» ---------- */
 function drawMenu(){const items=[
   ['teams','الفرق واللاعبون',TEAM_LIST.length+' فريقًا'],['media','البث والأرشيف','البث المباشر وإعادة المباريات'],['stats','الإحصائيات','الهدافون والبطاقات والفرق'],
-  [scope('awards.html?id='+TID),'الجوائز','جوائز البطولة'],...(PS?[[scope(`playstation.html?tid=${TID}&scope_tid=${TID}`),'🎮 '+(PS.title||'بطولة البلايستيشن'),PS.subtitle||'الفعالية المصاحبة']]:[]),[scope('documents.html?id='+TID),'النشرات','النشرات الرسمية'],[scope('videos.html?id='+TID),'الفيديوهات','كل فيديوهات البطولة'],
+  [scope('awards.html?id='+TID),'الجوائز','جوائز البطولة'],...([EUROPE,M2027].includes(TID)?[[challengeUrl(),'🎯 تحدي الترشيحات','الترتيب والمتصدرون']]:[]),...(PS?[[scope(`playstation.html?tid=${TID}&scope_tid=${TID}`),'🎮 '+(PS.title||'بطولة البلايستيشن'),PS.subtitle||'الفعالية المصاحبة']]:[]),[scope('documents.html?id='+TID),'النشرات','النشرات الرسمية'],[scope('videos.html?id='+TID),'الفيديوهات','كل فيديوهات البطولة'],
   [scope('tournament-classic.html?id='+TID),'الأخبار والوسائط','مركز الأخبار والصور والملفات'],['#share','مشاركة البطولة','الرابط ورمز QR'],['#install','تثبيت التطبيق','على الشاشة الرئيسية للجوال']];
   if(!window.TournamentScope?.isIsolated)items.push(['index.html','جميع البطولات','العودة إلى منصة البطولات']);
   $('menuList').innerHTML=items.map(([h,b,s])=>{const view=!/[.#]/.test(h);return view?`<button type="button" data-go="${h}" data-close="menuModal"><b>${b}</b><small>${s}</small></button>`:h[0]==='#'?`<button type="button" data-act="${h.slice(1)}" data-close="menuModal"><b>${b}</b><small>${s}</small></button>`:`<a href="${esc(h)}"><b>${b}</b><small>${s}</small></a>`}).join('')}

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تحدي الترشيحات</title>
+<meta name="theme-color" content="#0b1c28">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* V0.41.0 — صفحة «تحدي الترشيحات» العامة: تُقرأ دون تسجيل، ولا تُظهر إلا الأسماء والنقاط */
+:root{--p:#0d1e35;--g:#c9a84c;--gl:#f3dc97;--bg:color-mix(in srgb,var(--p) 30%,#0b1c28);--card:color-mix(in srgb,var(--p) 25%,#13324a);--line:rgba(255,255,255,.1);--ink:#eef3f6;--mut:rgba(238,243,246,.72)}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;min-height:100vh;padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(115deg,transparent 0 22px,color-mix(in srgb,var(--g) 6%,transparent) 22px 23px);pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:12px 14px}
+h1,h2,h3{font-family:'Amiri',serif;font-weight:700;margin:0}
+a{color:inherit}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-decoration:none;font-weight:700;font-size:14px}
+.top .ttl{font-size:14px;opacity:.8;margin-inline-start:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.hero{text-align:center;padding:18px 14px 14px;background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--g) 30%,transparent),transparent 70%),var(--card)}
+.hero img{width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+.hero h1{font-size:27px;color:var(--gl);margin-top:4px}.hero p{margin:4px 0 0;font-size:13px;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.kpis div{background:rgba(0,0,0,.2);border-radius:12px;padding:9px 4px}.kpis b{display:block;font-size:20px;color:var(--gl)}.kpis small{font-size:11.5px;color:var(--mut)}
+.prize{margin-top:10px;font-size:13px;background:color-mix(in srgb,var(--g) 14%,transparent);border:1px dashed color-mix(in srgb,var(--g) 60%,transparent);border-radius:12px;padding:8px}
+.prize[hidden]{display:none}
+.tabs{display:flex;gap:6px;margin:14px 0 12px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:38px;padding:0 13px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:700 13px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.tabs button.on{background:var(--g);color:#0d1e35;border-color:var(--g)}
+.pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin-bottom:12px}
+.pod .p{text-align:center;border-radius:16px 16px 10px 10px;padding:10px 6px;border:1px solid;cursor:pointer;min-width:0}
+.pod .p.empty{visibility:hidden}
+.av{margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#0d1e35;width:54px;height:54px;font-size:20px}
+.p1{background:linear-gradient(180deg,#3d3417,#1c2a33);border-color:var(--g);padding-top:16px!important}.p1 .av{background:linear-gradient(160deg,#f3dc97,#c9a84c);width:66px;height:66px;font-size:25px;box-shadow:0 0 0 4px rgba(201,168,76,.3)}
+.p2{background:linear-gradient(180deg,#2a3640,#1a2833);border-color:#9aa5b1}.p2 .av{background:#c7d0d8}
+.p3{background:linear-gradient(180deg,#3a2a1f,#1c2730);border-color:#b8763f}.p3 .av{background:#d9a27a}
+.pod b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pod .pts{font-size:21px;font-weight:800;color:var(--gl)}.pod small{font-size:11px;color:var(--mut)}.medal{font-size:20px}
+.list{padding:4px 8px}
+.row{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:10px 6px;border-top:1px solid var(--line);cursor:pointer}
+.row:first-child{border-top:0}
+.row .r{font-weight:800;text-align:center;opacity:.9}.row b{font-size:14.5px}.row small{display:block;font-size:11.5px;color:var(--mut);margin-top:2px}.row .pt{font-weight:800;color:var(--gl);font-size:17px}
+.up{color:#3fd47b;font-size:11.5px;font-weight:800}.dn{color:#ff6b6b;font-size:11.5px;font-weight:800}
+.row.mine{background:color-mix(in srgb,var(--g) 12%,transparent);border-radius:12px;border:1px solid color-mix(in srgb,var(--g) 55%,transparent)}
+.more{display:block;width:100%;margin:8px 0 2px;min-height:42px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 13px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.search{display:block;width:100%;margin-top:10px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:14px 'IBM Plex Sans Arabic',sans-serif;color:var(--ink)}
+.cta{display:block;text-align:center;margin-top:12px;background:var(--g);color:#0d1e35!important;font-weight:800;border-radius:14px;padding:13px;text-decoration:none}
+.empty{text-align:center;color:var(--mut);padding:24px 10px;font-size:14px}
+.crowd .it{padding:12px 4px;border-top:1px solid var(--line)}.crowd .it:first-child{border-top:0}
+.crowd .mt{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:700;margin-bottom:7px}.crowd .mt span{color:var(--mut);font-weight:500;font-size:12px}
+.bar3{display:flex;height:28px;border-radius:9px;overflow:hidden;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.06)}.bar3 i{display:grid;place-items:center;font-style:normal;min-width:0;overflow:hidden;white-space:nowrap}
+.lab3{display:flex;justify-content:space-between;font-size:11.5px;margin:6px 2px 0;color:var(--mut)}
+.note{font-size:12px;color:var(--mut);text-align:center;margin-top:10px}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(3,10,18,.72);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sh{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));border:1px solid var(--line)}
+@media(min-width:700px){.sheet{align-items:center}.sh{border-radius:22px}}
+.sh .x{float:left;width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:var(--ink);font-size:18px;cursor:pointer}
+.prof{text-align:center;clear:both}.prof .av{width:72px;height:72px;font-size:27px;background:linear-gradient(160deg,#f3dc97,#c9a84c)}
+.prof h2{font-size:23px}.prof .sub{font-size:12.5px;color:var(--mut);margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}.stats div{background:rgba(0,0,0,.2);border-radius:10px;padding:8px 2px}.stats b{display:block;font-size:18px}.stats small{font-size:11px;color:var(--mut)}
+.phr{display:flex;justify-content:space-between;font-size:13px;padding:8px 4px;border-top:1px solid var(--line)}
+.pk{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line);font-size:13px;text-align:right}
+.pk small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
+.ok{color:#3fd47b;font-weight:800}.no{color:#ff6b6b;font-weight:800}.ex{color:var(--gl);font-weight:800}.wait{color:var(--mut);font-weight:700}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><a class="back" id="backLink" href="index.html">→ البطولة</a><span class="ttl" id="topTitle">تحدي الترشيحات</span></div>
+  <section class="card hero">
+    <img id="heroLogo" alt="" hidden>
+    <h1 id="heroTitle">تحدي الترشيحات</h1>
+    <p id="heroSub">رشّح نتائج المباريات واجمع النقاط — الترتيب يتحدّث بعد كل نتيجة</p>
+    <div class="kpis"><div><b id="kParts">—</b><small>مشاركًا</small></div><div><b id="kFix" class="num">—</b><small>مباراة محسومة</small></div><div><b id="kMine">—</b><small>مركزك</small></div></div>
+    <div class="prize" id="prize" hidden>🏆 جوائز للمراكز الأولى في نهاية البطولة</div>
+  </section>
+  <nav class="tabs" id="tabs" aria-label="أقسام التحدي"></nav>
+  <div id="view"></div>
+  <a class="cta" id="cta" href="#">🎯 شارك الآن وابدأ الترشيح</a>
+  <p class="note">يظهر للجمهور الاسم والنقاط فقط. ترشيحات أي مباراة لا تُكشف إلا بعد إغلاقها.</p>
+</main>
+<div class="sheet" id="sheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-label="تفاصيل المتنافس"><button class="x" type="button" id="shX" aria-label="إغلاق">✕</button><div id="shBody"></div></div></div>
+
+<script src="vendor/supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<script src="tournament-scope.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qs=new URLSearchParams(location.search);
+const TID=qs.get('tid')||qs.get('id')||'c983ee0c-4434-470d-b0a2-6e6efe1ad650';
+const sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY,{auth:{storageKey:'tournament-participant-auth'}});
+const PRIZES={'c983ee0c-4434-470d-b0a2-6e6efe1ad650':true};
+const LOGOS={'aaaaaaaa-0000-0000-0000-000000000001':'logo-cup-trophy.png?v=37','c983ee0c-4434-470d-b0a2-6e6efe1ad650':'logo-cup-trophy.png?v=37','eee33333-5d2a-4f3b-a981-d4b8f5f86143':'uefa-champions-app-192.png?v=20260914-2'};
+const PHASES=[['group','دور المجموعات'],['round_of_16','دور الـ16'],['quarterfinal','ربع النهائي'],['semifinal','نصف النهائي'],['third_place','المركز الثالث'],['final','النهائي']];
+let T=null,B=null,CROWD=[],ME=null,tab='all',shown=30,q='';
+const scope=u=>window.TournamentScope?.scopedUrl?window.TournamentScope.scopedUrl(u):u;
+
+function initial(n){return (String(n||'?').trim()[0]||'?')}
+function delta(r){if(r.prev_rank==null||r.prev_rank===r.rank)return '';const d=r.prev_rank-r.rank;return d>0?` <span class="up">▲${d}</span>`:` <span class="dn">▼${-d}</span>`}
+function rowsFor(){
+  const rows=(B?.rows||[]).slice();
+  if(tab==='all')return rows;
+  const pts=r=>r.phases?.[tab]?.points||0,cor=r=>r.phases?.[tab]?.correct||0;
+  const list=rows.filter(r=>r.phases?.[tab]).sort((a,b)=>pts(b)-pts(a)||cor(b)-cor(a)||String(a.name).localeCompare(String(b.name),'ar'));
+  let rk=0,prev=null;return list.map((r,i)=>{const key=pts(r)+':'+cor(r);if(key!==prev){rk=i+1;prev=key}return {...r,rank:rk,prev_rank:null,points:pts(r),correct:cor(r)}});
+}
+function drawTabs(){
+  const have=new Set();(B?.rows||[]).forEach(r=>Object.keys(r.phases||{}).forEach(k=>have.add(k)));
+  const t=[['all','الترتيب العام'],...PHASES.filter(([k])=>have.has(k)),['crowd','رأي المشاركين']];
+  $('tabs').innerHTML=t.map(([k,l])=>`<button type="button" data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('');
+}
+function podium(rows){
+  const top=[rows[1],rows[0],rows[2]],cls=['p2','p1','p3'],med=['🥈','🥇','🥉'];
+  return `<div class="pod">${top.map((r,i)=>r?`<div class="p ${cls[i]}" data-pid="${esc(r.id)}"><div class="medal">${['🥇','🥈','🥉'][Math.min(r.rank,3)-1]||med[i]}</div><div class="av">${esc(initial(r.name))}</div><b>${esc(r.name)}</b><div class="pts num">${r.points}</div><small>صحيح ${r.correct}${r.scored?` · دقة ${Math.round(r.correct/r.scored*100)}%`:''}</small></div>`:`<div class="p ${cls[i]} empty"></div>`).join('')}</div>`;
+}
+function row(r){const mine=ME&&r.id===ME;
+  return `<div class="row ${mine?'mine':''}" data-pid="${esc(r.id)}"><span class="r">${r.rank}</span><div><b>${mine?'أنت: ':''}${esc(r.name)}${delta(r)}</b><small>صحيح ${r.correct}${r.wrong!=null&&tab==='all'?` · خطأ ${r.wrong}`:''}${r.exact&&tab==='all'?` · نتيجة دقيقة ${r.exact}`:''}</small></div><span class="pt num">${r.points}</span></div>`}
+function drawBoard(){
+  const rows=rowsFor();
+  if(!rows.length){$('view').innerHTML=`<div class="card empty">${(B?.participants||0)?'لا نقاط في هذا الدور بعد':'لا مشاركين بعد — كن أول المتنافسين!'}</div>`;return}
+  const filtered=q?rows.filter(r=>String(r.name).includes(q)):rows;
+  const rest=q?filtered:filtered.slice(3);
+  const list=rest.slice(0,q?200:shown);
+  const mineRow=!q&&ME&&!list.some(r=>r.id===ME)&&!rows.slice(0,3).some(r=>r.id===ME)?rows.find(r=>r.id===ME):null;
+  $('view').innerHTML=(q?'':podium(rows))+(list.length||mineRow?`<div class="card list">${list.map(row).join('')}${mineRow?row(mineRow):''}</div>`:'')+
+    (!q&&rest.length>shown?`<button type="button" class="more" id="moreBtn">عرض المزيد (${rest.length-shown})</button>`:'')+
+    `<input class="search" id="search" type="search" placeholder="🔍 ابحث عن اسمك…" value="${esc(q)}" aria-label="ابحث عن اسم متنافس">`;
+  const s=$('search');s.oninput=()=>{q=s.value.trim();drawBoard();const n=$('search');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
+  const m=$('moreBtn');if(m)m.onclick=()=>{shown+=30;drawBoard()};
+}
+function drawCrowd(){
+  if(!CROWD.length){$('view').innerHTML='<div class="card empty">تظهر هنا نسب ترشيحات المشاركين لكل مباراة بعد إغلاق الترشيح لها.</div>';return}
+  $('view').innerHTML=`<div class="card crowd">${CROWD.map(c=>{const t=c.total||0,p=n=>t?Math.round(n/t*100):0,h=p(c.h),d=p(c.d),a=t?100-h-d:0;
+    return `<div class="it"><div class="mt"><b>${esc(c.home)} ${c.scored?`<span class="num">${c.result_home}-${c.result_away}</span>`:'×'} ${esc(c.away)}</b><span>${t} ترشيح</span></div>
+    ${t?`<div class="bar3"><i style="width:${h}%;background:#2f7bd8">${h>=12?h+'%':''}</i><i style="width:${d}%;background:#5d6f80">${d>=12?d+'%':''}</i><i style="width:${a}%;background:#c0453f">${a>=12?a+'%':''}</i></div>
+    <div class="lab3"><span>فوز ${esc(c.home)} ${h}%</span><span>تعادل ${d}%</span><span>فوز ${esc(c.away)} ${a}%</span></div>`:'<div class="lab3"><span>لا ترشيحات لهذه المباراة</span></div>'}</div>`}).join('')}</div>`;
+}
+function draw(){drawTabs();tab==='crowd'?drawCrowd():drawBoard()}
+async function openCard(pid){
+  const r=(B?.rows||[]).find(x=>x.id===pid);$('sheet').hidden=false;$('shBody').innerHTML='<div class="empty">جاري التحميل…</div>';
+  const {data}=await sb.rpc('get_participant_card',{p_tournament_id:TID,p_participant_id:pid});
+  const items=data?.items||[],name=data?.name||r?.name||'';
+  const phases=PHASES.filter(([k])=>r?.phases?.[k]).map(([k,l])=>`<div class="phr"><span>${l}</span><b>${r.phases[k].points} نقطة</b></div>`).join('');
+  const pick=it=>it.pick_home==null?'—':(it.pick_home===it.pick_away?`تعادل ${it.pick_home}-${it.pick_away}`:`${it.pick_home}-${it.pick_away}`);
+  const verdict=it=>{if(!it.scored)return '<span class="wait">بانتظار النتيجة</span>';const ok=(it.pick_home>it.pick_away&&it.result_home>it.result_away)||(it.pick_home<it.pick_away&&it.result_home<it.result_away)||(it.pick_home===it.pick_away&&it.result_home===it.result_away);
+    if(it.pick_home===it.result_home&&it.pick_away===it.result_away)return '<span class="ex">نتيجة دقيقة</span>';return ok?'<span class="ok">صحيح</span>':'<span class="no">خطأ</span>'};
+  $('shBody').innerHTML=`<div class="prof"><div class="av">${esc(initial(name))}</div><h2>${esc(name)}</h2><div class="sub">${r?`المركز ${r.rank} من ${B.participants}`:''}</div>
+    ${r?`<div class="stats"><div><b class="num">${r.points}</b><small>نقطة</small></div><div><b class="num">${r.correct}</b><small>صحيح</small></div><div><b class="num">${r.wrong}</b><small>خطأ</small></div><div><b class="num">${r.scored?Math.round(r.correct/r.scored*100):0}%</b><small>دقة</small></div></div>`:''}</div>
+    <div style="margin-top:10px">${phases}${items.map(it=>`<div class="pk"><span>${esc(it.home)} ${it.scored?`<span class="num">${it.result_home}-${it.result_away}</span>`:'×'} ${esc(it.away)}<small>رشّح: <span class="num">${pick(it)}</span></small></span>${verdict(it)}<b class="num">${it.scored?'+'+(it.points||0):''}</b></div>`).join('')||'<div class="empty">لا مباريات محسومة بعد</div>'}</div>
+    ${data?.upcoming_hidden?`<div class="note">🔒 ${data.upcoming_hidden} ترشيح لمباريات قادمة — تظهر بعد إغلاقها</div>`:''}`;
+}
+function close(){$('sheet').hidden=true}
+$('shX').onclick=close;$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;shown=30;q='';draw()});
+$('view').addEventListener('click',e=>{const p=e.target.closest('[data-pid]');if(p)openCard(p.dataset.pid)});
+
+async function load(){
+  const [b,c]=await Promise.all([sb.rpc('get_prediction_board',{p_tournament_id:TID}),sb.rpc('get_prediction_crowd',{p_tournament_id:TID})]);
+  if(b.error){$('view').innerHTML='<div class="card empty">تعذّر تحميل الترتيب. أعد المحاولة بعد قليل.</div>';return}
+  B=b.data;CROWD=c.data||[];
+  $('kParts').textContent=B.participants||0;$('kFix').textContent=`${B.scored_fixtures||0}/${B.total_fixtures||0}`;
+  const mine=ME&&(B.rows||[]).find(r=>r.id===ME);$('kMine').textContent=mine?mine.rank:'—';
+  draw();
+}
+async function boot(){
+  try{const {data}=await sb.from('tournaments').select('*').eq('id',TID).maybeSingle();T=data}catch(_){}
+  const name=T?(T.name_ar||T.name):'البطولة',season=T?.season_label||'';
+  $('heroTitle').textContent='تحدي الترشيحات';$('heroSub').textContent=name+(season&&!name.includes(season)?' '+season:'')+' — رشّح نتائج المباريات واجمع النقاط';
+  document.title='تحدي الترشيحات | '+name;$('topTitle').textContent=name;
+  try{const c=window.TournamentScope?.themeColors?window.TournamentScope.themeColors(T||{}):null;if(c){document.documentElement.style.setProperty('--p',c.primary);if(c.secondary&&!/^#?f{3,6}$/i.test(c.secondary))document.documentElement.style.setProperty('--g',c.secondary)}}catch(_){}
+  const lg=LOGOS[TID]||T?.logo_url;if(lg){$('heroLogo').src=lg;$('heroLogo').hidden=false}
+  $('prize').hidden=!PRIZES[TID];
+  $('backLink').href=scope('tournament.html?id='+encodeURIComponent(TID));
+  $('cta').href=scope('predictions.html?tid='+encodeURIComponent(TID));
+  try{const {data:{session}}=await sb.auth.getSession();ME=session?.user?.id||null}catch(_){}
+  await load();setInterval(()=>{if(!document.hidden&&$('sheet').hidden)load()},60000);
+}
+boot();
+})();
+</script>
+</body>
+</html>
