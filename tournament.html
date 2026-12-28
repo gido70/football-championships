@@ -683,6 +683,13 @@ a,button,[data-go],.tchip,.vote-strip{touch-action:manipulation;-webkit-user-sel
 html[data-theme=light] .hero,html[data-theme=light] .champ,html[data-theme=light] .card{box-shadow:0 1px 0 #fff inset,0 12px 26px rgba(13,30,53,.14),0 3px 8px rgba(13,30,53,.1)}
 @media (prefers-reduced-motion:reduce){.btn,.tchip,.card,.hero{transition:none}}
 </style>
+<script src="uefa-player-images.js?v=20260913-2" defer></script>
+<script>
+/* V0.49.6 — صور لاعبي دوري الأبطال كما في الصفحات السابقة (لا تأثير على كأس منصور: السكربت يعمل لفرق دوري الأبطال المختارة فقط) */
+(function(){var t=null;function run(){t=null;if(window.UefaPlayerImages&&document.querySelector('[data-uefa-player-name]:not([data-uefa-hydrated="1"])'))window.UefaPlayerImages.hydrate(document)}
+function sched(){if(!t)t=setTimeout(run,250)}
+document.addEventListener('DOMContentLoaded',function(){if(window.MutationObserver)new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});sched()})})();
+</script>
 <style id="v0494-dayarrows">
 /* V0.49.4 — أسهم شريط الأيام للكمبيوتر فقط، مثل شريط الفرق */
 .dstrip-wrap{position:relative}
@@ -905,7 +912,7 @@ const pPhoto=p=>p?.jersey_photo_url||p?.photo_url||p?.image||'';
 const pName=p=>p?(p.full_name_ar||p.name||''):'';
 const pNum=p=>p?.shirt_number??p?.number??'';
 const avSVG=(c,n)=>`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="${esc(c)}" fill-opacity=".18"/><path d="M6 66c2-15 13-21 26-21s24 6 26 21Z" fill="${esc(c)}"/><rect x="28" y="36" width="8" height="9" rx="3" fill="#d7a982"/><circle cx="32" cy="26" r="12" fill="#d7a982"/><path d="M20 25c0-9 6-13 12-13s12 4 12 13c-2-4-6-6-12-6s-10 2-12 6Z" fill="#2b1d14"/>${n!==''?`<text x="32" y="62" text-anchor="middle" font-family="IBM Plex Sans Arabic,sans-serif" font-weight="700" font-size="10" fill="#fff">${esc(n)}</text>`:''}</svg>`;
-const av=(p,sz)=>{const t=TEAMS[p?.team_id],c=tColor(t),ph=pPhoto(p);return `<span class="av pav" data-player="${p?.id||''}" style="width:${sz}px;height:${Math.round(sz*1.12)}px;--tc:${esc(c)}" role="img" aria-label="${esc(pName(p))}"><span class="pav-in">${ph?`<img src="${esc(ph)}" alt="" loading="lazy" onerror="this.remove()">`:avSVG(c,'')}</span></span>`};
+const av=(p,sz)=>{const t=TEAMS[p?.team_id],c=tColor(t),ph=pPhoto(p);return `<span class="av pav" data-player="${p?.id||''}" style="width:${sz}px;height:${Math.round(sz*1.12)}px;--tc:${esc(c)}" role="img" aria-label="${esc(pName(p))}"><span class="pav-in"${!ph&&TID===EUROPE&&p?.name?` data-uefa-player-name="${esc(p.name)}" data-uefa-team-id="${esc(p.team_id||'')}"`:''}>${ph?`<img src="${esc(ph)}" alt="" loading="lazy" onerror="this.remove()">`:avSVG(c,'')}</span></span>`};
 const posOfPlayer=p=>{const raw=String(p?.position||'').trim().toLowerCase();let f=POS_FULL[raw]||POS_FULL[p?.position];if(!f&&p?.is_goalkeeper)f='حارس مرمى';return f||''};
 const t12=t=>{if(!t)return '';const [h,m]=String(t).slice(0,5).split(':').map(Number);return `${((h+11)%12)+1}:${String(m).padStart(2,'0')}`};
 const ampm=t=>t?(+String(t).slice(0,2)>=12?'مساءً':'صباحًا'):'';
