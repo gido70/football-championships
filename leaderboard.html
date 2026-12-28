@@ -107,11 +107,11 @@ async function load(){
   const matchIds=(matches||[]).map(m=>m.id);
   if(!matchIds.length){render([],{});return;}
 
-  const {data:preds}=await sb.from('match_predictions').select('match_id,session_key,player_name,home_score_pred,away_score_pred').in('match_id',matchIds).not('player_name','is',null);
+  const {data:preds}=await sb.from('match_predictions').select('match_id,voter,player_name,home_score_pred,away_score_pred').in('match_id',matchIds).not('player_name','is',null);
 
   const byPlayer={};
   (preds||[]).forEach(p=>{
-    const key=(p.player_name||'').trim()+'|'+p.session_key;
+    const key=(p.player_name||'').trim()+'|'+p.voter;
     if(!byPlayer[key])byPlayer[key]={name:p.player_name||'—',pts:0,correct:0,wrong:0,exact:0,voted:0,perRound:{}};
     const m=(matches||[]).find(x=>x.id===p.match_id);
     if(!m)return;

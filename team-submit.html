@@ -465,13 +465,16 @@ function importExcel(input){
   input.value='';
 }
 
+// V0.49.0: الرفع عبر رابط موقّع من الخادم (لا رفع مباشر للعموم)
 async function uploadFile(key,bucket,pathPrefix){
   const f=files[key];
   if(!f)return null;
-  const path=`${pathPrefix}/${key}-${Date.now()}.jpg`;
-  const {error}=await sb.storage.from(bucket).upload(path,f,{contentType:'image/jpeg'});
+  const r=await gateway({action:'upload_urls',session:TEAM_SESSION,files:[{key:key.replace(/[^a-zA-Z0-9_-]/g,''),bucket}]});
+  const u=r&&r.data&&r.data.files&&r.data.files[0];
+  if(!u){console.error('sign failed',r&&r.error);return null;}
+  const {error}=await sb.storage.from(bucket).uploadToSignedUrl(u.path,u.token,f,{contentType:'image/jpeg'});
   if(error){console.error(error);return null;}
-  return path;
+  return u.path;
 }
 
 async function submitAll(){

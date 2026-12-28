@@ -78,6 +78,22 @@ async function logChange(db: ReturnType<typeof adminClient>, tournamentId: strin
   if (error) console.error('roster log', error)
 }
 
+// V0.49.0: لا يُقبل إلا ملف داخل مجلد الفريق نفسه (يمنع روابط خارجية أو ملفات فريق آخر)
+function safePublic(v: unknown, teamId: string): string | null {
+  const s = String(v || '').trim()
+  if (!s) return null
+  const base = `${Deno.env.get('SUPABASE_URL')}/storage/v1/object/public/team-public/team-${teamId}/`
+  if (s.startsWith(base) && !s.includes('..')) return s
+  // يبقى الرابط القديم المحفوظ إن كان من مخزن الفرق العام (بيانات سابقة)
+  if (s.startsWith(`${Deno.env.get('SUPABASE_URL')}/storage/v1/object/public/`) && !s.includes('..')) return s
+  return null
+}
+function safeDoc(v: unknown, teamId: string): string | null {
+  const s = String(v || '').trim()
+  if (!s) return null
+  return s.startsWith(`team-${teamId}/`) && !s.includes('..') ? s : null
+}
+
 const POSITIONS = new Set(['حارس مرمى', 'مدافع', 'وسط', 'مهاجم'])
 
 Deno.serve(async (req: Request) => {
@@ -96,11 +112,20 @@ Deno.serve(async (req: Request) => {
       const code = String(body.code || '').trim()
       if (token.length < 20 || !/^\d{5}$/.test(code)) return reply(req, { error: 'INVALID_CREDENTIALS' }, 401)
       if (tooMany(token)) return reply(req, { error: 'TOO_MANY_ATTEMPTS' }, 429)
+      const tokenHash = await sha256(token)
+      // V0.49.0: حدّ المحاولات الخاطئة محفوظ في قاعدة البيانات (8 محاولات كل 15 دقيقة لكل رابط)
+      const { count: recentFails } = await db.from('team_login_failures').select('id', { count: 'exact', head: true })
+        .eq('token_hash', tokenHash).gt('at', new Date(Date.now() - 15 * 60 * 1000).toISOString())
+      if ((recentFails || 0) >= 8) return reply(req, { error: 'TOO_MANY_ATTEMPTS' }, 429)
       const [{ data: cred }, codeHash] = await Promise.all([
-        db.from('team_submission_credentials').select('team_id,code_hash').eq('token_hash', await sha256(token)).maybeSingle(),
+        db.from('team_submission_credentials').select('team_id,code_hash').eq('token_hash', tokenHash).maybeSingle(),
         sha256(code),
       ])
-      if (!cred || cred.code_hash !== codeHash) { fail(token); return reply(req, { error: 'INVALID_CREDENTIALS' }, 401) }
+      if (!cred || cred.code_hash !== codeHash) {
+        fail(token)
+        await db.from('team_login_failures').insert({ token_hash: tokenHash })
+        return reply(req, { error: 'INVALID_CREDENTIALS' }, 401)
+      }
       failures.delete(token)
       const rawSession = `${crypto.randomUUID()}${crypto.randomUUID()}`
       const { error } = await db.from('team_submission_sessions').insert({
@@ -130,6 +155,22 @@ Deno.serve(async (req: Request) => {
       return reply(req, { ok: true })
     }
 
+    // V0.49.0: روابط رفع موقّعة — لا رفع مباشر للعموم إلى المخازن
+    if (action === 'upload_urls') {
+      const wanted = Array.isArray(body.files) ? body.files.slice(0, 80) : []
+      const out: Record<string, unknown>[] = []
+      for (const w of wanted) {
+        const bucket = String(w?.bucket || '')
+        const key = String(w?.key || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40)
+        if (!key || (bucket !== 'team-docs' && bucket !== 'team-public')) continue
+        const path = `team-${active.team_id}/${key}-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.jpg`
+        const { data, error } = await db.storage.from(bucket).createSignedUploadUrl(path)
+        if (error || !data) throw error || new Error('SIGN_FAILED')
+        out.push({ key, bucket, path: data.path, token: data.token })
+      }
+      return reply(req, { files: out })
+    }
+
     if (action === 'save') {
       const { data: teamScope, error: scopeError } = await db.from('teams')
         .select('tournament_id').eq('id', active.team_id).single()
@@ -137,6 +178,10 @@ Deno.serve(async (req: Request) => {
       const allowedTeam = ['submitted_by_name','admin_nationality','admin_photo_url','admin_doc_url','coach_name','coach_nationality','coach_photo_url','coach_id_url','coach_status']
       const teamUpdate: Record<string, unknown> = {}
       for (const key of allowedTeam) if (Object.hasOwn(body.team || {}, key)) teamUpdate[key] = body.team[key]
+      // V0.49.0: الصور والوثائق تُقبل فقط من مخازن هذا الفريق نفسه
+      for (const key of ['admin_photo_url', 'coach_photo_url']) if (Object.hasOwn(teamUpdate, key)) teamUpdate[key] = safePublic(teamUpdate[key], active.team_id)
+      for (const key of ['admin_doc_url', 'coach_id_url']) if (Object.hasOwn(teamUpdate, key)) teamUpdate[key] = safeDoc(teamUpdate[key], active.team_id)
+      for (const key of ['submitted_by_name', 'admin_nationality', 'coach_name', 'coach_nationality']) if (Object.hasOwn(teamUpdate, key)) teamUpdate[key] = teamUpdate[key] == null ? null : String(teamUpdate[key]).trim().slice(0, 160) || null
       teamUpdate.coach_status = 'pending'
       const { error: teamError } = await db.from('teams').update(teamUpdate).eq('id', active.team_id)
       if (teamError) throw teamError
@@ -158,8 +203,8 @@ Deno.serve(async (req: Request) => {
           is_goalkeeper: Boolean(input.is_goalkeeper) || pos === 'حارس مرمى',
         }
         // إصلاح V0.43.1: الصور تُحدَّث فقط إذا أُرسلت (رفع جديد أو مسح)، وإلا تبقى كما هي — كانت تُمسح عند كل حفظ
-        if (Object.hasOwn(input, 'jersey_photo_url')) payload.jersey_photo_url = input.jersey_photo_url || null
-        if (Object.hasOwn(input, 'id_photo_url')) payload.id_photo_url = input.id_photo_url || null
+        if (Object.hasOwn(input, 'jersey_photo_url')) payload.jersey_photo_url = safePublic(input.jersey_photo_url, active.team_id)
+        if (Object.hasOwn(input, 'id_photo_url')) payload.id_photo_url = safeDoc(input.id_photo_url, active.team_id)
         if (POSITIONS.has(pos)) payload.position = pos
         if (input.id) {
           const old = existing.get(String(input.id)) as Record<string, unknown> | undefined
