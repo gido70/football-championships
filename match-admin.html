@@ -786,7 +786,7 @@ async function saveStreamLinks(){
   if(su==='BAD'||hu==='BAD'){st.textContent='⚠️ الرابط يجب أن يبدأ بـ https://';return;}
   const {error}=await sb.from('matches').update({stream_url:su,highlight_video_url:hu}).eq('id',cur.id);
   if(error){st.textContent='❌ تعذر الحفظ: '+error.message;return;}
-  cur.stream_url=su;cur.highlight_video_url=hu;fillStreamBox(cur);document.getElementById('streamMsg').textContent='✅ حُفظ — يظهر للجمهور فورًا';
+  cur.stream_url=su;cur.highlight_video_url=hu;fillStreamBox(cur);{const x=document.getElementById('streamUrl'),y=document.getElementById('highlightVideoUrl');if(x)x.value=su||'';if(y)y.value=hu||'';}document.getElementById('streamMsg').textContent='✅ حُفظ — يظهر للجمهور فورًا';
 }
 function escHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function raApprove(id){
@@ -2713,5 +2713,6 @@ if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload());
 }
 </script>
+<script src="match-center.js?v=47.0"></script>
 </body>
 </html>
