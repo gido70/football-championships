@@ -1,6 +1,6 @@
 const PREDICTION_TOURNAMENTS={
-  'eee33333-5d2a-4f3b-a981-d4b8f5f86143':{title:'تحدي دوري أبطال أوروبا',logo:'uefa-champions-app-512.png'},
-  'c983ee0c-4434-470d-b0a2-6e6efe1ad650':{title:'تحدي كأس منصور بن زايد 2027',logo:'logo-cup-2027-512.png'}
+  'eee33333-5d2a-4f3b-a981-d4b8f5f86143':{title:'تحدي دوري أبطال أوروبا',logo:'uefa-champions-app-512.png',color:'#0b2a5b'},
+  'c983ee0c-4434-470d-b0a2-6e6efe1ad650':{title:'تحدي كأس منصور بن زايد 2027',logo:'logo-cup-2027-512.png',color:'#0d1e35'}
 };
 const EUROPE='eee33333-5d2a-4f3b-a981-d4b8f5f86143',MANSOUR_2027='c983ee0c-4434-470d-b0a2-6e6efe1ad650';
 const query=new URLSearchParams(location.search);
@@ -16,8 +16,17 @@ const roundFor=f=>rounds.find(r=>r.id===f.round_id);
 const scoreWinner=(f,h,a)=>h===a?null:(h>a?f.home_team_id:f.away_team_id);
 const locked=(r,f)=>f.is_locked||f.is_scored||Date.now()>=Math.min(new Date(r.closes_at).getTime(),new Date(f.kickoff_at).getTime()-r.lock_minutes*60000)||r.status!=='open';
 
+function setBrandColor(c){
+  if(!/^#[0-9a-f]{6}$/i.test(c||''))return;
+  const n=parseInt(c.slice(1),16),l=(0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255;
+  // لون البطولة الرئيسي؛ إن كان فاتحًا جدًا يُستعمل الأزرق الرسمي حتى يبقى النص الأبيض واضحًا
+  const brand=l>0.62?'#1d3f8f':c;
+  document.documentElement.style.setProperty('--brand',brand);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',brand);
+}
 function setupBrand(){
   document.title=tournamentConfig.title;
+  setBrandColor(tournamentConfig.color);
   document.querySelector('.heroLogo').src=tournamentConfig.logo;
   document.querySelector('.title h1').textContent=tournamentConfig.title;
   document.querySelector('.title p').textContent='توقّع النتائج، اجمع النقاط، ونافس حتى النهائي';
@@ -29,17 +38,18 @@ function teamBlock(id){
   return `<div class="team"><div class="crest">${t.logo_url?`<img src="${esc(t.logo_url)}" alt="">`:'⚽'}</div><strong>${esc(t.name_ar||t.name||'فريق')}</strong></div>`;
 }
 
-function pointsHtml(){
-  const hasExact=rounds.some(r=>r.exact_bonus>0);
-  if(!hasExact)return `<div class="points" style="grid-template-columns:1fr 24px 1fr"><div><strong>+2</strong><small>الفائز أو التعادل الصحيح</small></div><span>=</span><div><strong>2</strong><small>الحد الأقصى للمباراة</small></div></div>`;
-  return `<div class="points"><div><strong>+2</strong><small>المتأهل الصحيح</small></div><span>+</span><div><strong>+2</strong><small>الحسم بالترجيح</small></div><span>+</span><div><strong>+2</strong><small>نتيجة الترجيح الدقيقة</small></div></div>`;
+function pointsHtml(r){
+  const w=Number(r?.winner_points??2);
+  if(!allowsPens(r))return `<div class="points" style="grid-template-columns:1fr 20px 1fr"><div><strong>+${w}</strong><small>${stageKey(r)==='groups'?'الفائز أو التعادل الصحيح':'النتيجة الصحيحة (فوز أو تعادل)'}</small></div><span>=</span><div><strong>${w}</strong><small>الحد الأقصى للمباراة</small></div></div>`;
+  const b=Number(r?.exact_bonus??2);
+  return `<div class="points"><div><strong>+${w}</strong><small>المتأهل الصحيح</small></div><span>+</span><div><strong>+${b}</strong><small>توقّع الترجيح</small></div><span>+</span><div><strong>+2</strong><small>نتيجة الترجيح الدقيقة</small></div></div>`;
 }
 
 function matchHtml(r,f){
   const p=predictions[f.id],isLocked=locked(r,f);
-  const knockout=stageKey(r)==='knockout';
+  const knockout=allowsPens(r);
   const date=new Intl.DateTimeFormat('ar-AE',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).format(new Date(f.kickoff_at));
-  const pens=knockout?`<div style="margin-top:14px;padding:13px;border-radius:15px;background:#fff7dc"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" data-pens="${f.id}" ${p?.predicts_penalties?'checked':''} ${isLocked?'disabled':''}> أتوقع أن تُحسم المباراة بركلات الترجيح</label><div data-pens-box="${f.id}" style="display:${p?.predicts_penalties?'grid':'none'};grid-template-columns:1fr 1fr;gap:9px;margin-top:10px"><select data-qualifier="${f.id}" ${isLocked?'disabled':''}><option value="">اختر الفريق المتأهل</option><option value="${f.home_team_id}" ${p?.predicted_winner_team_id===f.home_team_id?'selected':''}>${esc(teams[f.home_team_id]?.name_ar||teams[f.home_team_id]?.name)}</option><option value="${f.away_team_id}" ${p?.predicted_winner_team_id===f.away_team_id?'selected':''}>${esc(teams[f.away_team_id]?.name_ar||teams[f.away_team_id]?.name)}</option></select><div class="score"><input inputmode="numeric" type="number" min="0" max="20" data-home-pens="${f.id}" value="${p?.predicted_home_penalties??''}" placeholder="ترجيح الأول" ${isLocked?'disabled':''}><span>–</span><input inputmode="numeric" type="number" min="0" max="20" data-away-pens="${f.id}" value="${p?.predicted_away_penalties??''}" placeholder="ترجيح الثاني" ${isLocked?'disabled':''}></div></div></div>`:'';
+  const pens=knockout?`<div class="pens"><label><input type="checkbox" data-pens="${f.id}" ${p?.predicts_penalties?'checked':''} ${isLocked?'disabled':''}> أتوقع أن تُحسم المباراة بركلات الترجيح</label><div class="pens-box" data-pens-box="${f.id}" style="display:${p?.predicts_penalties?'grid':'none'}"><small>اجعل نتيجة المباراة أعلاه متعادلة، ثم اختر المتأهل ونتيجة الترجيح.</small><select data-qualifier="${f.id}" ${isLocked?'disabled':''}><option value="">اختر الفريق المتأهل</option><option value="${f.home_team_id}" ${p?.predicted_winner_team_id===f.home_team_id?'selected':''}>${esc(teams[f.home_team_id]?.name_ar||teams[f.home_team_id]?.name)}</option><option value="${f.away_team_id}" ${p?.predicted_winner_team_id===f.away_team_id?'selected':''}>${esc(teams[f.away_team_id]?.name_ar||teams[f.away_team_id]?.name)}</option></select><div class="score"><input inputmode="numeric" type="number" min="0" max="20" data-home-pens="${f.id}" value="${p?.predicted_home_penalties??''}" placeholder="0" aria-label="ترجيح الفريق الأول" ${isLocked?'disabled':''}><span>–</span><input inputmode="numeric" type="number" min="0" max="20" data-away-pens="${f.id}" value="${p?.predicted_away_penalties??''}" placeholder="0" aria-label="ترجيح الفريق الثاني" ${isLocked?'disabled':''}></div></div></div>`:'';
   return `<article class="match"><div class="meta"><span>${r.is_test?'مباراة تجريبية':esc(r.name)}</span><span>${date}</span></div><div class="teams">${teamBlock(f.home_team_id)}<div class="score"><input inputmode="numeric" min="0" max="50" type="number" data-home="${f.id}" value="${p?.predicted_home??''}" ${isLocked?'disabled':''} aria-label="أهداف الفريق الأول"><span>–</span><input inputmode="numeric" min="0" max="50" type="number" data-away="${f.id}" value="${p?.predicted_away??''}" ${isLocked?'disabled':''} aria-label="أهداف الفريق الثاني"></div>${teamBlock(f.away_team_id)}</div>${pens}<button class="save" data-save="${f.id}" ${isLocked?'disabled':''}>${isLocked?'أُغلق الترشيح':p?'تحديث الترشيح':'حفظ الترشيح'}</button><div class="notice" data-note="${f.id}" style="display:${p?'block':'none'}">${p?'ترشيحك محفوظ: '+p.predicted_home+'–'+p.predicted_away:''}</div></article>`;
 }
 
@@ -48,7 +58,11 @@ function journeyHtml(f){
   return `<div class="rank mine"><span>${p?'✓':'—'}</span><span>${esc(r?.name)} · ${esc(teams[f.home_team_id]?.name_ar||teams[f.home_team_id]?.name)} × ${esc(teams[f.away_team_id]?.name_ar||teams[f.away_team_id]?.name)}${f.is_scored&&p?`<small style="display:block;opacity:.82">${p.points||0} نقطة بعد اعتماد النتيجة</small>`:''}</span><b>${p?p.predicted_home+'–'+p.predicted_away:'لم تشارك'}</b></div>`;
 }
 
-const stageKey=r=>['group','groups','group_stage','group-stage'].includes(String(r?.stage_code||'').toLowerCase())?'groups':'knockout';
+const stageCode=r=>String(r?.stage_code||'').toLowerCase();
+const stageKey=r=>stageCode(r).startsWith('group')?'groups':'knockout';
+// ركلات الترجيح لا تُعرض إلا في الأدوار التي يُحسم فيها التأهل بمباراة واحدة: ربع النهائي ونصفه والمركز الثالث والنهائي
+const PENS_STAGES=['quarterfinal','quarter_final','quarter-final','quarterfinals','qf','semifinal','semi_final','semi-final','semifinals','sf','third_place','third-place','3rd_place','final'];
+const allowsPens=r=>PENS_STAGES.includes(stageCode(r));
 function rankingRows(rows){return rows.map((x,i)=>`<div class="rank ${i<3?'podium p'+(i+1):''} ${x.participant_id===user.id?'mine':''}"><span class="rank-medal">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span>${esc(x.display_name)}<small style="display:block;opacity:.8">${x.correct_winners} اختيار صحيح · ${x.exact_scores} نتيجة دقيقة</small></span><b>${x.points} نقطة</b></div>`).join('')||'<div class="empty">بانتظار اعتماد أول نتيجة.</div>'}
 function groupRanking(){
   const stats=x=>x.phase_points?.group||x.phase_points?.groups||x.phase_points?.group_stage||{};
@@ -62,10 +76,10 @@ function render(){
   const roundSections=rounds.map(r=>{
     const list=fixtures.filter(f=>f.round_id===r.id);
     const lockText=r.lock_minutes===0?'الإغلاق فور بدء المباراة':`الإغلاق قبل البداية بـ${r.lock_minutes} دقائق`;
-    return `<div class="heading"><h2>${esc(r.name)}</h2><span>${lockText}</span></div>${list.map(f=>matchHtml(r,f)).join('')||'<div class="empty">بانتظار مباريات هذه المرحلة.</div>'}`;
+    return `<div class="heading"><h2>${esc(r.name)}</h2><span>${lockText}</span></div>${list.length?pointsHtml(r):''}${list.map(f=>matchHtml(r,f)).join('')||'<div class="empty">بانتظار مباريات هذه المرحلة.</div>'}`;
   }).join('');
   const hasGroups=rounds.some(r=>stageKey(r)==='groups');
-  app.innerHTML=`<div class="account"><span>✓ مرحبًا ${esc(profile.first_name)}</span><span>رمزك: ${esc(profile.participant_code)}</span></div>${pointsHtml()}<div class="tabs"><button class="tab active" data-tab="picks">الترشيحات</button><button class="tab" data-tab="journey">مساري</button><button class="tab" data-tab="ranking">الترتيب</button></div><section class="panel" id="picks">${roundSections}<div class="waiting"><span>🔄</span><span>الفرق والمواعيد والنتائج تصل تلقائيًا من إدارة البطولة.</span></div></section><section class="panel" id="journey" hidden><div class="heading"><h2>مساري</h2><span>${Object.keys(predictions).length} ترشيح محفوظ</span></div>${fixtures.map(journeyHtml).join('')}</section><section class="panel" id="ranking" hidden>${hasGroups?`<div class="heading"><h2>ترتيب دور المجموعات</h2><span>النقاط المحققة في هذه المرحلة فقط</span></div>${rankingRows(groupRanking())}<div class="waiting"><span>🏁</span><span>يبقى هذا الحصاد واضحًا، وتنتقل النقاط نفسها مع المشاركين إلى ربع النهائي.</span></div>`:''}<div class="heading"><h2>الترتيب التراكمي</h2><span>من المجموعات حتى النهائي</span></div>${rankingRows(leaderboard)}</section><p class="foot">الترشيحات محفوظة في حسابك، ولا يمكن تعديلها بعد وقت الإغلاق.</p>`;
+  app.innerHTML=`<div class="account"><span>✓ مرحبًا ${esc(profile.first_name)}</span><span>رمزك: ${esc(profile.participant_code)}</span></div><div class="tabs"><button class="tab active" data-tab="picks">الترشيحات</button><button class="tab" data-tab="journey">مساري</button><button class="tab" data-tab="ranking">الترتيب</button></div><section class="panel" id="picks">${roundSections}<div class="waiting"><span>🔄</span><span>الفرق والمواعيد والنتائج تصل تلقائيًا من إدارة البطولة.</span></div></section><section class="panel" id="journey" hidden><div class="heading"><h2>مساري</h2><span>${Object.keys(predictions).length} ترشيح محفوظ</span></div>${fixtures.map(journeyHtml).join('')}</section><section class="panel" id="ranking" hidden><a class="ch-link" href="challenge.html?tid=${encodeURIComponent(TOURNAMENT_ID)}"><span>🎯 صفحة التحدي العامة: المتصدرون وتفاصيل كل متنافس</span><span>‹</span></a>${hasGroups?`<div class="heading"><h2>ترتيب دور المجموعات</h2><span>النقاط المحققة في هذه المرحلة فقط</span></div>${rankingRows(groupRanking())}<div class="waiting"><span>🏁</span><span>يبقى هذا الحصاد واضحًا، وتنتقل النقاط نفسها مع المشاركين إلى ربع النهائي.</span></div>`:''}<div class="heading"><h2>الترتيب التراكمي</h2><span>من المجموعات حتى النهائي</span></div>${rankingRows(leaderboard)}</section><p class="foot">الترشيحات محفوظة في حسابك، ولا يمكن تعديلها بعد وقت الإغلاق.</p>`;
   bind();
 }
 
@@ -92,6 +106,7 @@ async function savePrediction(r,f,button){
   const qualifier=predictsPens?document.querySelector(`[data-qualifier="${f.id}"]`)?.value:scoreWinner(f,h,a);
   const hp=predictsPens?Number(document.querySelector(`[data-home-pens="${f.id}"]`)?.value):null,ap=predictsPens?Number(document.querySelector(`[data-away-pens="${f.id}"]`)?.value):null;
   if(predictsPens&&(h!==a||!qualifier||!Number.isInteger(hp)||!Number.isInteger(ap)||hp===ap)){note.className='notice error';note.style.display='block';note.textContent='للترجيح: اجعل نتيجة المباراة متعادلة، واختر المتأهل وأدخل نتيجة ترجيح صحيحة غير متعادلة.';return;}
+  if(allowsPens(r)&&h===a&&!predictsPens){note.className='notice error';note.style.display='block';note.textContent='المباراة الإقصائية لا تنتهي بالتعادل: اختر فائزًا، أو فعّل خيار ركلات الترجيح.';return;}
   button.disabled=true;
   const payload={participant_id:user.id,fixture_id:f.id,predicted_home:h,predicted_away:a,predicted_winner_team_id:qualifier||null,predicts_penalties:predictsPens,predicted_home_penalties:hp,predicted_away_penalties:ap,updated_at:new Date().toISOString()};
   const old=predictions[f.id];
@@ -106,6 +121,7 @@ async function savePrediction(r,f,button){
 
 async function init(){
   setupBrand();
+  try{const t=await sb.from('tournaments').select('primary_color').eq('id',TOURNAMENT_ID).maybeSingle();if(t.data?.primary_color)setBrandColor(t.data.primary_color);}catch(_){}
   let {data:{session}}=await sb.auth.getSession();
   if(!session){const signed=await sb.auth.signInAnonymously();if(signed.error){app.textContent='تعذر بدء الحساب.';return}session=signed.data.session;}
   user=session.user;

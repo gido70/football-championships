@@ -4,83 +4,85 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تحدي الترشيحات</title>
-<meta name="theme-color" content="#0b1c28">
+<meta name="theme-color" content="#0d1e35">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* V0.41.0 — صفحة «تحدي الترشيحات» العامة: تُقرأ دون تسجيل، ولا تُظهر إلا الأسماء والنقاط */
-:root{--p:#0d1e35;--g:#c9a84c;--gl:#f3dc97;--bg:color-mix(in srgb,var(--p) 30%,#0b1c28);--card:color-mix(in srgb,var(--p) 25%,#13324a);--line:rgba(255,255,255,.1);--ink:#eef3f6;--mut:rgba(238,243,246,.72)}
+/* V0.41.1 — تصميم فاتح رسمي: أبيض + لون البطولة الرئيسي فقط */
+:root{--brand:#0d1e35;--soft:color-mix(in srgb,var(--brand) 7%,#fff);--page:#f4f6fa;--card:#fff;--line:#dde3ec;--ink:#14213a;--mut:#5b6678;--up:#16794a;--dn:#b4232c;--gold:#b8892a}
 *{box-sizing:border-box}html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;min-height:100vh;padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
-body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(115deg,transparent 0 22px,color-mix(in srgb,var(--g) 6%,transparent) 22px 23px);pointer-events:none;z-index:0}
-.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:12px 14px}
-h1,h2,h3{font-family:'Amiri',serif;font-weight:700;margin:0}
+body{background:var(--page);color:var(--ink);font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;min-height:100vh;padding-bottom:calc(30px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased}
+.wrap{max-width:640px;margin:0 auto;padding:0 0 12px}
+h1,h2,h3{font-weight:700;margin:0}
 a{color:inherit}
-.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.back{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-decoration:none;font-weight:700;font-size:14px}
-.top .ttl{font-size:14px;opacity:.8;margin-inline-start:auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
-.hero{text-align:center;padding:18px 14px 14px;background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--g) 30%,transparent),transparent 70%),var(--card)}
-.hero img{width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
-.hero h1{font-size:27px;color:var(--gl);margin-top:4px}.hero p{margin:4px 0 0;font-size:13px;color:var(--mut)}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.kpis div{background:rgba(0,0,0,.2);border-radius:12px;padding:9px 4px}.kpis b{display:block;font-size:20px;color:var(--gl)}.kpis small{font-size:11.5px;color:var(--mut)}
-.prize{margin-top:10px;font-size:13px;background:color-mix(in srgb,var(--g) 14%,transparent);border:1px dashed color-mix(in srgb,var(--g) 60%,transparent);border-radius:12px;padding:8px}
+.hero{position:relative;overflow:hidden;background:var(--brand);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 18px;border-radius:0 0 22px 22px;text-align:center}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.back{display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border-radius:10px;border:1px solid rgba(255,255,255,.45);text-decoration:none;font-weight:600;font-size:13px;color:#fff}
+.top .ttl{font-size:13px;opacity:.85;margin-inline-start:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:14px;padding:5px}
+.hero h1{font-size:23px;margin-top:6px}.hero p{margin:4px 0 0;font-size:13px;opacity:.9}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.kpis div{background:rgba(255,255,255,.12);border-radius:10px;padding:8px 4px}.kpis b{display:block;font-size:19px}.kpis small{font-size:11.5px;opacity:.85}
+.prize{margin-top:10px;font-size:13px;font-weight:600;background:#fff;color:var(--ink);border-radius:10px;padding:8px}
 .prize[hidden]{display:none}
-.tabs{display:flex;gap:6px;margin:14px 0 12px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;min-height:38px;padding:0 13px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:700 13px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
-.tabs button.on{background:var(--g);color:#0d1e35;border-color:var(--g)}
+.body{padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.tabs{display:flex;gap:4px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;min-height:38px;padding:0 12px;border-radius:9px;background:transparent;border:0;color:var(--mut);font:600 13.5px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.tabs button.on{background:var(--brand);color:#fff}
 .pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin-bottom:12px}
-.pod .p{text-align:center;border-radius:16px 16px 10px 10px;padding:10px 6px;border:1px solid;cursor:pointer;min-width:0}
+.pod .p{text-align:center;border-radius:14px;padding:10px 6px;background:var(--card);border:1px solid var(--line);cursor:pointer;min-width:0}
 .pod .p.empty{visibility:hidden}
-.av{margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#0d1e35;width:54px;height:54px;font-size:20px}
-.p1{background:linear-gradient(180deg,#3d3417,#1c2a33);border-color:var(--g);padding-top:16px!important}.p1 .av{background:linear-gradient(160deg,#f3dc97,#c9a84c);width:66px;height:66px;font-size:25px;box-shadow:0 0 0 4px rgba(201,168,76,.3)}
-.p2{background:linear-gradient(180deg,#2a3640,#1a2833);border-color:#9aa5b1}.p2 .av{background:#c7d0d8}
-.p3{background:linear-gradient(180deg,#3a2a1f,#1c2730);border-color:#b8763f}.p3 .av{background:#d9a27a}
-.pod b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pod .pts{font-size:21px;font-weight:800;color:var(--gl)}.pod small{font-size:11px;color:var(--mut)}.medal{font-size:20px}
-.list{padding:4px 8px}
-.row{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:10px 6px;border-top:1px solid var(--line);cursor:pointer}
+.av{margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:var(--brand);background:var(--soft);width:50px;height:50px;font-size:19px;border:2px solid var(--line)}
+.p1{border:2px solid var(--brand)!important;padding-top:14px!important}.p1 .av{width:62px;height:62px;font-size:24px;background:var(--brand);color:#fff;border-color:var(--brand)}
+.pod b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pod .pts{font-size:21px;font-weight:700;color:var(--brand)}.pod small{font-size:11px;color:var(--mut)}.medal{font-size:20px}
+.list{padding:2px 10px}
+.row{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:11px 2px;border-top:1px solid var(--line);cursor:pointer}
 .row:first-child{border-top:0}
-.row .r{font-weight:800;text-align:center;opacity:.9}.row b{font-size:14.5px}.row small{display:block;font-size:11.5px;color:var(--mut);margin-top:2px}.row .pt{font-weight:800;color:var(--gl);font-size:17px}
-.up{color:#3fd47b;font-size:11.5px;font-weight:800}.dn{color:#ff6b6b;font-size:11.5px;font-weight:800}
-.row.mine{background:color-mix(in srgb,var(--g) 12%,transparent);border-radius:12px;border:1px solid color-mix(in srgb,var(--g) 55%,transparent)}
-.more{display:block;width:100%;margin:8px 0 2px;min-height:42px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 13px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
-.search{display:block;width:100%;margin-top:10px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:14px 'IBM Plex Sans Arabic',sans-serif;color:var(--ink)}
-.cta{display:block;text-align:center;margin-top:12px;background:var(--g);color:#0d1e35!important;font-weight:800;border-radius:14px;padding:13px;text-decoration:none}
+.row .r{font-weight:700;text-align:center;color:var(--mut)}.row b{font-size:14.5px}.row small{display:block;font-size:12px;color:var(--mut);margin-top:2px}.row .pt{font-weight:700;color:var(--brand);font-size:17px}
+.up{color:var(--up);font-size:11.5px;font-weight:700}.dn{color:var(--dn);font-size:11.5px;font-weight:700}
+.row.mine{background:var(--soft);border-radius:10px;border:2px solid var(--brand);padding-inline:6px}
+.more{display:block;width:100%;margin:8px 0 2px;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.search{display:block;width:100%;margin-top:10px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font:14px 'IBM Plex Sans Arabic',sans-serif;color:var(--ink)}
+.search:focus{outline:none;border-color:var(--brand)}
+.cta{display:block;text-align:center;margin-top:12px;background:var(--brand);color:#fff!important;font-weight:700;border-radius:12px;padding:13px;text-decoration:none}
 .empty{text-align:center;color:var(--mut);padding:24px 10px;font-size:14px}
-.crowd .it{padding:12px 4px;border-top:1px solid var(--line)}.crowd .it:first-child{border-top:0}
+.crowd .it{padding:12px 2px;border-top:1px solid var(--line)}.crowd .it:first-child{border-top:0}
 .crowd .mt{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:700;margin-bottom:7px}.crowd .mt span{color:var(--mut);font-weight:500;font-size:12px}
-.bar3{display:flex;height:28px;border-radius:9px;overflow:hidden;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.06)}.bar3 i{display:grid;place-items:center;font-style:normal;min-width:0;overflow:hidden;white-space:nowrap}
+.bar3{display:flex;height:26px;border-radius:8px;overflow:hidden;font-size:11.5px;font-weight:700;background:#eef1f5}.bar3 i{display:grid;place-items:center;font-style:normal;min-width:0;overflow:hidden;white-space:nowrap}
+.bar3 i:nth-child(1){background:var(--brand);color:#fff}.bar3 i:nth-child(2){background:#c9d0db;color:var(--ink)}.bar3 i:nth-child(3){background:color-mix(in srgb,var(--brand) 45%,#fff);color:var(--ink)}
 .lab3{display:flex;justify-content:space-between;font-size:11.5px;margin:6px 2px 0;color:var(--mut)}
 .note{font-size:12px;color:var(--mut);text-align:center;margin-top:10px}
-.sheet{position:fixed;inset:0;z-index:50;background:rgba(3,10,18,.72);display:flex;align-items:flex-end;justify-content:center}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
-.sh{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));border:1px solid var(--line)}
-@media(min-width:700px){.sheet{align-items:center}.sh{border-radius:22px}}
-.sh .x{float:left;width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:var(--ink);font-size:18px;cursor:pointer}
-.prof{text-align:center;clear:both}.prof .av{width:72px;height:72px;font-size:27px;background:linear-gradient(160deg,#f3dc97,#c9a84c)}
-.prof h2{font-size:23px}.prof .sub{font-size:12.5px;color:var(--mut);margin-top:2px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}.stats div{background:rgba(0,0,0,.2);border-radius:10px;padding:8px 2px}.stats b{display:block;font-size:18px}.stats small{font-size:11px;color:var(--mut)}
-.phr{display:flex;justify-content:space-between;font-size:13px;padding:8px 4px;border-top:1px solid var(--line)}
-.pk{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line);font-size:13px;text-align:right}
+.sh{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){.sheet{align-items:center}.sh{border-radius:20px}}
+.sh .x{float:left;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;cursor:pointer}
+.prof{text-align:center;clear:both}.prof .av{width:68px;height:68px;font-size:26px;background:var(--brand);color:#fff;border-color:var(--brand)}
+.prof h2{font-size:21px}.prof .sub{font-size:12.5px;color:var(--mut);margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}.stats div{background:var(--page);border:1px solid var(--line);border-radius:10px;padding:8px 2px}.stats b{display:block;font-size:18px}.stats small{font-size:11px;color:var(--mut)}
+.phr{display:flex;justify-content:space-between;font-size:13px;padding:9px 2px;border-top:1px solid var(--line)}
+.pk{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 2px;border-top:1px solid var(--line);font-size:13px;text-align:right}
 .pk small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
-.ok{color:#3fd47b;font-weight:800}.no{color:#ff6b6b;font-weight:800}.ex{color:var(--gl);font-weight:800}.wait{color:var(--mut);font-weight:700}
+.ok{color:var(--up);font-weight:700}.no{color:var(--dn);font-weight:700}.ex{color:var(--brand);font-weight:700}.wait{color:var(--mut);font-weight:600}
 .num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 </style>
 </head>
 <body>
 <main class="wrap">
-  <div class="top"><a class="back" id="backLink" href="index.html">→ البطولة</a><span class="ttl" id="topTitle">تحدي الترشيحات</span></div>
-  <section class="card hero">
+  <section class="hero">
+    <div class="top"><a class="back" id="backLink" href="index.html">→ البطولة</a><span class="ttl" id="topTitle">تحدي الترشيحات</span></div>
     <img id="heroLogo" alt="" hidden>
     <h1 id="heroTitle">تحدي الترشيحات</h1>
     <p id="heroSub">رشّح نتائج المباريات واجمع النقاط — الترتيب يتحدّث بعد كل نتيجة</p>
     <div class="kpis"><div><b id="kParts">—</b><small>مشاركًا</small></div><div><b id="kFix" class="num">—</b><small>مباراة محسومة</small></div><div><b id="kMine">—</b><small>مركزك</small></div></div>
     <div class="prize" id="prize" hidden>🏆 جوائز للمراكز الأولى في نهاية البطولة</div>
   </section>
+  <div class="body">
   <nav class="tabs" id="tabs" aria-label="أقسام التحدي"></nav>
   <div id="view"></div>
   <a class="cta" id="cta" href="#">🎯 شارك الآن وابدأ الترشيح</a>
   <p class="note">يظهر للجمهور الاسم والنقاط فقط. ترشيحات أي مباراة لا تُكشف إلا بعد إغلاقها.</p>
+  </div>
 </main>
 <div class="sheet" id="sheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-label="تفاصيل المتنافس"><button class="x" type="button" id="shX" aria-label="إغلاق">✕</button><div id="shBody"></div></div></div>
 
@@ -100,6 +102,7 @@ const PHASES=[['group','دور المجموعات'],['round_of_16','دور ال�
 let T=null,B=null,CROWD=[],ME=null,tab='all',shown=30,q='';
 const scope=u=>window.TournamentScope?.scopedUrl?window.TournamentScope.scopedUrl(u):u;
 
+function setBrand(c){if(!/^#[0-9a-f]{6}$/i.test(c||''))return;const n=parseInt(c.slice(1),16),l=(0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255;const b=l>0.62?'#1d3f8f':c;document.documentElement.style.setProperty('--brand',b);document.querySelector('meta[name=theme-color]')?.setAttribute('content',b)}
 function initial(n){return (String(n||'?').trim()[0]||'?')}
 function delta(r){if(r.prev_rank==null||r.prev_rank===r.rank)return '';const d=r.prev_rank-r.rank;return d>0?` <span class="up">▲${d}</span>`:` <span class="dn">▼${-d}</span>`}
 function rowsFor(){
@@ -137,7 +140,7 @@ function drawCrowd(){
   if(!CROWD.length){$('view').innerHTML='<div class="card empty">تظهر هنا نسب ترشيحات المشاركين لكل مباراة بعد إغلاق الترشيح لها.</div>';return}
   $('view').innerHTML=`<div class="card crowd">${CROWD.map(c=>{const t=c.total||0,p=n=>t?Math.round(n/t*100):0,h=p(c.h),d=p(c.d),a=t?100-h-d:0;
     return `<div class="it"><div class="mt"><b>${esc(c.home)} ${c.scored?`<span class="num">${c.result_home}-${c.result_away}</span>`:'×'} ${esc(c.away)}</b><span>${t} ترشيح</span></div>
-    ${t?`<div class="bar3"><i style="width:${h}%;background:#2f7bd8">${h>=12?h+'%':''}</i><i style="width:${d}%;background:#5d6f80">${d>=12?d+'%':''}</i><i style="width:${a}%;background:#c0453f">${a>=12?a+'%':''}</i></div>
+    ${t?`<div class="bar3"><i style="width:${h}%">${h>=12?h+'%':''}</i><i style="width:${d}%">${d>=12?d+'%':''}</i><i style="width:${a}%">${a>=12?a+'%':''}</i></div>
     <div class="lab3"><span>فوز ${esc(c.home)} ${h}%</span><span>تعادل ${d}%</span><span>فوز ${esc(c.away)} ${a}%</span></div>`:'<div class="lab3"><span>لا ترشيحات لهذه المباراة</span></div>'}</div>`}).join('')}</div>`;
 }
 function draw(){drawTabs();tab==='crowd'?drawCrowd():drawBoard()}
@@ -173,7 +176,7 @@ async function boot(){
   const name=T?(T.name_ar||T.name):'البطولة',season=T?.season_label||'';
   $('heroTitle').textContent='تحدي الترشيحات';$('heroSub').textContent=name+(season&&!name.includes(season)?' '+season:'')+' — رشّح نتائج المباريات واجمع النقاط';
   document.title='تحدي الترشيحات | '+name;$('topTitle').textContent=name;
-  try{const c=window.TournamentScope?.themeColors?window.TournamentScope.themeColors(T||{}):null;if(c){document.documentElement.style.setProperty('--p',c.primary);if(c.secondary&&!/^#?f{3,6}$/i.test(c.secondary))document.documentElement.style.setProperty('--g',c.secondary)}}catch(_){}
+  setBrand(T?.primary_color||({'c983ee0c-4434-470d-b0a2-6e6efe1ad650':'#0d1e35','eee33333-5d2a-4f3b-a981-d4b8f5f86143':'#0b2a5b'})[TID]);
   const lg=LOGOS[TID]||T?.logo_url;if(lg){$('heroLogo').src=lg;$('heroLogo').hidden=false}
   $('prize').hidden=!PRIZES[TID];
   $('backLink').href=scope('tournament.html?id='+encodeURIComponent(TID));
