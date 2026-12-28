@@ -979,7 +979,7 @@ function goalFx(line,score){
 window.goalFx=goalFx;
 async function loadAll(){
   const tSel='id,name,name_ar,short_name,logo_url,logo,primary_color,secondary_color,color,group_code,coach_name,manager_name,sort_order';
-  const mSel='id,match_no,match_date,match_time,status,round_name,group_code,home_team_id,away_team_id,home_slot,away_slot,home_score,away_score,player_of_match_id,stream_url,highlight_video_url,current_half,is_paused,phase_started_at,half_length_minutes,extra_time_minutes,home_penalties,away_penalties';
+  const mSel='id,match_no,match_date,match_time,status,round_name,stage_code,group_code,home_team_id,away_team_id,home_slot,away_slot,home_score,away_score,player_of_match_id,stream_url,highlight_video_url,current_half,is_paused,phase_started_at,half_length_minutes,extra_time_minutes,home_penalties,away_penalties';
   const [tr,mr,gr,cr,vr]=await Promise.all([
     sb.from('teams').select(tSel).eq('tournament_id',TID),
     sb.from('matches').select(mSel).eq('tournament_id',TID).order('match_date').order('match_time'),
@@ -1006,9 +1006,12 @@ async function loadAll(){
 const PLAYER_BY_ID={};
 
 /* ---------- الترتيب (نفس قواعد المنصة: النقاط، الفارق، الأهداف، المواجهة المباشرة، اللعب النظيف، أبجديًا) ---------- */
+/* V0.49.5 — مباراة دور مجموعات/دوري: دوري الأبطال يسمّي جولاته «الجولة N» بمرحلة league */
+const KO_CODES=new Set(['knockout','playoff','playoffs','round_of_32','round_of_16','last_16','quarter_final','semi_final','third_place','final']);
+function isGrp(m){return !KO_CODES.has(m.round_name)&&!KO_CODES.has(m.stage_code)}
 function standings(){
   const st={};TEAM_LIST.forEach(t=>st[t.id]={t,p:0,w:0,d:0,l:0,gf:0,ga:0,y:0,r:0});
-  const done=MATCHES.filter(m=>m.status==='completed'&&(!m.round_name||m.round_name==='group'||m.round_name==='league'));
+  const done=MATCHES.filter(m=>m.status==='completed'&&isGrp(m));
   done.forEach(m=>{const h=st[m.home_team_id],a=st[m.away_team_id];if(!h||!a)return;const hs=m.home_score||0,as=m.away_score||0;
     h.p++;a.p++;h.gf+=hs;h.ga+=as;a.gf+=as;a.ga+=hs;if(hs>as){h.w++;a.l++}else if(hs<as){a.w++;h.l++}else{h.d++;a.d++}});
   CARDS.forEach(e=>{if(!st[e.team_id])return;if(e.event_type==='yellow_card')st[e.team_id].y++;else st[e.team_id].r++});
@@ -1162,7 +1165,7 @@ function drawMatches(){const ds=dayList();
     $('dayMatches').innerHTML=keys.length?keys.map(d=>`<div class="day-title" style="font-size:16px">${d==='—'?'بدون موعد':dayName(d)+' '+dayNum(d)+' '+monthName(d)}${by[d][0].round_name?` <span class="stage-tag">${esc(RN[by[d][0].round_name]||by[d][0].round_name)}</span>`:''}</div>${by[d].map(matchCard).join('')}`).join(''):'<div class="card empty-c">لا توجد مباريات</div>';return}
   $('days').style.display='';
   if(!curDay||!ds.includes(curDay)){const t=dubaiToday();curDay=ds.find(d=>d>=t)||ds[ds.length-1]||null}
-  $('days').innerHTML=ds.map(d=>{const ko=MATCHES.some(m=>m.match_date===d&&m.round_name&&!['group','league'].includes(m.round_name));return `<button type="button" role="tab" aria-selected="${d===curDay}" class="day${ko?' ko':''}${d===curDay?' on':''}" data-day="${d}"><small>${esc(dayName(d))}</small><b class="num">${dayNum(d)}</b></button>`}).join('');
+  $('days').innerHTML=ds.map(d=>{const ko=MATCHES.some(m=>m.match_date===d&&!isGrp(m));return `<button type="button" role="tab" aria-selected="${d===curDay}" class="day${ko?' ko':''}${d===curDay?' on':''}" data-day="${d}"><small>${esc(dayName(d))}</small><b class="num">${dayNum(d)}</b></button>`}).join('');
   const list=MATCHES.filter(m=>m.match_date===curDay);
   $('dayMatches').innerHTML=curDay?`<div class="day-title">${dayName(curDay)} ${dayNum(curDay)} ${monthName(curDay)}${list[0]?.round_name?` <span class="stage-tag">${esc(RN[list[0].round_name]||list[0].round_name)}</span>`:''}</div>${list.map(matchCard).join('')}`:'<div class="card empty-c">لا توجد مباريات بعد</div>';
   setTimeout(()=>{$('days').querySelector('.on')?.scrollIntoView({inline:'center',block:'nearest'})},30)}
