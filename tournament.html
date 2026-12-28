@@ -1067,7 +1067,7 @@ async function drawChallenge(){const el=$('pcLine');if(!el||![EUROPE,M2027].incl
     el.hidden=false}catch(_){}}
 function drawPS(){const el=$('psEntry');if(!el)return;el.hidden=!PS;if(!PS)return;
   el.href=scope(`playstation.html?tid=${TID}&scope_tid=${TID}`);$('psTitle').textContent=PS.title||'بطولة البلايستيشن';$('psSub').textContent=PS.subtitle||'';
-  const img=$('psLogo');if(window.PLAYSTATION_LOGO_2027){img.src=window.PLAYSTATION_LOGO_2027;return}
+  const img=$('psLogo');if(PS.logo_url){img.src=PS.logo_url;return}if(window.PLAYSTATION_LOGO_2027){img.src=window.PLAYSTATION_LOGO_2027;return}
   if(!window.__psLoading){window.__psLoading=1;const sc=document.createElement('script');sc.src='playstation-logo-2027.js?v=20260916-1';sc.onload=()=>{img.src=window.PLAYSTATION_LOGO_2027||''};document.head.appendChild(sc)}}
 function drawSponsors(){
   const L=(SPONSORS||[]).filter(x=>x.logo_url||x.name),box=$('spTick');if(!box)return;box.hidden=!L.length;if(!L.length)return;
@@ -1326,7 +1326,7 @@ async function boot(){
   T=data;applyIdentity();
   if(!(await access()))return;
   try{await loadAll()}catch(_){toast('تعذر تحميل بعض البيانات')}
-  try{const r=await sb.from('playstation_competitions').select('id,title,subtitle,is_visible').eq('tournament_id',TID).eq('is_visible',true).maybeSingle();PS=r.data||null}catch(_){PS=null}
+  try{const r=await sb.from('playstation_competitions').select('id,title,subtitle,is_visible,logo_url').eq('tournament_id',TID).eq('is_visible',true).maybeSingle();PS=r.data||null}catch(_){PS=null}
   try{const r=await sb.from('sponsors').select('name,logo_url,website_url').eq('tournament_id',TID).order('sort_order');SPONSORS=r.data||[]}catch(_){}
   try{const r=await sb.from('news_items').select('title').eq('tournament_id',TID).order('created_at',{ascending:false}).limit(3);NEWS=(r.data||[]).filter(n=>n.title)}catch(_){}
   drawMenu();
