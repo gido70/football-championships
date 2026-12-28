@@ -683,6 +683,21 @@ a,button,[data-go],.tchip,.vote-strip{touch-action:manipulation;-webkit-user-sel
 html[data-theme=light] .hero,html[data-theme=light] .champ,html[data-theme=light] .card{box-shadow:0 1px 0 #fff inset,0 12px 26px rgba(13,30,53,.14),0 3px 8px rgba(13,30,53,.1)}
 @media (prefers-reduced-motion:reduce){.btn,.tchip,.card,.hero{transition:none}}
 </style>
+<style id="v0494-dayarrows">
+/* V0.49.4 — أسهم شريط الأيام للكمبيوتر فقط، مثل شريط الفرق */
+.dstrip-wrap{position:relative}
+@media (hover:hover) and (pointer:fine){
+ .dstrip-wrap.ovf{padding:0 46px}
+ .dstrip-wrap .darrow{top:38px}
+ .dstrip-wrap:not(.ovf) .darrow,.dstrip-wrap:has(#days[style*="none"]) .darrow{display:none}
+ .dstrip-wrap:has(#days[style*="none"]){padding:0}
+}
+</style>
+<script>
+(function(){function fit(){var w=document.querySelector('.dstrip-wrap'),d=document.getElementById('days');if(!w||!d)return;w.classList.add('ovf');var o=d.scrollWidth>d.clientWidth+4;w.classList.toggle('ovf',o)}
+document.addEventListener('click',function(e){var b=e.target.closest('.darrow');if(!b)return;var d=document.getElementById('days');if(d)d.scrollBy({left:(+b.dataset.days)*66*5,behavior:'smooth'})});
+addEventListener('resize',fit);document.addEventListener('DOMContentLoaded',function(){var d=document.getElementById('days');if(d&&window.MutationObserver)new MutationObserver(function(){setTimeout(fit,40)}).observe(d,{childList:true});fit()})})();
+</script>
 <style id="v0481-arrows">
 /* V0.48.1 — أسهم الفرق للكمبيوتر فقط؛ الجوال يسحب باليد */
 .tstrip-wrap{position:relative}
@@ -698,7 +713,7 @@ html[data-theme=light] .hero,html[data-theme=light] .champ,html[data-theme=light
 }
 </style>
 <script>
-document.addEventListener('click',function(e){var b=e.target.closest('.tarrow');if(!b)return;var st=document.getElementById('teamStrip');if(!st)return;st.scrollBy({left:(+b.dataset.dir)*94*3,behavior:'smooth'})});
+document.addEventListener('click',function(e){var b=e.target.closest('.tarrow:not(.darrow)');if(!b)return;var st=document.getElementById('teamStrip');if(!st)return;st.scrollBy({left:(+b.dataset.dir)*94*3,behavior:'smooth'})});
 </script>
 </head>
 <body>
@@ -787,7 +802,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('.tarrow');
 <section class="view" id="v-matches" aria-label="المباريات">
   <div class="sec-h" style="margin-top:4px"><h2>جدول المباريات</h2></div>
   <div class="filt" role="tablist" aria-label="تصفية"><button type="button" class="on" data-flt="all">الكل</button><button type="button" data-flt="live">مباشر</button><button type="button" data-flt="next">القادمة</button><button type="button" data-flt="done">النتائج</button></div>
-  <div class="days" id="days" role="tablist" aria-label="الأيام"></div>
+  <div class="dstrip-wrap"><button type="button" class="tarrow darrow tprev" dir="ltr" aria-label="الأيام التالية" data-days="-1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><div class="days" id="days" role="tablist" aria-label="الأيام"></div><button type="button" class="tarrow darrow tnext" dir="ltr" aria-label="الأيام السابقة" data-days="1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
   <div id="dayMatches"></div>
 </section>
 
