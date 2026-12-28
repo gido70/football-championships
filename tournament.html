@@ -107,7 +107,8 @@ main{max-width:760px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-i
   .hero{margin-top:14px;border-radius:24px;color:#fff;background:radial-gradient(120% 90% at 85% 0%,var(--brand-2) 0,var(--brand) 60%);position:relative;overflow:hidden;box-shadow:var(--shadow-lift);transform-style:preserve-3d}
   .hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 22px);pointer-events:none}
   .hero::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:1.5px solid rgba(201,168,76,.25);left:-90px;bottom:-130px}
-  .hero-in{position:relative;padding:16px 16px 14px}
+  .hero-in{position:relative;z-index:1;padding:16px 16px 14px}
+.hero::after,.hero::before{pointer-events:none}
   .hero-top{display:flex;justify-content:space-between;align-items:center;font-size:13px}
   .live-pill{display:inline-flex;align-items:center;gap:7px;background:var(--live);color:#fff;border-radius:999px;padding:3px 12px;font-weight:700}
   .live-pill i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1s infinite}
@@ -663,6 +664,25 @@ table.st tr.po .pos::before{content:"";position:absolute;inset-inline-start:0;to
   .ps-entry:hover{transform:translateY(-2px);transition:transform .2s}
 </style>
 <script src="vendor/supabase.min.js?v=20260910-1"></script>
+<style id="v0463-touch">
+/* V0.46.3 — light touch + 3D depth */
+html{-webkit-tap-highlight-color:transparent}
+a,button,[data-go],.tchip,.vote-strip{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.btn,.tchip,.vote-strip,.qa,.rc-row,.sec-h button,.tabbar button,.champ,.hero,.card,.vcard,.mcard{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease,filter .18s ease}
+.btn{position:relative;box-shadow:0 1px 0 rgba(255,255,255,.28) inset,0 -2px 0 rgba(0,0,0,.18) inset,0 6px 14px rgba(0,0,0,.28),0 2px 4px rgba(0,0,0,.2)}
+.btn-gold{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 82%,#fff) 0,var(--accent) 55%,color-mix(in srgb,var(--accent) 85%,#000) 100%)}
+.btn-yt{background:linear-gradient(180deg,#ff6a72 0,#f3424b 55%,#d6303a 100%);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 -2px 0 rgba(0,0,0,.2) inset,0 8px 18px rgba(243,66,75,.38),0 2px 4px rgba(0,0,0,.25)}
+.btn:active,.vote-strip:active,.qa:active,.rc-row:active,.sec-h button:active{transform:translateY(2px) scale(.97);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 2px 6px rgba(0,0,0,.25);filter:brightness(.96)}
+.tchip:active{transform:scale(.92)}
+.tabbar button:active{transform:scale(.9)}
+.hero,.champ,.card{box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 14px 30px rgba(0,0,0,.28),0 4px 10px rgba(0,0,0,.18)}
+.tchip .lg,.tchip img,.tchip svg{filter:drop-shadow(0 6px 8px rgba(0,0,0,.35)) drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.vote-strip{box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 4px 12px rgba(0,0,0,.22)}
+.trow.rolling,.vrow,[class*="scroll"]{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+@media (hover:hover){.btn:hover,.vote-strip:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 12px 24px rgba(0,0,0,.32)}.tchip:hover{transform:translateY(-4px)}.card:hover,.champ:hover{transform:translateY(-2px)}}
+html[data-theme=light] .hero,html[data-theme=light] .champ,html[data-theme=light] .card{box-shadow:0 1px 0 #fff inset,0 12px 26px rgba(13,30,53,.14),0 3px 8px rgba(13,30,53,.1)}
+@media (prefers-reduced-motion:reduce){.btn,.tchip,.card,.hero{transition:none}}
+</style>
 </head>
 <body>
 <!-- رمز الدخول للبطولات الخاصة -->
