@@ -91,3 +91,12 @@ small,.muted,.meta,.heading span,.note,.foot{font-weight:400}
 .code{color:var(--royal)!important;font-family:monospace!important}
 .field input{border:1.5px solid var(--edge)!important}
 .heading{flex-wrap:wrap;row-gap:2px}.heading h2{white-space:nowrap}
+/* V0.41.3 — وضوح الخطوط الفرعية: أميري عريض بحجم مقروء وتباين كافٍ */
+small,.muted,.meta,.heading span,.note,.foot,.sub,.lab3,.pk small,.row small,.rank small,.pod small,.stats small,.kpis small,.points small,.crowd .mt span{font-weight:700!important;font-size:13.5px!important;line-height:1.5}
+.points small,.kpis small{color:#ffffff!important}
+.meta{font-size:14px!important}
+.heading span,.note,.foot,.waiting,.row small,.rank small,.pod small,.pk small,.lab3,.stats small,.crowd .mt span,.sub{color:#3d4a60!important}
+::placeholder{color:#6b778a;opacity:1}
+.account span:last-child{color:#3d4a60!important}
+.up,.dn,.bar3{font-size:13px!important}.bar3{height:30px!important}
+.account span{font-weight:700!important}.notice{font-size:14.5px!important;font-weight:700!important}.heroLogo{opacity:.06!important}
