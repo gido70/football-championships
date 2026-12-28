@@ -1,0 +1,93 @@
+/* V0.41.2 — هوية صفحات الترشيحات (الترشيحات + التحدي العام + حساب المشارك)
+   ثابت: خط أميري عريض، حواف ذهبية، أزرق ملكي. متغيّر: --brand = لون البطولة الرئيسي (يُضبط من الصفحة). */
+:root{
+  --brand:#0d1e35;--royal:#1d4fa3;--gold:#c9a84c;--gold-l:#f3dc97;--red:#c0392b;
+  --page:#e6edf8;--surface:#fff;--card:#fff;--ink:#0f1f3a;--muted:#4f5d73;--mut:#4f5d73;--line:#d3dceb;
+  --edge:rgba(201,168,76,.6);--soft:#eef3fc
+}
+html{color-scheme:light;background:var(--page)}
+body{font-family:'Amiri',serif!important;font-weight:700;background:linear-gradient(180deg,#dbe5f5 0,#eef3fb 340px,#f4f7fc 100%)!important;color:var(--ink)!important;font-size:16px;line-height:1.55}
+button,input,select,textarea{font-family:'Amiri',serif!important;font-weight:700!important}
+small,.muted,.meta,.heading span,.note,.foot{font-weight:400}
+
+/* الترويسة */
+.hero{background:linear-gradient(150deg,var(--brand) 0%,color-mix(in srgb,var(--brand) 45%,var(--royal)) 60%,var(--royal) 100%)!important;color:#fff!important;border-bottom:3px solid var(--gold)!important;box-shadow:0 10px 26px rgba(13,30,53,.25)!important}
+.hero h1,.title h1{font-size:27px!important;color:#fff!important;text-shadow:0 2px 8px rgba(0,0,0,.25)}
+.hero h1::after,.title h1::after{content:"";display:block;width:64px;height:3px;margin:6px auto 0;border-radius:2px;background:var(--gold)}
+.hero p,.title p{color:#e8eefb!important;opacity:1!important;font-size:15px!important}
+.return,.back{border-color:var(--gold)!important;color:#fff!important;background:rgba(255,255,255,.08)!important}
+.ball{background:rgba(201,168,76,.2)!important;box-shadow:inset 0 0 0 1px var(--edge)!important}
+.kpis div{background:rgba(255,255,255,.1)!important;border:1px solid var(--edge)}
+.kpis b{color:var(--gold-l)!important;font-size:22px!important}
+.kpis small{color:#e8eefb!important;opacity:1!important}
+.prize{background:linear-gradient(90deg,#fff6dc,#fff)!important;color:#6b4e0e!important;border:1px solid var(--gold)!important}
+
+/* البطاقات: أبيض بحافة ذهبية */
+.account,.match,.waiting,.rank,.card,.box,.empty,.ch-link,.pod .p{background:var(--surface)!important;border:1.5px solid var(--edge)!important;border-radius:16px!important;box-shadow:0 6px 16px rgba(13,30,53,.07)!important}
+.account{color:var(--ink)!important}
+.account span:first-child{color:var(--royal)}
+
+/* لوحة النقاط: كحلي بحافة ذهبية مثل «كؤوس مضاعفة» */
+.points{background:linear-gradient(150deg,var(--brand),color-mix(in srgb,var(--brand) 55%,var(--royal)))!important;border:1.5px solid var(--gold)!important;border-radius:16px!important;box-shadow:0 8px 18px rgba(13,30,53,.18)!important}
+.points strong{color:var(--gold-l)!important;font-size:24px!important}
+.points small,.points>span{color:#e8eefb!important}
+
+/* التبويبات */
+.tabs{background:var(--brand)!important;border:1.5px solid var(--gold)!important;border-radius:14px!important;padding:4px!important}
+.tab,.tabs button{color:#dfe7f6!important;background:transparent!important;font-size:15px!important}
+.tab.active,.tabs button.on{background:linear-gradient(180deg,var(--gold-l),var(--gold))!important;color:var(--brand)!important}
+
+/* العناوين */
+.heading h2{color:var(--brand)!important;font-size:21px!important;padding-inline-start:10px;border-inline-start:4px solid var(--gold)}
+.heading span{color:var(--muted)!important}
+
+/* بطاقة المباراة */
+.meta{background:var(--soft);border-radius:10px;padding:6px 10px;color:var(--royal)!important}
+.meta span:first-child{color:var(--red)}
+.team strong{color:var(--ink);font-size:16px!important}
+.crest{background:linear-gradient(160deg,#fff,var(--soft))!important;border:1.5px solid var(--edge)}
+.score{background:var(--brand);padding:6px;border-radius:16px;box-shadow:inset 0 0 0 1.5px var(--gold)}
+.score span{color:var(--gold-l)!important}
+.score input{background:#fff!important;color:var(--brand)!important;border:0!important;border-radius:11px!important;font-size:24px!important}
+.score input:disabled{background:#e3e8f1!important;color:var(--muted)!important}
+.save,.cta,.btn{background:linear-gradient(180deg,var(--royal),var(--brand))!important;color:#fff!important;border:1.5px solid var(--gold)!important;border-radius:13px!important;font-size:17px!important}
+.save:disabled{background:#e3e8f1!important;color:var(--muted)!important;border-color:var(--line)!important}
+.notice{background:#e7f6ee!important;color:#14683f!important;border:1px solid #b9e2cb}
+.notice.error{background:#fdecec!important;color:var(--red)!important;border-color:#f2c1c1}
+.pens{background:#eef3fc!important;border:1.5px dashed var(--royal)!important}
+.pens label{color:var(--brand)!important}
+.pens .score{background:var(--royal)}
+.pens select{border-color:var(--edge)!important}
+.waiting{color:var(--muted)!important}
+
+/* الترتيب */
+.rank b,.row .pt,.pod .pts{color:var(--royal)!important}
+.rank.p1,.pod .p1{background:linear-gradient(160deg,#fff8e2,#fff)!important;border:2px solid var(--gold)!important}
+.rank.p2,.pod .p2{background:linear-gradient(160deg,#f1f4f8,#fff)!important;border:2px solid #a9b4c2!important}
+.rank.p3,.pod .p3{background:linear-gradient(160deg,#fbefe5,#fff)!important;border:2px solid #c98b5a!important}
+.rank.mine,.row.mine{outline:2px solid var(--royal);outline-offset:1px;background:#eef3fc!important}
+.rank-medal{background:var(--soft)!important;color:var(--brand)}
+.av{background:var(--soft)!important;color:var(--brand)!important;border:2px solid var(--edge)!important}
+.p1 .av,.prof .av{background:linear-gradient(160deg,var(--gold-l),var(--gold))!important;color:var(--brand)!important;border-color:var(--gold)!important}
+.row .r{color:var(--brand)!important}
+.list{border-radius:16px}
+.up{color:#14834a!important}.dn{color:var(--red)!important}
+.ch-link{color:var(--brand)!important}
+.search{border:1.5px solid var(--edge)!important}
+
+/* رأي المشاركين: أزرق / رمادي / أحمر */
+.bar3 i:nth-child(1){background:var(--royal)!important;color:#fff!important}
+.bar3 i:nth-child(2){background:#c8d0dc!important;color:var(--ink)!important}
+.bar3 i:nth-child(3){background:var(--red)!important;color:#fff!important}
+
+/* نافذة المتنافس */
+.sh{border-top:3px solid var(--gold)}
+.stats div{background:var(--soft)!important;border:1px solid var(--edge)!important}
+.stats b{color:var(--brand)}
+.ex{color:#8a6410!important}
+
+/* حساب المشارك */
+.box h1{color:var(--brand)!important}
+.code{color:var(--royal)!important;font-family:monospace!important}
+.field input{border:1.5px solid var(--edge)!important}
+.heading{flex-wrap:wrap;row-gap:2px}.heading h2{white-space:nowrap}
