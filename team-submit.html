@@ -35,6 +35,16 @@ body{background:#0d1117;color:#e6edf3;direction:rtl;min-height:100vh;padding:20p
 .msg.err{background:rgba(248,81,73,.12);color:#f85149;border:1px solid rgba(248,81,73,.3)}
 .loader{text-align:center;padding:60px 0;color:#8b949e}
 .progress{font-size:12px;color:#8b949e;text-align:center;margin-top:8px}
+.photo-tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.tray-item{background:rgba(0,0,0,.18);border:1px solid rgba(63,185,80,.35);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.tray-item img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#0b1220}
+.tray-ctl{padding:8px;display:flex;flex-direction:column;gap:6px}
+.tray-p{width:100%;min-height:40px;border-radius:9px;font:inherit;font-size:14px;padding:0 6px}
+.tray-kind{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.tray-kind button{min-height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:none;color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.tray-kind button.on{background:#3fb950;color:#04170a;border-color:#3fb950;font-weight:800}
+.tray-go{min-height:42px;border:0;border-radius:9px;background:#3fb950;color:#04170a;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.tray-x{min-height:30px;border:0;background:none;color:#ff6b6b;font:inherit;cursor:pointer}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="admin-v37.css?v=37.7">
@@ -164,11 +174,12 @@ async function buildForm(){
     <div id="xlsxMsg" style="font-size:12px;color:#8b949e;margin-top:8px;text-align:center"></div>
 
     <div style="margin-top:14px;padding:14px;border:1.5px dashed #3fb950;border-radius:12px;background:rgba(63,185,80,.06)">
-      <div style="font-size:13px;font-weight:800;color:#3fb950;margin-bottom:6px">📸 رفع كل صور اللاعبين دفعة واحدة (بعد الاستيراد)</div>
-      <div style="font-size:11.5px;color:#8b949e;margin-bottom:10px">اختر كل صور اللاعبين معاً من جهازك. سمِّ كل ملف صورة برقم قميص اللاعب فقط، مثلاً: <code style="color:#3fb950">10.jpg</code> أو <code style="color:#3fb950">7.png</code> — سيُنسَب تلقائياً للاعب صاحب هذا الرقم.</div>
-      <button type="button" class="add-player-btn" style="width:100%;border-color:#3fb950;color:#3fb950" onclick="document.getElementById('bulkPhotoInput').click()">📁 اختيار كل الصور دفعة واحدة</button>
+      <div style="font-size:14px;font-weight:800;color:#3fb950;margin-bottom:6px">📲 صور الواتساب: كل الصور دفعة واحدة</div>
+      <div style="font-size:12.5px;color:#8b949e;margin-bottom:10px;line-height:1.7">احفظ صور اللاعبين وهوياتهم من الواتساب في الجوال، ثم اختر كلها معًا. ستظهر الصور هنا، فاختر لكل صورة صاحبها ونوعها بلمسة. (إن سمّيت الصورة برقم القميص مثل <code dir="ltr" style="color:#3fb950;unicode-bidi:isolate">10.jpg</code> تُربط وحدها.)</div>
+      <button type="button" class="add-player-btn" style="width:100%;border-color:#3fb950;color:#3fb950" onclick="document.getElementById('bulkPhotoInput').click()">📁 اختيار الصور من الجوال</button>
       <input type="file" id="bulkPhotoInput" accept="image/*" multiple style="display:none" onchange="importBulkPhotos(this)">
       <div id="bulkPhotoMsg" style="font-size:12px;color:#8b949e;margin-top:8px;text-align:center"></div>
+      <div id="photoTray" class="photo-tray"></div>
     </div>
 
     <button type="button" class="submit-btn" id="submitBtn" onclick="submitAll()">💾 حفظ البيانات</button>
@@ -388,11 +399,34 @@ async function importBulkPhotos(input){
     }catch(err){console.error(err);unmatched.push(f.name);}
   }
 
-  msg.innerHTML=`✅ تم ربط ${matched} صورة بنجاح بنجاح`+
-    (unmatched.length?`<br>⚠️ لم يُطابَق: ${unmatched.join('، ')} — تأكد أن اسم الملف هو رقم القميص بالضبط (مثال: 10.jpg)`:'')+
-    `<br>لا تنسَ الضغط على "💾 حفظ البيانات" أسفل الصفحة لتثبيت كل شيء`;
+  msg.innerHTML=(matched?`✅ رُبطت ${matched} صورة تلقائيًا برقم القميص<br>`:'')+
+    (unmatched.length?`👇 حدّد صاحب كل صورة من الصور الـ${unmatched.length} أدناه`:'')+
+    `<br>ثم اضغط «💾 حفظ البيانات» أسفل الصفحة`;
+  renderTray(fileList.filter(f=>unmatched.includes(f.name)));
   input.value='';
 }
+/* V0.49.2 — صينية صور الواتساب: لكل صورة اختيار اللاعب ونوع الصورة بلمسة */
+function trayPlayers(){return [...document.querySelectorAll('.player-card')].map(c=>{const n=c.id.replace('player_','');const nm=(document.getElementById('p'+n+'_name')?.value||'').trim();const no=(document.getElementById('p'+n+'_num')?.value||'').trim();return {n,label:(no?'#'+no+' ':'')+(nm||('لاعب '+n))}})}
+function renderTray(list){
+  const tray=document.getElementById('photoTray');if(!tray)return;
+  list.forEach(f=>{
+    const url=URL.createObjectURL(f),card=document.createElement('div');card.className='tray-item';
+    const opts=trayPlayers().map(p=>`<option value="${p.n}">${esc(p.label)}</option>`).join('');
+    card.innerHTML=`<img src="${url}" alt=""><div class="tray-ctl"><select class="tray-p"><option value="">— صاحب الصورة —</option>${opts}</select><div class="tray-kind"><button type="button" data-k="jersey" class="on">🙂 صورة شخصية</button><button type="button" data-k="doc">🪪 هوية/جواز</button></div><button type="button" class="tray-go">✓ ربط</button><button type="button" class="tray-x" aria-label="تجاهل">✕</button></div>`;
+    card.querySelectorAll('.tray-kind button').forEach(b=>b.onclick=()=>{card.querySelectorAll('.tray-kind button').forEach(x=>x.classList.toggle('on',x===b))});
+    card.querySelector('.tray-x').onclick=()=>{URL.revokeObjectURL(url);card.remove()};
+    card.querySelector('.tray-go').onclick=async()=>{
+      const n=card.querySelector('.tray-p').value;if(!n){card.querySelector('.tray-p').focus();return}
+      const k=card.querySelector('.tray-kind .on').dataset.k,key='p'+n+'_'+k;
+      if(!document.getElementById(key+'_box')){alert('لم يُعثر على خانة هذا اللاعب');return}
+      await onFile(key,{files:[f]});URL.revokeObjectURL(url);card.remove();
+      document.getElementById(key+'_box')?.scrollIntoView({behavior:'smooth',block:'center'});
+      setTimeout(()=>document.getElementById('photoTray')?.scrollIntoView({behavior:'smooth',block:'start'}),900);
+    };
+    tray.appendChild(card);
+  });
+}
+window.renderTray=renderTray;
 window.importBulkPhotos=importBulkPhotos;
 
 function importExcel(input){
