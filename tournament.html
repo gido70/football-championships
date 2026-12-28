@@ -1295,7 +1295,9 @@ async function install(){if(deferred){deferred.prompt();try{await deferred.userC
 $('installBtn').addEventListener('click',install);
 // الوضع الليلي/النهاري
 const root=document.documentElement;let dark=true;try{const s=localStorage.getItem('mz-theme3');if(s)dark=s==='dark'}catch(_){}
-const applyTheme=()=>{root.dataset.theme=dark?'dark':'light'};applyTheme();
+const SUN_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',MOON_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>';
+/* V0.43.3: الأيقونة تدل على الوضع الذي ستنتقل إليه — شمس في الليل، قمر في النهار (كالصفحات الداخلية) */
+const applyTheme=()=>{root.dataset.theme=dark?'dark':'light';const b=document.getElementById('themeBtn');if(b){b.innerHTML=dark?SUN_SVG:MOON_SVG;b.setAttribute('aria-label',dark?'الوضع النهاري':'الوضع الليلي');b.title=dark?'الوضع النهاري':'الوضع الليلي'}};applyTheme();
 $('themeBtn').addEventListener('click',()=>{dark=!dark;try{localStorage.setItem('mz-theme3',dark?'dark':'light')}catch(_){}applyTheme();toast(dark?'وضع الليل':'وضع النهار')});
 
 /* ---------- التشغيل ---------- */
