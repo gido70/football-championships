@@ -41,3 +41,12 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
+/* V0.44.0 — إطار ذهبي رفيع حول الشاشة في الجوال، داخل الهامش الآمن (لا يلتصق بشريط الساعة ولا بحواف الجهاز) */
+(function(){
+  if(document.getElementById('mzFrameCss'))return;
+  var st=document.createElement('style');st.id='mzFrameCss';
+  st.textContent='@media (max-width:760px){html::after{content:"";position:fixed;z-index:9999;pointer-events:none;'+
+    'top:calc(env(safe-area-inset-top,0px) + 3px);bottom:calc(env(safe-area-inset-bottom,0px) + 3px);left:calc(env(safe-area-inset-left,0px) + 3px);right:calc(env(safe-area-inset-right,0px) + 3px);'+
+    'border-radius:26px;border:1.5px solid rgba(201,168,76,.75);box-shadow:inset 0 0 0 1px rgba(255,236,170,.18),0 0 10px rgba(201,168,76,.25)}}';
+  (document.head||document.documentElement).appendChild(st);
+})();

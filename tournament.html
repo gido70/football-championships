@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script src="site-theme.js?v=42.1"></script>
+<script src="site-theme.js?v=44.0"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#071b35">
@@ -58,6 +58,9 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.2}
 
 
 
+/* V0.44.0: هامش آمن أعلى الجوال (شريط الساعة والواي فاي) وعلى الجانبين */
+.top{padding-top:calc(10px + env(safe-area-inset-top,0px))!important;padding-inline:max(16px,env(safe-area-inset-left,0px))!important;border-radius:0 0 22px 22px;border-bottom:2px solid rgba(201,168,76,.65)!important}
+@media(min-width:1180px){.top{border-radius:0}}
 .top{position:relative;z-index:30;background:linear-gradient(180deg,rgba(8,23,34,.96),rgba(8,23,34,.86));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#fff;padding:8px 14px 10px;border-bottom:1px solid rgba(142,171,189,.18)}
 .top-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;max-width:1240px;margin:0 auto}
 .h-start{display:flex;align-items:center;justify-content:flex-start;gap:6px}
@@ -269,6 +272,13 @@ table.st .pts{font-weight:700}
 .grp-h span{font-family:var(--ui);font-size:12px;font-weight:700;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
 .trow{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
 .trow::-webkit-scrollbar{display:none}
+#quick{display:none!important}
+.trow.rolling{overflow:hidden;direction:ltr;padding:2px 0 6px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.trow.rolling .ttrack{display:flex;width:max-content;animation:teamRoll var(--td,40s) linear infinite}
+.trow.rolling .tset{display:flex;gap:10px;padding-inline-end:10px;direction:rtl}
+.trow.rolling:hover .ttrack,.trow.rolling:active .ttrack,.trow.rolling:focus-within .ttrack{animation-play-state:paused}
+@keyframes teamRoll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.trow.rolling .ttrack{animation:teamRoll var(--td,40s) linear infinite!important}}
 .tchip{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:4px 0}
 .tchip .mini-badge{width:56px;height:56px;font-size:22px;box-shadow:var(--shadow)}
 .tchip span:last-child{font-family:var(--display);font-weight:700;font-size:13px;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -699,6 +709,10 @@ table.st tr.po .pos::before{content:"";position:absolute;inset-inline-start:0;to
     <div id="nextSlot"></div>
   </div>
   <div class="quick" id="quick"></div>
+  <div class="sec teams-sec">
+    <div class="sec-h"><h2>الفرق المشاركة</h2><button type="button" data-go="teams">كل الفرق</button></div>
+    <div class="trow tmarq" id="teamStrip"></div>
+  </div>
   <!-- V0.39.1: شريط الفيديوهات فقط (البث المباشر أولًا ثم الأحدث) — تُشاهد داخل المنصة -->
   <div class="promo" id="promo" aria-label="فيديوهات البطولة"></div>
   <div class="promo-wrap"><button type="button" class="pr-arrow pr-prev" id="promoPrev" aria-label="السابق">›</button><button type="button" class="pr-arrow pr-next" id="promoNext" aria-label="التالي">‹</button></div>
@@ -708,24 +722,9 @@ table.st tr.po .pos::before{content:"";position:absolute;inset-inline-start:0;to
     <div class="sub-line" id="todaySub"></div>
     <div id="todayList"></div>
   </div>
-  <div class="sec">
-    <div class="sec-h"><h2>الفرق المشاركة</h2><button type="button" data-go="teams">كل الفرق</button></div>
-    <div class="trow" id="teamStrip"></div>
-  </div>
   <a class="pc-line card" id="pcLine" hidden><span class="pc-ic">🎯</span><span class="pc-t"><b>تحدي الترشيحات</b><small id="pcSub"></small></span><span class="pc-go">الترتيب ‹</span></a>
   <a class="ps-entry card" id="psEntry" hidden aria-label="بطولة البلايستيشن"><span class="ps-logo"><img id="psLogo" alt="" width="84" height="84"></span><span class="ps-t"><small>الفعالية المصاحبة</small><b id="psTitle">بطولة البلايستيشن</b><span id="psSub"></span></span><span class="ps-go">ادخل ‹</span></a>
-  <div class="sec share-sec">
-    <div class="share-row card">
-      <div class="sr-t"><b>شارك البطولة</b><small>أرسلها لأصدقائك بلمسة</small></div>
-      <div class="sr-btns">
-        <button type="button" class="sr-b wa" data-sh="wa" aria-label="واتساب"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></svg></button>
-        <button type="button" class="sr-b x" data-sh="x" aria-label="إكس"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.7 8 10.3h-6.2l-4.9-6.3L5.4 21H2.3l7.2-8.2L1.8 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg></button>
-        <button type="button" class="sr-b tg" data-sh="tg" aria-label="تيليجرام"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.9 4.3 18.7 19.5c-.2 1-.9 1.3-1.8.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2l-11 6.9-4.7-1.5c-1-.3-1-1 .2-1.5L20.6 3c.8-.3 1.6.2 1.3 1.3Z"/></svg></button>
-        <button type="button" class="sr-b fb" data-sh="fb" aria-label="فيسبوك"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M14 8V6.1c0-.9.6-1.1 1-1.1h2.6V1h-3.6C10.1 1 9.3 3.9 9.3 5.8V8H7v4h2.3v11H14V12h3.1l.4-4H14Z"/></svg></button>
-        <button type="button" class="sr-b qr" data-sh="qr" aria-label="رمز QR والرابط"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></button>
-      </div>
-    </div>
-  </div>
+  <!-- V0.44.0: أُزيل قسم «شارك البطولة» السفلي — المشاركة من زر الترويسة (واتساب وX وتيليجرام وفيسبوك وQR) -->
 <div class="sp-tick-wrap sp-bottom" id="spTick" hidden><div class="sp-tick card"><span class="tag sp-tag">الرعاة</span><div class="sp-roll"><div class="sp-track" id="spTrack"></div></div></div></div>
   <!-- البساطة: الترتيب والأرقام في صفحاتها (الشريط السفلي) لا في الرئيسية -->
   <div class="home-more" hidden>
@@ -1037,7 +1036,11 @@ function drawHome(){
   // ترتيب مختصر
   const g=standings(),keys=Object.keys(g).sort();
   if(keys.length&&TEAM_LIST.length){$('miniSec').hidden=false;const k=keys[0];$('miniTable').innerHTML=(keys.length>1?`<div class="mini-cap">المجموعة ${esc(k)}</div>`:'')+tableHTML(g[k],isSwiss()?8:4)}
-  $('teamStrip').innerHTML=TEAM_LIST.map(t=>`<button type="button" class="tchip" data-team="${t.id}">${mb(t)}<span>${esc(teamName(t))}</span></button>`).join('');
+  { // V0.44.0: الفرق تمرّ تلقائيًا بشكل دائري (نسختان متتاليتان)، وتتوقف عند اللمس أو مرور المؤشر
+    const chips=TEAM_LIST.map(t=>`<button type="button" class="tchip" data-team="${t.id}">${mb(t)}<span>${esc(teamName(t))}</span></button>`).join('');
+    const roll=TEAM_LIST.length>4;
+    $('teamStrip').innerHTML=roll?`<div class="ttrack" style="--td:${Math.max(18,TEAM_LIST.length*2.4)}s"><div class="tset">${chips}</div><div class="tset" aria-hidden="true">${chips}</div></div>`:chips;
+    $('teamStrip').classList.toggle('rolling',roll);}
   const K=kpis();$('kpisMini').innerHTML=K.map(k=>`<div class="card kpi"><b class="num">${esc(k[0])}</b><span>${k[1]}</span></div>`).join('');
   const sl=scorerList();$('miniScorers').innerHTML=sl.length?`<div class="card">${sl.slice(0,3).map(scRow).join('')}</div>`:'';
   drawNews();
