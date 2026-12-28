@@ -11,3 +11,33 @@
   window.addEventListener('pageshow',function(){apply(read())});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)apply(read())});
 })();
+/* V0.42.1 — زر ☀️/🌙 في ترويسة الصفحات الداخلية (الرئيسية لها زرها الخاص #themeBtn) */
+(function(){
+  function icon(){return (window.MZTheme.get()==='dark')?'☀️':'🌙'}
+  function label(){return (window.MZTheme.get()==='dark')?'الوضع النهاري':'الوضع الليلي'}
+  function mount(){
+    if(document.getElementById('themeBtn')||document.getElementById('mzThemeBtn'))return;
+    var b=document.createElement('button');b.type='button';b.id='mzThemeBtn';
+    b.style.cssText='display:inline-grid;place-items:center;width:40px;height:40px;min-width:40px;padding:0;border-radius:12px;border:1px solid rgba(201,168,76,.75);background:rgba(255,255,255,.12);color:inherit;font-size:18px;line-height:1;cursor:pointer;flex:none;-webkit-tap-highlight-color:transparent';
+    function sync(){b.textContent=icon();b.title=label();b.setAttribute('aria-label',label())}
+    sync();
+    b.addEventListener('click',function(e){e.preventDefault();window.MZTheme.toggle();sync()});
+    window.addEventListener('pageshow',sync);window.addEventListener('storage',sync);
+    var anchor=document.querySelector('.nav .nav-back, .nav a.back, .nav #backLink, header .back, .top .back, .top .return, .nav-back, .return, #backLink');
+    if(anchor&&anchor.parentNode){
+      var wrap=document.createElement('span');wrap.style.cssText='display:inline-flex;align-items:center;gap:8px;flex:none';
+      anchor.parentNode.insertBefore(wrap,anchor);wrap.appendChild(anchor);wrap.appendChild(b);
+      if(getComputedStyle(anchor).position==='absolute'){ // مثل صفحة البلايستيشن: الزر الأصلي مثبّت بموضع
+        b.style.position='absolute';b.style.top=anchor.offsetTop+'px';b.style.right=(anchor.offsetWidth+8+(parseFloat(getComputedStyle(anchor).right)||0))+'px';b.style.zIndex='2';
+        anchor.parentNode.parentNode.insertBefore(anchor,wrap);anchor.parentNode.insertBefore(b,wrap);wrap.remove();
+      }
+      return;
+    }
+    var tb=document.querySelector('.topbar-inner');
+    if(tb){if(getComputedStyle(tb).position==='static')tb.style.position='relative';b.style.position='absolute';b.style.left='12px';b.style.top='50%';b.style.transform='translateY(-50%)';b.style.color='#fff';tb.appendChild(b);return;}
+    b.style.position='fixed';b.style.left='12px';b.style.bottom='calc(14px + env(safe-area-inset-bottom,0px))';b.style.zIndex='60';
+    b.style.background='#0d1e35';b.style.color='#fff';b.style.boxShadow='0 6px 16px rgba(0,0,0,.25)';
+    document.body.appendChild(b);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();
