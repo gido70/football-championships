@@ -57,7 +57,8 @@
     return {filename,size:blob.size};
   }
   async function query(sb,table,filterColumn,filterValue,order){
-    let q=sb.from(table).select('*').eq(filterColumn,filterValue);
+    const COLS={teams:'id,tournament_id,name_ar,name_en,short_name,team_code,logo_url,country,city,group_code,sort_order,is_active,created_at,updated_at,primary_color,secondary_color,shirt_style,name,code,color,logo,manager_name,manager_nationality,manager_image,coach_name,coach_nationality,coach_image,group_id,group_seed,submitted_by_name,coach_status,admin_nationality,admin_photo_url,coach_photo_url,team_emoji,team_photo_url,external_source,external_team_id',players:'id,tournament_id,team_id,full_name_ar,full_name_en,shirt_number,position,nationality,is_active,created_at,updated_at,photo_url,name,number,image,role,goals,yellow_cards,red_cards,is_injured,injury_note,jersey_photo_url,is_goalkeeper,submission_status,suspended_matches_remaining,external_source,external_player_id'}; // V0.49.0: الأعمدة الحساسة محجوبة
+    let q=sb.from(table).select(COLS[table]||'*').eq(filterColumn,filterValue);
     if(order)q=q.order(order,{ascending:true,nullsFirst:false});
     const {data,error}=await q;if(error)throw new Error(`تعذر قراءة ${table}: ${error.message}`);return data||[];
   }
