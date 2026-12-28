@@ -80,3 +80,11 @@ html[data-theme=light] body.v37 :is([style*="color:#8b949e"],[style*="color:#9C9
 html[data-theme=light] body.v37 :is([style*="color:#c9a84c"],[style*="color: #c9a84c"]):not(:is(.hero,.scoreboard,.nav) *){color:#8a6410!important}
 html[data-theme=light] body.v37 [style*="color:#ffd54f"]:not(:is(.hero,.scoreboard,.nav) *){color:#9a6a00!important}
 html[data-theme=light] body.v37 .award-emblem-label{color:#0f1f3a!important;text-shadow:none!important}
+
+/* V0.46.0 — وضوح نصوص صغيرة في الوضعين */
+body.v37 .award-emblem-label{color:#0f1f3a!important;font-size:12px!important;text-shadow:none!important}
+body.v37 .news-preview-link{color:#10213d!important}
+html[data-theme=dark] body.v37 .th-result{color:#f3dc97!important}
+body.v37.public-home .footer{background:#0d1e35!important;color:#dfe7f6!important;border-top:2px solid rgba(201,168,76,.6)}
+html[data-theme=dark] body.v37 .hof-title{color:#e1bc68!important}
+html[data-theme=dark] body.v37 .hof-title span{color:#c3cfe2!important}

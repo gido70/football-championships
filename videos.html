@@ -93,7 +93,7 @@ body.v37 .player-ph{background:var(--v-surface)!important;border-color:var(--v-l
 body.v37 .player-card{background:var(--v-surface)!important;box-shadow:none!important}
 body.v37 .player-mini-photo,body.v37 .player-mini-ph{border-color:var(--v-line)!important}
 </style>
-<link rel="stylesheet" href="theme-light.css?v=42.0">
+<link rel="stylesheet" href="theme-light.css?v=46.0">
 </head>
 <body class="v37 v37-page">
 <div class="nav"><span style="font-weight:800;color:#c9a84c">🎬 فيديوهات البطولة</span><a href="index.html" id="backLink">← الرئيسية</a></div>
@@ -106,7 +106,7 @@ body.v37 .player-mini-photo,body.v37 .player-mini-ph{border-color:var(--v-line)!
       <div class="player-title" id="playerTitle"></div>
       <div class="player-actions">
         <a id="playerHomeLink" class="player-home" href="#">🏠 الرئيسية</a>
-        <a id="playerExternalLink" href="#" target="_blank" rel="noopener">فتح في يوتيوب ↗</a>
+        <a id="playerExternalLink" hidden></a>
         <button class="player-close" onclick="closePlayer()">✕ إغلاق</button>
       </div>
     </div>
@@ -207,8 +207,7 @@ function openPlayer(i){
     wrap.innerHTML=`<video src="${playableUrl}" controls autoplay playsinline></video>`;
   }
   document.getElementById('playerTitle').textContent=v.title;
-  document.getElementById('playerExternalLink').href=playableUrl;
-  document.getElementById('playerExternalLink').textContent=v.video_type==='youtube'?'فتح في يوتيوب ↗':'فتح الرابط مباشرة ↗';
+  /* V0.46.0: لا روابط خارجية للفيديو — يُشاهَد داخل المنصة فقط */
   document.getElementById('playerHomeLink').href=scopeUrl('tournament.html?id='+TID);
   document.getElementById('playerOverlay').classList.add('open');
 }

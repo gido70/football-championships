@@ -2543,7 +2543,9 @@ function vrDraw(){
     `<button type="button" class="${vr.team==='ref'?'on':''}" onclick="vrSet('team','ref')"><b>🧑‍⚖️ الحكم</b><small>لا تُحسب من الفرص</small></button>`;
   const types=Object.entries(VR_TYPES).map(([k,v])=>`<button type="button" class="${vr.type===k?'on':''}" onclick="vrSet('type','${k}')">${v.l}</button>`).join('');
   let dec='';
-  if(vr.team&&vr.type){const T=VR_TYPES[vr.type];
+  const noGoal=vr.type==='goal'&&!(Number(cur.home_score||0)+Number(cur.away_score||0));
+  if(vr.team&&vr.type&&noGoal){dec=`<div class="vr-status" style="background:#5c1f1f">⚠️ لا يوجد هدف مسجّل في هذه المباراة. سجّل الهدف أولًا ثم راجعه، أو اختر حالة أخرى.</div><button type="button" class="vr-cancel" onclick="vrCancel()">إلغاء المراجعة (بدون تسجيل)</button>`}
+  else if(vr.team&&vr.type){const T=VR_TYPES[vr.type];
     dec=`<div class="vr-status">⏳ المراجعة ظاهرة للجمهور الآن</div>
       <div class="ev-lbl">القرار النهائي</div>
       <div class="vr-dec"><button type="button" class="yes" onclick="vrDecide('${T.yes[1]}')">${T.yes[0]}</button><button type="button" class="no" onclick="vrDecide('${T.no[1]}')">${T.no[0]}</button></div>
@@ -2570,6 +2572,7 @@ async function vrCancel(){
 async function vrDecide(result){
   const tid=vr.team==='ref'?null:vr.team,type=vr.type,minute=Math.max(0,parseInt(document.getElementById('vrMinute')?.value)||vr.minute||0)||null;
   if(tid&&vrUsed(tid)>=vrLimit()){setMsg('⚠️ هذا الفريق استنفد فرصه ('+vrLimit()+')','warn');return}
+  if(type==='goal'&&!(Number(cur.home_score||0)+Number(cur.away_score||0))){setMsg('⚠️ لا يوجد هدف مسجّل لمراجعته','warn');return}
   const {data:row,error}=await sb.from('match_var_events').insert({match_id:cur.id,tournament_id:cur.tournament_id,team_id:tid,var_type:type,var_result:result,minute}).select('id').single();
   if(error){setMsg('❌ فشل تسجيل قرار الفار: '+error.message,'err');return}
   const fin=type==='goal'?(result==='cancelled'?'goal_disallowed':'goal_confirmed'):'none';

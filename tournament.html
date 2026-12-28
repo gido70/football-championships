@@ -277,10 +277,12 @@ table.st .pts{font-weight:700}
 .champ .ch-cup{font-size:40px;filter:drop-shadow(0 4px 10px rgba(201,168,76,.5))}.champ .ch-t small{display:block;color:var(--muted);font-size:13px}.champ .ch-t b{font-family:var(--display,'Amiri',serif);font-size:26px;color:var(--accent)}
 .champ .ch-crest{width:54px;height:54px}.champ .ch-rest{grid-column:1/-1;display:flex;gap:16px;justify-content:center;font-size:14px;font-weight:700;color:var(--ink);border-top:1px solid var(--line);padding-top:10px}
 .trow.rolling{overflow:hidden;direction:ltr;padding:2px 0 6px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.trow.rolling .ttrack{display:flex;width:max-content;animation:teamRoll var(--td,40s) linear infinite}
-.trow.rolling .tset{display:flex;gap:10px;padding-inline-end:10px;direction:rtl}
+.trow.rolling .ttrack{display:flex;flex-wrap:nowrap;animation:teamRoll var(--td,40s) linear infinite;will-change:transform}
+.trow.rolling .tset{display:flex;flex:none;flex-wrap:nowrap;gap:0;direction:ltr}
+.trow.rolling .tset .tchip{flex:0 0 84px;width:84px;margin:0 5px;min-width:84px;max-width:84px;overflow:hidden}
+.trow.rolling .tset .tchip span{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .trow.rolling:hover .ttrack,.trow.rolling:active .ttrack,.trow.rolling:focus-within .ttrack{animation-play-state:paused}
-@keyframes teamRoll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes teamRoll{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 @media (prefers-reduced-motion:reduce){.trow.rolling .ttrack{animation:teamRoll var(--td,40s) linear infinite!important}}
 .tchip{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:4px 0}
 .tchip .mini-badge{width:56px;height:56px;font-size:22px;box-shadow:var(--shadow)}
@@ -1049,7 +1051,9 @@ function drawHome(){
   { // V0.44.0: الفرق تمرّ تلقائيًا بشكل دائري (نسختان متتاليتان)، وتتوقف عند اللمس أو مرور المؤشر
     const chips=TEAM_LIST.map(t=>`<button type="button" class="tchip" data-team="${t.id}">${mb(t)}<span>${esc(teamName(t))}</span></button>`).join('');
     const roll=TEAM_LIST.length>4;
-    $('teamStrip').innerHTML=roll?`<div class="ttrack" style="--td:${Math.max(18,TEAM_LIST.length*2.4)}s"><div class="tset">${chips}</div><div class="tset" aria-hidden="true">${chips}</div></div>`:chips;
+    // V0.46.0: عرض ثابت محسوب لكل مجموعة (لا يعتمد على اتجاه النص) حتى لا تتداخل الشعارات في Safari
+    const W=TEAM_LIST.length*94;
+    $('teamStrip').innerHTML=roll?`<div class="ttrack" style="--td:${Math.max(18,TEAM_LIST.length*2.4)}s;width:${W*2}px"><div class="tset" style="width:${W}px">${chips}</div><div class="tset" style="width:${W}px" aria-hidden="true">${chips}</div></div>`:chips;
     $('teamStrip').classList.toggle('rolling',roll);}
   const K=kpis();$('kpisMini').innerHTML=K.map(k=>`<div class="card kpi"><b class="num">${esc(k[0])}</b><span>${k[1]}</span></div>`).join('');
   const sl=scorerList();$('miniScorers').innerHTML=sl.length?`<div class="card">${sl.slice(0,3).map(scRow).join('')}</div>`:'';
@@ -1292,10 +1296,10 @@ function openVideo(url,title,orient){
   const y=ytId(url),src=mediaUrl(url),f=$('vpFrame');
   f.className='vp-frame'+(orient==='portrait'?' portrait':orient==='square'?' square':'');
   const isFile=/\.(mp4|webm|mov|m4v|ogv|ogg)(\?|#|$)/i.test(src)||/\/storage\/v1\/object\//.test(src);
-  f.innerHTML=!y&&!isFile?`<div class="vp-msg"><p>هذا الرابط لا يمكن تشغيله داخل المنصة (قناة أو صفحة خارجية).</p><a class="btn btn-gold" href="${esc(src)}" target="_blank" rel="noopener">فتح الرابط ↗</a></div>`:y?`<iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(title||'فيديو')}"></iframe>`
+  f.innerHTML=!y&&!isFile?`<div class="vp-msg"><p>هذا الفيديو غير متاح للتشغيل داخل المنصة حاليًا.</p></div>`:y?`<iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(title||'فيديو')}"></iframe>`
     :`<video src="${esc(src)}" controls autoplay playsinline preload="metadata"></video>`;
   $('vpTitle').textContent=title||'فيديو';
-  const ex=$('vpExt');ex.href=y?`https://www.youtube.com/watch?v=${y}`:src;ex.textContent=y?'فتح في يوتيوب ↗':'';ex.hidden=!y;
+  const ex=$('vpExt');if(ex){ex.removeAttribute('href');ex.textContent='';ex.hidden=true;} /* V0.46.0: قاعدة المالك — لا يخرج أي فيديو من المنصة */
   el.hidden=false;document.body.style.overflow='hidden';
   if(!history.state?.vp)history.pushState({...(history.state||{}),vp:1},'');
 }
