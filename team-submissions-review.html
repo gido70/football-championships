@@ -70,6 +70,8 @@ body.v37a .photo-upload{background:var(--v-surface)!important}
     <select id="tournamentSel" onchange="changeTournament()"><option>اختر البطولة...</option></select>
     <select id="teamSel" onchange="loadTeam()"><option>اختر الفريق...</option></select>
   </div>
+  <div style="margin:0 0 14px"><button class="copy-btn" style="padding:10px 14px;font-size:14px" onclick="issueAllCodes()">🔑 إصدار روابط ورموز كل الفرق وإرسالها بواتساب</button></div>
+  <div id="allCodes"></div>
   <div id="content"></div>
 </div>
 
@@ -122,9 +124,9 @@ async function loadTeam(){
       <button class="copy-btn" onclick="navigator.clipboard.writeText('${link}');this.textContent='✅ نُسخ'">نسخ</button>
     </div>
     <div class="link-box">
-      🔑 كود التحقق الخماسي (أرسله مع الرابط):
-      <code style="font-size:18px;letter-spacing:4px">${team.access_code||'— لم يُحدَّد —'}</code>
-      ${team.access_code?`<button class="copy-btn" onclick="navigator.clipboard.writeText('${team.access_code}');this.textContent='✅ نُسخ'">نسخ</button>`:''}
+      🔑 رمز الدخول الخماسي: يُحفظ مشفّرًا ولا يمكن عرضه بعد إصداره.
+      <button class="copy-btn" onclick="issueCode('${team.id}')">إصدار رمز جديد وإرساله</button>
+      <div id="codeOut"></div>
     </div>
 
     <div class="sec">
@@ -189,6 +191,54 @@ async function loadTeam(){
     </div>
   `;
   document.getElementById('content').innerHTML=html;
+  loadChanges(team.id);
+}
+
+/* ===== V0.43.1: رموز الدخول وإرسالها، وسجل تغييرات القائمة ===== */
+const submitLink=t=>location.origin+location.pathname.replace('team-submissions-review.html','team-submit.html')+'?token='+t;
+const escH=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function waText(team,link,code){
+  const tn=document.getElementById('tournamentSel')?.selectedOptions?.[0]?.textContent||'البطولة';
+  return `السلام عليكم ورحمة الله\nرابط إدخال بيانات فريق «${team}» — ${tn}:\n${link}\nرمز الدخول: ${code}\n\nيرجى إدخال اللاعبين: الاسم والرقم والمركز والجنسية، مع صورة حديثة وصورة الهوية.\nالهوية لا تظهر للجمهور. يمكنكم التعديل أو استبدال لاعب في أي وقت بنفس الرابط.`;
+}
+function codeRow(r){
+  const link=submitLink(r.token),msg=waText(r.team,link,r.code);
+  return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid rgba(255,255,255,.1)">
+    <b style="min-width:120px">${escH(r.team)}</b><code style="font-size:18px;letter-spacing:4px">${escH(r.code)}</code>
+    <a class="copy-btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">واتساب</a>
+    <button class="copy-btn" data-msg="${escH(msg)}" onclick="navigator.clipboard.writeText(this.dataset.msg);this.textContent='✅ نُسخت الرسالة'">نسخ الرسالة</button></div>`;
+}
+async function issueCode(teamId){
+  if(!confirm('سيُصدر رمز جديد لهذا الفريق، والرمز القديم يتوقف عن العمل. متابعة؟'))return;
+  const {data,error}=await sb.rpc('admin_issue_team_code',{p_team_id:teamId});
+  const box=document.getElementById('codeOut');
+  if(error){box.innerHTML=`<div style="color:#ff6b6b">تعذر الإصدار: ${escH(error.message)}</div>`;return;}
+  box.innerHTML=codeRow(data)+'<small>احفظ الرمز الآن أو أرسله؛ لن يظهر مرة أخرى.</small>';
+}
+async function issueAllCodes(){
+  if(!TOUR_ID)return;
+  if(!confirm('سيُصدر رمز جديد لكل فرق هذه البطولة، والرموز القديمة تتوقف. متابعة؟'))return;
+  const out=document.getElementById('allCodes');out.innerHTML='⏳ جاري الإصدار...';
+  const {data:teams}=await sb.from('teams').select('id,name_ar,name').eq('tournament_id',TOUR_ID).order('name_ar');
+  const rows=[];const errs=[];
+  for(const t of teams||[]){const {data,error}=await sb.rpc('admin_issue_team_code',{p_team_id:t.id});if(error)errs.push((t.name_ar||t.name)+': '+error.message);else rows.push(data);}
+  out.innerHTML=`<div class="sec"><h2>🔑 روابط ورموز الفرق (${rows.length})</h2><small>احفظها أو أرسلها الآن؛ الرموز لا تُعرض مرة أخرى.</small>${rows.map(codeRow).join('')}${errs.length?`<div style="color:#ff6b6b;margin-top:8px">${errs.map(escH).join('<br>')}</div>`:''}</div>`;
+}
+const CHG_LABEL={added:'➕ إضافة',updated:'✏️ تعديل',renamed:'🔁 تغيير اسم',removed:'🚫 استبعاد',restored:'↩️ إعادة'};
+async function loadChanges(teamId){
+  const host=document.getElementById('content');if(!host)return;
+  const {data,error}=await sb.from('team_roster_changes').select('id,action,summary,created_at,seen_at').eq('team_id',teamId).order('created_at',{ascending:false}).limit(40);
+  if(error||!data?.length)return;
+  const unseen=data.filter(x=>!x.seen_at).length;
+  const box=document.createElement('div');box.className='sec';box.id='chgSec';
+  box.innerHTML=`<h2>📝 سجل تغييرات القائمة من الإداري ${unseen?`<span style="background:#c62828;color:#fff;border-radius:10px;padding:2px 8px;font-size:12px">${unseen} جديد</span>`:''}</h2>
+    ${data.map(x=>`<div style="padding:7px 0;border-top:1px solid rgba(255,255,255,.08);${x.seen_at?'opacity:.7':''}"><b>${CHG_LABEL[x.action]||x.action}</b> — ${escH(x.summary)} <small>${new Date(x.created_at).toLocaleString('ar-AE',{dateStyle:'short',timeStyle:'short'})}</small></div>`).join('')}
+    ${unseen?`<button class="copy-btn" onclick="markSeen('${teamId}')">تمت المراجعة</button>`:''}`;
+  host.prepend(box);
+}
+async function markSeen(teamId){
+  await sb.from('team_roster_changes').update({seen_at:new Date().toISOString()}).eq('team_id',teamId).is('seen_at',null);
+  document.getElementById('chgSec')?.remove();loadChanges(teamId);
 }
 
 async function clearAdminPhoto(){

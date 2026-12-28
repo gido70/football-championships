@@ -104,7 +104,7 @@ async function checkCode(){
   if(!/^\d{5}$/.test(v)){msg.innerHTML='<div class="msg err">أدخل الكود المكوّن من 5 أرقام</div>';return;}
   msg.innerHTML='<div class="progress">⏳ جاري التحقق الآمن...</div>';
   const result=await gateway({action:'login',token:TOKEN,code:v});
-  if(!result.ok){msg.innerHTML='<div class="msg err">❌ الرابط أو الكود غير صحيح</div>';return;}
+  if(!result.ok){msg.innerHTML=result.data?.error==='TOO_MANY_ATTEMPTS'?'<div class="msg err">⏳ محاولات كثيرة خاطئة. انتظر 15 دقيقة ثم أعد المحاولة، أو اطلب رمزًا جديدًا من إدارة البطولة.</div>':'<div class="msg err">❌ الرابط أو الكود غير صحيح</div>';return;}
   TEAM_SESSION=result.data.session;TEAM=result.data.team;EXISTING_PLAYERS=result.data.players||[];
   sessionStorage.setItem('team-submission-session',TEAM_SESSION);
   buildForm();
@@ -152,6 +152,7 @@ async function buildForm(){
     </div>
 
     <div id="playersWrap"></div>
+    <div id="excludedWrap"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <button type="button" class="add-player-btn" onclick="addPlayer()">➕ إضافة لاعب يدويًا</button>
       <button type="button" class="add-player-btn" style="border-color:#3fb950;color:#3fb950" onclick="document.getElementById('xlsxInput').click()">📊 استيراد من إكسل</button>
@@ -174,8 +175,10 @@ async function buildForm(){
     <div id="msg"></div>
   `;
   playerCount=0;
-  if(EXISTING_PLAYERS.length){
-    EXISTING_PLAYERS.forEach(p=>addPlayer(false,p));
+  const activeP=EXISTING_PLAYERS.filter(p=>p.is_active!==false),outP=EXISTING_PLAYERS.filter(p=>p.is_active===false);
+  drawExcluded(outP);
+  if(activeP.length){
+    activeP.forEach(p=>addPlayer(false,p));
   }else{
     addPlayer(true);
   }
@@ -206,27 +209,33 @@ function clearField(key){
   document.getElementById(key+'_delwrap').innerHTML='';
 }
 
+/* V0.43.1 — تجويد الصورة على الجهاز: تصحيح الإضاءة والتباين تلقائيًا + توضيح الحدّة + قياس الوضوح */
 function enhanceImage(file,maxDim){
   return new Promise((resolve,reject)=>{
-    const img=new Image();
-    const reader=new FileReader();
-    reader.onload=e=>{
-      img.onload=()=>{
-        let w=img.width,h=img.height;
-        if(w>h){if(w>maxDim){h=Math.round(h*maxDim/w);w=maxDim;}}
-        else{if(h>maxDim){w=Math.round(w*maxDim/h);h=maxDim;}}
-        const canvas=document.createElement('canvas');
-        canvas.width=w;canvas.height=h;
-        const ctx=canvas.getContext('2d');
-        try{ctx.filter='contrast(1.08) brightness(1.05) saturate(1.08)';}catch(e){}
-        ctx.drawImage(img,0,0,w,h);
-        canvas.toBlob(blob=>{blob?resolve(blob):reject(new Error('toBlob failed'))},'image/jpeg',0.9);
-      };
-      img.onerror=reject;
-      img.src=e.target.result;
+    const url=URL.createObjectURL(file);const img=new Image();
+    img.onload=()=>{
+      try{
+        let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,maxDim/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+        const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
+        x.imageSmoothingQuality='high';x.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+        const d=x.getImageData(0,0,w,h),a=d.data,N=w*h;
+        // 1) قياس الوضوح (تباين لابلاس على الرمادي)
+        const g=new Float32Array(N);for(let i=0,p=0;i<N;i++,p+=4)g[i]=0.299*a[p]+0.587*a[p+1]+0.114*a[p+2];
+        let sum=0,sq=0,cnt=0;for(let y=1;y<h-1;y+=2)for(let xx=1;xx<w-1;xx+=2){const i=y*w+xx;const L=4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w];sum+=L;sq+=L*L;cnt++;}
+        const sharp=cnt?(sq/cnt-(sum/cnt)**2):0;
+        // 2) تصحيح المستويات (قص 1% من الطرفين)
+        const hist=new Uint32Array(256);for(let i=0;i<N;i++)hist[g[i]|0]++;
+        let lo=0,hi=255,acc=0;const cut=N*0.01;for(;lo<255;lo++){acc+=hist[lo];if(acc>cut)break}acc=0;for(;hi>0;hi--){acc+=hist[hi];if(acc>cut)break}
+        const span=Math.max(40,hi-lo),lut=new Uint8ClampedArray(256);for(let v=0;v<256;v++)lut[v]=(v-lo)*255/span;
+        for(let p=0;p<a.length;p+=4){a[p]=lut[a[p]];a[p+1]=lut[a[p+1]];a[p+2]=lut[a[p+2]];}
+        // 3) توضيح خفيف (unsharp 3x3)
+        const src=new Uint8ClampedArray(a),amt=0.45,row=w*4;
+        for(let y=1;y<h-1;y++)for(let xx=1;xx<w-1;xx++){const p=(y*w+xx)*4;for(let ch=0;ch<3;ch++){const q=p+ch;const blur=(src[q-4]+src[q+4]+src[q-row]+src[q+row])/4;a[q]=src[q]+amt*(src[q]-blur);}}
+        x.putImageData(d,0,0);
+        c.toBlob(b=>{if(!b)return reject(new Error('toBlob failed'));b.sharpness=sharp;resolve(b)},'image/jpeg',0.9);
+      }catch(e){reject(e)}
     };
-    reader.onerror=reject;
-    reader.readAsDataURL(file);
+    img.onerror=e=>{URL.revokeObjectURL(url);reject(e)};img.src=url;
   });
 }
 
@@ -245,7 +254,8 @@ async function onFile(key,input){
   }
   clearedFields.delete(key);
   document.getElementById(key+'_box').classList.add('has-file');
-  document.getElementById(key+'_inner').textContent='✅ '+f.name;
+  const blurry=!isDoc&&files[key]&&typeof files[key].sharpness==='number'&&files[key].sharpness<25;
+  document.getElementById(key+'_inner').innerHTML=(blurry?'<span style="color:#ffb020">⚠️ الصورة غير واضحة — يُفضَّل إعادة التصوير بإضاءة جيدة وثبات</span><br>':'✨ حُسّنت الصورة تلقائيًا<br>')+'✅ '+esc(f.name);
   document.getElementById(key+'_delwrap').innerHTML=`<button type="button" onclick="clearField('${key}')" style="display:block;width:100%;margin-top:6px;background:none;border:1px solid #ff6b6b;border-radius:8px;padding:6px;color:#ff6b6b;font-size:12px;cursor:pointer">🗑️ حذف الصورة</button>`;
 }
 
@@ -258,7 +268,7 @@ function addPlayer(isFirst,existing){
   if(existing&&existing.id)div.setAttribute('data-id',existing.id);
   const gkChecked=existing?existing.is_goalkeeper:isFirst;
   const removeBtn=existing&&existing.id
-    ? `<button type="button" class="rm-player" onclick="deleteExistingPlayer(${n},'${existing.id}')">🗑️ حذف نهائي</button>`
+    ? `<button type="button" class="rm-player" onclick="deleteExistingPlayer(${n},'${existing.id}')">🔁 استبعاد / استبدال</button>`
     : (n>1?`<button type="button" class="rm-player" onclick="removePlayer(${n})">✕ إزالة</button>`:'');
   div.innerHTML=`
     <span class="pnum">لاعب ${n}</span>
@@ -268,7 +278,10 @@ function addPlayer(isFirst,existing){
       <div class="field"><label>الاسم الكامل</label><input type="text" id="p${n}_name" value="${esc(existing?.name)}"></div>
       <div class="field"><label>الرقم</label><input type="text" id="p${n}_num" value="${esc(existing?.number)}"></div>
     </div>
-    <div class="field"><label>الجنسية</label><input type="text" id="p${n}_nat" value="${esc(existing?.nationality)}"></div>
+    <div class="row2">
+      <div class="field"><label>الجنسية</label><input type="text" id="p${n}_nat" value="${esc(existing?.nationality)}"></div>
+      <div class="field"><label>المركز</label><select id="p${n}_pos">${['','حارس مرمى','مدافع','وسط','مهاجم'].map(v=>`<option value="${v}" ${(existing?.position||(existing?.is_goalkeeper?'حارس مرمى':''))===v?'selected':''}>${v||'— اختر —'}</option>`).join('')}</select></div>
+    </div>
     <div class="row2">
       <div class="field"><label>صورة فوتوغرافية حديثة — تظهر للجمهور</label>${uploadBox('p'+n+'_jersey',existing?.jersey_photo_url)}</div>
       <div class="field"><label>صورة الهوية أو الجواز (خاصة، لا تظهر للجمهور)</label>${uploadBox('p'+n+'_doc',null,!!existing?.id_photo_url)}</div>
@@ -278,19 +291,35 @@ function addPlayer(isFirst,existing){
 }
 
 async function deleteExistingPlayer(n,id){
-  if(!confirm('حذف هذا اللاعب نهائيًا من قاعدة البيانات؟'))return;
-  const result=await gateway({action:'delete_player',session:TEAM_SESSION,player_id:id});
-  if(!result.ok){alert('تعذر الحذف؛ أعد الدخول وحاول مرة أخرى');return;}
+  if(!confirm('استبعاد هذا اللاعب من القائمة؟\nيمكنك إعادته لاحقًا، ويمكنك إضافة لاعب بدلًا منه بزر «إضافة لاعب».'))return;
+  const result=await gateway({action:'remove_player',session:TEAM_SESSION,player_id:id});
+  if(!result.ok){alert('تعذر الاستبعاد؛ أعد الدخول وحاول مرة أخرى');return;}
+  const name=document.getElementById('p'+n+'_name')?.value||'';const num=document.getElementById('p'+n+'_num')?.value||'';
   document.getElementById('player_'+n)?.remove();
+  EXCLUDED.push({id,name,number:num});drawExcluded(EXCLUDED);
+  const m=document.getElementById('msg');if(m)m.innerHTML='<div class="msg ok">✅ استُبعد اللاعب وأُبلغت إدارة البطولة. أضف البديل بزر «➕ إضافة لاعب» ثم اضغط «حفظ البيانات».</div>';
+}
+let EXCLUDED=[];
+function drawExcluded(list){
+  EXCLUDED=list.map(p=>({id:p.id,name:p.full_name_ar||p.name||'',number:p.number??''}));
+  const w=document.getElementById('excludedWrap');if(!w)return;
+  w.innerHTML=EXCLUDED.length?`<div class="card" style="margin-top:12px"><h2>🚫 لاعبون مستبعدون (${EXCLUDED.length})</h2>${EXCLUDED.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1)"><span>${esc(p.name)}${p.number!==''&&p.number!=null?' #'+esc(p.number):''}</span><button type="button" class="rm-player" style="position:static" onclick="restorePlayer('${p.id}')">↩️ إعادة</button></div>`).join('')}</div>`:'';
+}
+async function restorePlayer(id){
+  const result=await gateway({action:'restore_player',session:TEAM_SESSION,player_id:id});
+  if(!result.ok){alert('تعذرت الإعادة؛ أعد الدخول وحاول مرة أخرى');return;}
+  const r=await gateway({action:'load',session:TEAM_SESSION});
+  if(r.ok){EXISTING_PLAYERS=r.data.players||[];buildForm();}
 }
 function downloadTemplate(){
   const data=[
-    ['الاسم','الرقم','الجنسية','حارس مرمى'],
-    ['أحمد عبدالله سالم',10,'إماراتي','لا'],
-    ['محمد علي حسن',1,'مصري','نعم']
+    ['الاسم','الرقم','الجنسية','المركز'],
+    ['أحمد عبدالله سالم',10,'إماراتي','مهاجم'],
+    ['محمد علي حسن',1,'مصري','حارس مرمى']
   ];
   const ws=XLSX.utils.aoa_to_sheet(data);
   ws['!cols']=[{wch:28},{wch:10},{wch:16},{wch:14}];
+  ws['!dataValidation']=[];
   ws['!views']=[{RTL:true}];
   const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,ws,'اللاعبون');
@@ -400,6 +429,7 @@ function importExcel(input){
       const colNum=findCol('رقم','number','no');
       const colNat=findCol('جنسي','nationality');
       const colGK=findCol('حارس','goalkeeper','gk');
+      const colPos=findCol('مركز','position','pos');
 
       if(!colName){xMsg.textContent='⚠️ لم يتم العثور على عمود "الاسم" في الملف';return;}
 
@@ -415,6 +445,12 @@ function importExcel(input){
         if(colGK){
           const v=(r[colGK]||'').toString().trim().toLowerCase();
           document.getElementById('p'+n+'_gk').checked=['نعم','yes','1','true','حارس'].includes(v);
+        }
+        if(colPos){
+          const v=(r[colPos]||'').toString().trim();
+          const map={'حارس':'حارس مرمى','حارس مرمى':'حارس مرمى','مدافع':'مدافع','دفاع':'مدافع','وسط':'وسط','لاعب وسط':'وسط','مهاجم':'مهاجم','هجوم':'مهاجم'};
+          const sel=document.getElementById('p'+n+'_pos');if(sel&&map[v])sel.value=map[v];
+          if(map[v]==='حارس مرمى')document.getElementById('p'+n+'_gk').checked=true;
         }
         added++;
       });
@@ -487,7 +523,8 @@ async function submitAll(){
       full_name_ar:name,
       number:parseInt(document.getElementById('p'+n+'_num').value)||null,
       nationality:document.getElementById('p'+n+'_nat').value.trim()||null,
-      is_goalkeeper:document.getElementById('p'+n+'_gk').checked
+      is_goalkeeper:document.getElementById('p'+n+'_gk').checked||document.getElementById('p'+n+'_pos')?.value==='حارس مرمى',
+      position:document.getElementById('p'+n+'_pos')?.value||null
     };
     if(files['p'+n+'_jersey']){
       const jp=await uploadFile('p'+n+'_jersey','team-public',prefix);

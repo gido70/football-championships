@@ -428,6 +428,14 @@
     document.getElementById('aiImportBtn').addEventListener('click', async () => {
       if (!selectedTournament) { alert('اختر بطولة أولاً'); return; }
       if (!aiFileData) { alert('اختر ملفاً أولاً'); return; }
+      // V0.43.1: هذه القراءة كانت تتصل بخدمة الذكاء الاصطناعي مباشرة من المتصفح بلا مفتاح فتفشل دائمًا.
+      // معطّلة بوضوح حتى تُفعَّل عبر دالة خادم آمنة. البديل العامل الآن: «استيراد البطولة من Excel».
+      if (!window.AI_SCHEDULE_IMPORT_ENABLED) {
+        const st = document.getElementById('aiStatus');
+        st.className = 'status';
+        st.innerHTML = '⚠️ قراءة الجدول من PDF/صورة غير مفعّلة بعد (تحتاج تفعيل خدمة الذكاء الاصطناعي على الخادم). استخدم الآن <a href="tournament-import.html" style="color:#58a6ff">استيراد البطولة من Excel</a>.';
+        return;
+      }
       
       const statusEl = document.getElementById('aiStatus');
       const btn = document.getElementById('aiImportBtn');

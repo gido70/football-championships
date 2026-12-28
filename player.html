@@ -149,8 +149,8 @@ async function init(){
     ['رقم القميص',number],
     ['المركز',p.position||roleName[p.role]||'لاعب'],
     ['الجنسية',p.nationality||'—'],
-    ['الحالة',p.is_injured?'مصاب'+(p.injury_note?' — '+p.injury_note:''):'متاح'],
-    ['البطاقات المتبقية للإيقاف',p.suspended_matches_remaining||0]
+    ['الحالة',p.is_injured?'مصاب'+(p.injury_note?' — '+p.injury_note:''):((p.suspended_matches_remaining||0)>0&&p.tournament_id==='c983ee0c-4434-470d-b0a2-6e6efe1ad650'?'🚫 موقوف في المباراة القادمة':'متاح')],
+    ['مباريات الإيقاف المتبقية',p.suspended_matches_remaining||0]
   ].map(x=>'<div class="detail"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>').join('');
   const ids=[...new Set([...events.map(x=>x.match_id),...lineups.map(x=>x.match_id),...motmRows.map(x=>x.id)].filter(Boolean))];
   if(ids.length){

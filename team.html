@@ -95,6 +95,7 @@ body{font-family:"Tajawal",sans-serif;background:#F5F3EE;color:#2C2C2A;direction
 .team-highlight:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.1)}
 .th-label{font-size:12px;color:#79786A;font-weight:700;margin-bottom:7px}.th-opponent{font-size:16px;font-weight:900}.th-result{font-size:22px;font-weight:900;color:var(--team-primary,#0b4f7c);margin-top:3px}.th-meta{font-size:12px;color:#79786A;margin-top:3px}
 @media(max-width:600px){.team-highlights{grid-template-columns:1fr;margin-top:12px}.team-highlight{padding:12px 14px}}
+.player-susp{margin-top:6px;font-size:12.5px;font-weight:800;color:#fff;background:#c62828;border-radius:8px;padding:3px 6px;text-align:center}
 </style>
 <link rel="stylesheet" href="tournament-theme.css?v=20261105-1">
 <link rel="stylesheet" href="public-navigation.css?v=20260911-1">
@@ -252,7 +253,7 @@ let teamPlayersPromise=null;
 function getTeamPlayers(){
   if(!teamPlayersPromise){
     teamPlayersPromise=sb.from('players')
-      .select('id,team_id,name,full_name_ar,number,shirt_number,role,nationality,jersey_photo_url')
+      .select('id,team_id,tournament_id,name,full_name_ar,number,shirt_number,role,nationality,jersey_photo_url,suspended_matches_remaining')
       .eq('team_id',TID)
       .eq('is_active',true)
       .or('submission_status.eq.approved,submission_status.is.null')
@@ -356,6 +357,7 @@ async function loadSquad(){
         : `<div class="player-ph" data-uefa-player-name="${esc(p.name||name)}" data-uefa-player-alt="${esc(name)}" data-uefa-team-id="${esc(p.team_id||TID)}">👤</div>`}
       <div class="player-name">${esc(name)}</div>
       <div class="player-nat">${esc(subtitle)}</div>
+      ${(p.tournament_id==='c983ee0c-4434-470d-b0a2-6e6efe1ad650'&&(p.suspended_matches_remaining||0)>0)?'<div class="player-susp">🚫 موقوف في المباراة القادمة</div>':''}
     </a>`;
   }).join('');
   window.UefaPlayerImages?.hydrate(document.getElementById('squadGrid'));

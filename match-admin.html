@@ -69,7 +69,10 @@ select option{background:#0f2a45;color:#ffffff}
 .inj-player-card.selected{border-color:#ffd54f;background:rgba(255,213,79,.12);box-shadow:0 0 0 2px rgba(255,213,79,.18)}
 .inj-player-card.current{border-color:#f85149;background:rgba(248,81,73,.13)}
 .suspension-alert{display:none;margin:0 0 16px;padding:15px 17px;border:2px solid #f85149;border-radius:14px;background:linear-gradient(135deg,rgba(127,29,29,.96),rgba(69,10,10,.96));color:#fff;box-shadow:0 10px 28px rgba(248,81,73,.22)}
-.suspension-alert.show{display:block}.suspension-alert h3{margin:0 0 8px;color:#ffd6d6;font-size:16px}.suspension-alert ul{margin:0;padding:0 20px 0 0}.suspension-alert li{margin:5px 0;font-weight:800}.suspension-alert small{display:block;margin-top:9px;color:#ffd6d6}
+.suspension-alert.show{display:block}
+.roster-alert{display:none;margin:0 0 16px;padding:14px 16px;border:2px solid #f0b429;border-radius:14px;background:linear-gradient(135deg,rgba(92,64,6,.95),rgba(60,40,4,.95));color:#fff}
+.roster-alert.show{display:block}.roster-alert h3{margin:0 0 8px;color:#ffe7a3;font-size:15.5px}
+.roster-alert li{margin:5px 0;line-height:1.6}.roster-alert .ra-btn{margin-inline-start:8px;border:1px solid #ffe7a3;background:transparent;color:#ffe7a3;border-radius:8px;padding:3px 10px;font-weight:700;cursor:pointer}.suspension-alert h3{margin:0 0 8px;color:#ffd6d6;font-size:16px}.suspension-alert ul{margin:0;padding:0 20px 0 0}.suspension-alert li{margin:5px 0;font-weight:800}.suspension-alert small{display:block;margin-top:9px;color:#ffd6d6}
 .event-player-card:disabled{cursor:not-allowed;opacity:.55;border-color:#f85149!important;background:rgba(127,29,29,.4)!important}.event-player-card .susp-label{display:block;color:#ff9a9a;font-size:11px;margin-top:3px}
 .lu-admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:6px}
 .lu-admin-team-hd{font-size:13px;font-weight:800;color:#c9a84c;margin-bottom:8px}
@@ -365,6 +368,7 @@ body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!impor
   <div id="matchPanel" style="display:none">
     <div id="matchLockBanner" class="match-lock-banner">🔒 المباراة ليست مباشرة الآن؛ أدوات النتيجة والأحداث مقفلة لحماية البيانات.</div>
     <div id="suspensionAlert" class="suspension-alert" role="alert" aria-live="polite"></div>
+    <div id="rosterAlert" class="roster-alert" aria-live="polite"></div>
     <!-- لوحة النتيجة -->
     <div class="match-board">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
@@ -742,6 +746,35 @@ body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!impor
 <script src="admin-push.js?v=20260914-3"></script>
 <script>
 const sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+const isSusp=p=>!!(p&&suspensionMap[p.id]);
+/* V0.43.1: تنبيه تغييرات قائمة الفريقين (من صفحة الإداري) ولاعبون جدد بانتظار الاعتماد — مع اعتماد سريع */
+async function renderRosterAlert(m){
+  const box=document.getElementById('rosterAlert');if(!box||!m)return;
+  const teams=[m.home_team_id,m.away_team_id].filter(Boolean);if(!teams.length){box.className='roster-alert';return;}
+  const tn=id=>id===m.home_team_id?(m.ht?.name_ar||m.ht?.name||'الفريق الأول'):(m.at?.name_ar||m.at?.name||'الفريق الثاني');
+  const [ch,pend]=await Promise.all([
+    sb.from('team_roster_changes').select('id,team_id,action,summary,created_at').in('team_id',teams).is('seen_at',null).order('created_at',{ascending:false}).limit(30),
+    sb.from('players').select('id,team_id,full_name_ar,name,number').in('team_id',teams).eq('is_active',true).eq('submission_status','pending')
+  ]);
+  const changes=ch.data||[],pending=pend.data||[];
+  if(!changes.length&&!pending.length){box.className='roster-alert';box.innerHTML='';return;}
+  const L={added:'➕',updated:'✏️',renamed:'🔁',removed:'🚫',restored:'↩️'};
+  box.className='roster-alert show';
+  box.innerHTML=`<h3>📝 تغييرات في قائمة الفريقين قبل المباراة</h3>
+    ${pending.length?`<b>بانتظار الاعتماد (لا يظهرون في القائمة حتى تعتمدهم):</b><ul>${pending.slice(0,15).map(p=>`<li>${escHtml(tn(p.team_id))}: ${p.number?'#'+p.number+' — ':''}${escHtml(p.full_name_ar||p.name)} <button class="ra-btn" onclick="raApprove('${p.id}')">✅ اعتماد</button></li>`).join('')}${pending.length>15?`<li>و${pending.length-15} آخرون — راجعهم من صفحة «مراجعة بيانات الفرق»</li>`:''}</ul>`:''}
+    ${changes.length?`<b>آخر التغييرات:</b><ul>${changes.map(c=>`<li>${L[c.action]||'•'} ${escHtml(tn(c.team_id))}: ${escHtml(c.summary)}</li>`).join('')}</ul><button class="ra-btn" onclick="raSeen()">تمت المراجعة</button>`:''}`;
+}
+function escHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function raApprove(id){
+  const {error}=await sb.from('players').update({submission_status:'approved'}).eq('id',id);
+  if(error){alert('تعذر الاعتماد: '+error.message);return;}
+  await onMatchChange();
+}
+async function raSeen(){
+  if(!cur)return;
+  await sb.from('team_roster_changes').update({seen_at:new Date().toISOString()}).in('team_id',[cur.home_team_id,cur.away_team_id].filter(Boolean)).is('seen_at',null);
+  renderRosterAlert(cur);
+}
 let cur=null,hPl=[],aPl=[],suspensionMap={},redCardPlayerIds=new Set(),evtType={h:null,a:null},quickPending=null,injuryPendingId=null;
 let varUpdateBusy=false;
 const requestedMatchId=new URLSearchParams(location.search).get('match')||'';
@@ -816,10 +849,13 @@ async function onMatchChange(){
   suspensionMap={};
   const suspendedIds=[...hPl,...aPl].filter(p=>(p.suspended_matches_remaining||0)>0).map(p=>p.id);
   if(suspendedIds.length){
-    const {data:suspensions}=await sb.from('player_suspensions').select('player_id,reason,source_match_id').eq('tournament_id',m.tournament_id).eq('status','pending').in('player_id',suspendedIds);
-    (suspensions||[]).forEach(s=>suspensionMap[s.player_id]=s);
+    const {data:suspensions}=await sb.from('player_suspensions').select('player_id,reason,source_match_id,src:matches!player_suspensions_source_match_id_fkey(match_date,match_time)').eq('tournament_id',m.tournament_id).eq('status','pending').in('player_id',suspendedIds);
+    // V0.43.0: الإيقاف يسري فقط على مباراة لاحقة لمباراة العقوبة، لا على مباراة العقوبة نفسها ولا ما قبلها
+    const curKey=String(m.match_date||'')+' '+String(m.match_time||'');
+    (suspensions||[]).forEach(s=>{if(s.source_match_id===m.id)return;const k=String(s.src?.match_date||'')+' '+String(s.src?.match_time||'');if(s.src&&k>=curKey)return;suspensionMap[s.player_id]=s;});
   }
   renderSuspensionAlert();
+  renderRosterAlert(m);
   fillEventPlayerCards('h',hPl);fillEventPlayerCards('a',aPl);
   fillManOfMatchTeams(m);
   fillManOfMatch([]);
@@ -848,14 +884,14 @@ async function onMatchChange(){
 function fillEventPlayerCards(side,players){
   const input=document.getElementById(side+'Player');
   input.value='';input.dataset.playerLabel='';
-  document.getElementById(side+'PlayerCards').innerHTML=players.map(p=>{const susp=(p.suspended_matches_remaining||0)>0;return `<button type="button" class="event-player-card" ${susp?'disabled':''} onclick="selectEventPlayer('${side}','${p.id}','${(p.full_name_ar||p.name||'').replace(/'/g,"\\'")}',this)"><span class="player-number">${p.number??'—'}</span><span class="player-name">${p.full_name_ar||p.name}${susp?'<span class="susp-label">🚫 موقوف — لا يشارك</span>':''}</span></button>`}).join('')||'<div style="color:#8fa3c0;font-size:12px">لا يوجد لاعبون نشطون معتمدون</div>';
+  document.getElementById(side+'PlayerCards').innerHTML=players.map(p=>{const susp=isSusp(p);return `<button type="button" class="event-player-card" ${susp?'disabled':''} onclick="selectEventPlayer('${side}','${p.id}','${(p.full_name_ar||p.name||'').replace(/'/g,"\\'")}',this)"><span class="player-number">${p.number??'—'}</span><span class="player-name">${p.full_name_ar||p.name}${susp?'<span class="susp-label">🚫 موقوف — لا يشارك</span>':''}</span></button>`}).join('')||'<div style="color:#8fa3c0;font-size:12px">لا يوجد لاعبون نشطون معتمدون</div>';
 }
 
 function renderSuspensionAlert(){
   const box=document.getElementById('suspensionAlert');if(!box)return;
-  const rows=[...hPl,...aPl].filter(p=>(p.suspended_matches_remaining||0)>0);
+  const rows=[...hPl,...aPl].filter(isSusp);
   if(!rows.length){box.className='suspension-alert';box.innerHTML='';return;}
-  const reason=p=>suspensionMap[p.id]?.reason==='second_yellow'?'إنذاران في المباراة السابقة':'بطاقة حمراء في المباراة السابقة';
+  const reason=p=>({second_yellow:'إنذاران (طرد) في مباراة سابقة',yellow_accumulation:'إنذاران في مباراتين مختلفتين',direct_red:'بطاقة حمراء في مباراة سابقة'})[suspensionMap[p.id]?.reason]||'إيقاف مسجّل';
   box.className='suspension-alert show';
   box.innerHTML=`<h3>🚨 تنبيه للأدمن والحكم: لاعبون موقوفون</h3><ul>${rows.map(p=>`<li>${p.number?'#'+p.number+' — ':''}${p.full_name_ar||p.name} — ${reason(p)}</li>`).join('')}</ul><small>تم تعطيل اختيار هؤلاء اللاعبين في التشكيلة وسجل أحداث المباراة.</small>`;
 }
@@ -1753,7 +1789,7 @@ async function loadLineupAdmin(m){
   const luMap={};(lu||[]).forEach(x=>luMap[x.player_id]=x.is_starting);
   const hasSavedLineup=(lu||[]).length>0;
   const row=p=>{
-    const susp=p.suspended_matches_remaining>0;
+    const susp=isSusp(p);
     const selected=susp?false:(hasSavedLineup?!!luMap[p.id]:true);
     return `<div class="lu-row" data-pid="${p.id}" style="${susp?'background:rgba(248,81,73,.12);border-radius:8px;padding:4px 8px':''}">
     <label><input type="checkbox" class="lu-start" ${selected?'checked':''} ${susp?'disabled data-suspended="true"':''}><span>${p.number?'#'+p.number+' ':''}${p.full_name_ar||p.name}</span></label>
