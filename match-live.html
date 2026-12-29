@@ -1084,6 +1084,7 @@ async function init(){
   if(m.status==='completed'&&m.home_score!=null&&m.away_score!=null){
     if(m.home_score>m.away_score)winnerHtml=`<div class="winner-banner"><span class="cup">🏆</span>${ht?.name_ar||ht?.name||''} فاز بالمباراة</div>`;
     else if(m.away_score>m.home_score)winnerHtml=`<div class="winner-banner"><span class="cup">🏆</span>${at?.name_ar||at?.name||''} فاز بالمباراة</div>`;
+    else if(m.home_penalties!=null&&m.away_penalties!=null&&m.home_penalties!==m.away_penalties){const pw=m.home_penalties>m.away_penalties?ht:at;winnerHtml=`<div class="winner-banner"><span class="cup">🏆</span>${pw?.name_ar||pw?.name||''} فاز بركلات الترجيح <span class="num">${Math.max(m.home_penalties,m.away_penalties)} مقابل ${Math.min(m.home_penalties,m.away_penalties)}</span></div>`;}
     else winnerHtml=`<div class="draw-banner">🤝 انتهت المباراة بالتعادل</div>`;
     document.getElementById('winnerWrap').innerHTML=winnerHtml;
   }

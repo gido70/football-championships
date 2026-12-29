@@ -993,7 +993,7 @@ const predictUrl=()=>[EUROPE,M2027].includes(TID)?scope('predictions.html?tid='+
 const matchCard=m=>{const ht=TEAMS[m.home_team_id],at=TEAMS[m.away_team_id];
   const side=(t,slot)=>t?`${mb(t)}<span>${esc(teamName(t))}</span>`:`<span class="slot">${esc(slotTxt(slot))}</span>`;
   const lv=m.status==='live',dn=m.status==='completed';
-  let mid;if(dn)mid=`<span class="s num">${m.home_score??0} - ${m.away_score??0}</span><span class="k">انتهت</span>${m.highlight_video_url||m.stream_url?'<span class="replay">▶ الإعادة</span>':''}`;
+  let mid;if(dn)mid=`<span class="s num">${m.home_score??0} - ${m.away_score??0}</span><span class="k">${m.home_penalties!=null&&m.away_penalties!=null?`ترجيح <b class="num">${m.home_penalties} - ${m.away_penalties}</b> · `:''}انتهت</span>${m.highlight_video_url||m.stream_url?'<span class="replay">▶ الإعادة</span>':''}`;
   else if(lv)mid=`<span class="s num">${m.home_score??0} - ${m.away_score??0}</span><span class="k live">مباشر${liveMinute(m)?' · '+liveMinute(m):''}</span>`;
   else mid=`<span class="s num" style="font-size:18px">${t12(m.match_time)||'—'}</span><span class="k">${ampm(m.match_time)}</span>`;
   return `<a class="card m-card press" href="${matchLink(m)}"><span class="t">${side(ht,m.home_slot)}</span><span class="m-mid">${mid}</span><span class="t">${side(at,m.away_slot)}</span></a>`};
