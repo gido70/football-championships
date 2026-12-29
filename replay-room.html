@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>غرفة الإعادة — منصة البطولات</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="auth-guard.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* V0.51.5 — غرفة الإعادة: أداة مساعدة للجنة والمعلق (لا تتدخل في قرار الحكم) */
+:root{--bg:#0b1a2e;--s1:#11294a;--s2:#173a63;--line:#2a4f7c;--ink:#eef4fb;--mut:#a9bdd6;--gold:#d4be8c;--red:#e5484d;--ok:#30a46c}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:linear-gradient(135deg,#0f2747,#17496c);border-bottom:3px solid var(--gold)}
+header h1{margin:0;font-family:Amiri,serif;font-size:1.5em}header small{color:var(--mut)}
+header .sp{flex:1}
+a.btn,button{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--s1);color:var(--ink);border-radius:10px;padding:8px 12px;min-height:42px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;touch-action:manipulation}
+button:hover,a.btn:hover{background:var(--s2)}button.on{background:var(--gold);color:#10233d;border-color:var(--gold)}
+select,input{font:inherit;background:#0e2240;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:42px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;padding:14px;max-width:1500px;margin:auto}
+@media(max-width:980px){main{grid-template-columns:1fr}}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px}
+.card h2{margin:0 0 8px;font-size:1.05em;color:var(--gold)}
+#stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+#zoomBox{position:absolute;inset:0;transform-origin:50% 50%;transition:transform .15s}
+#zoomBox iframe,#zoomBox>div{width:100%;height:100%;border:0}
+#pan{position:absolute;inset:0;display:none;cursor:grab;touch-action:none}
+#pan.on{display:block}
+#hud{position:absolute;top:8px;inset-inline-start:8px;background:rgba(0,0,0,.6);border-radius:8px;padding:4px 10px;font-weight:700;font-size:.9em;pointer-events:none}
+#hud .rec{color:var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.bar .grp{display:flex;gap:4px;background:#0e2240;border:1px solid var(--line);border-radius:12px;padding:3px}
+.bar .grp button{border:0;min-height:38px;padding:6px 10px}
+#markBtn{background:var(--red);border-color:var(--red);font-size:1.1em;padding:10px 18px;min-height:50px}
+#markBtn:active{transform:scale(.97)}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.list{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
+.it{display:flex;align-items:center;gap:8px;background:#0e2240;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.it .ic{font-size:1.2em}.it .tx{flex:1;min-width:0}.it .tx b{display:block}.it .tx small{color:var(--mut)}
+.it button{min-height:36px;padding:4px 10px}
+.tag{font-size:.75em;border-radius:99px;padding:1px 8px;background:#203f66;color:var(--mut)}
+.tag.ok{background:rgba(48,164,108,.2);color:#7ee2b0}
+.note{color:var(--mut);font-size:.88em;line-height:1.7}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0e2240;border:1px solid var(--gold);border-radius:12px;padding:10px 16px;font-weight:700;display:none;z-index:9}
+kbd{background:#0e2240;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:.85em}
+.empty{color:var(--mut);text-align:center;padding:10px}
+</style>
+</head>
+<body>
+<header>
+  <a class="btn" id="backBtn" href="admin-home.html">→ لوحة الأدمن</a>
+  <div><h1>🎬 غرفة الإعادة</h1><small>إعادة فورية، حركة بطيئة، تكبير — أداة مساعدة للجنة والمعلق</small></div>
+  <span class="sp"></span>
+  <select id="matchSel" aria-label="المباراة"></select>
+</header>
+<main>
+  <section>
+    <div class="card">
+      <div id="stage">
+        <div id="zoomBox"><div id="player"></div></div>
+        <div id="pan" title="اسحب لتحريك الصورة المكبّرة"></div>
+        <div id="hud">—</div>
+      </div>
+      <div class="bar">
+        <button id="markBtn" title="اختصار: M">📌 حدث الآن!</button>
+        <div class="grp" aria-label="الرجوع">
+          <button data-seek="-60">⏪ دقيقة</button><button data-seek="-30">⏪ 30ث</button><button data-seek="-10">⏪ 10ث</button><button data-seek="-3">⏪ 3ث</button>
+        </div>
+        <button id="playBtn" title="اختصار: المسافة">⏯</button>
+        <div class="grp"><button data-seek="3">3ث ⏩</button><button data-seek="10">10ث ⏩</button></div>
+        <button id="liveBtn">🔴 المباشر</button>
+      </div>
+      <div class="bar">
+        <div class="grp" aria-label="السرعة"><span class="note" style="padding:0 6px">السرعة</span><button data-rate="0.25">¼</button><button data-rate="0.5">½</button><button data-rate="1" class="on">1×</button></div>
+        <div class="grp" aria-label="التكبير"><span class="note" style="padding:0 6px">🔍</span><button data-zoom="1" class="on">1×</button><button data-zoom="2">2×</button><button data-zoom="3">3×</button></div>
+        <button id="fsBtn">⛶ ملء الشاشة</button>
+      </div>
+      <p class="note">اختصارات لوحة المفاتيح: <kbd>←</kbd> رجوع 10ث · <kbd>→</kbd> تقديم 10ث · <kbd>المسافة</kbd> إيقاف/تشغيل · <kbd>M</kbd> علامة · <kbd>S</kbd> بطيء · <kbd>Z</kbd> تكبير. في التكبير اسحب الصورة لتحريكها.</p>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>⏱ ضبط بداية الشوطين (مرة واحدة لكل مباراة)</h2>
+      <p class="note">عند صافرة البداية في الفيديو اضغط الزر. بعدها تعرف المنصة مكان كل حدث مسجّل بالدقيقة، فيظهر له زر ▶ وحده.</p>
+      <div class="row"><button id="h1Btn">⏱ هنا بداية الشوط الأول</button><button id="h2Btn">⏱ هنا بداية الشوط الثاني</button><span id="calInfo" class="note"></span></div>
+      <div class="row" style="margin-top:8px"><input id="urlIn" placeholder="رابط بث يوتيوب للمباراة" style="flex:1;min-width:220px"><button id="urlSave">💾 حفظ الرابط</button></div>
+    </div>
+  </section>
+  <aside>
+    <div class="card">
+      <h2>📌 علاماتي</h2>
+      <div id="marks" class="list"><div class="empty">اضغط «📌 حدث الآن!» عند أي لقطة مهمة.</div></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>⚽ أحداث المباراة المسجّلة</h2>
+      <p class="note" style="margin-top:0">▶ يعيد اللقطة. «📍 اربط» يحفظ موضع الفيديو الحالي لهذا الحدث بدقة، فيراه الجمهور في صفحة المباراة.</p>
+      <div id="events" class="list"></div>
+    </div>
+  </aside>
+</main>
+<div id="toast"></div>
+<script>
+const M27='c983ee0c-4434-470d-b0a2-6e6efe1ad650';
+const sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qs=new URLSearchParams(location.search);
+let MATCH=null,MATCHES=[],EVENTS=[],MARKS=[],PL={},TM={},player=null,ready=false,zoom=1,panX=0,panY=0;
+const KIND={goal:'⚽ هدف',yellow_card:'🟨 إنذار',red_card:'🟥 طرد',penalty_missed:'❌ جزاء ضائع',var:'📺 فار'};
+const LABELS=['هدف','إنذار','طرد','فار','جزاء','خطأ','أخرى'];
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+function ytId(u){u=String(u||'');let m=u.match(/(?:v=|embed\/|youtu\.be\/|live\/|shorts\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(u)?u:null)}
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const cur=()=>{try{return player&&ready?player.getCurrentTime():0}catch(_){return 0}};
+function seekTo(t,play=true){if(!player||!ready)return;player.seekTo(Math.max(0,t),true);if(play)player.playVideo()}
+
+/* ===== التحميل ===== */
+async function loadMatches(){
+  const {data}=await sb.from('matches').select('id,match_no,match_date,match_time,status,round_name,home_team_id,away_team_id,stream_url,half_length_minutes,tournament_id').eq('tournament_id',M27).order('match_no');
+  MATCHES=data||[];
+  const {data:ts}=await sb.from('teams').select('id,name_ar,name').eq('tournament_id',M27);(ts||[]).forEach(t=>TM[t.id]=t.name_ar||t.name);
+  const sel=$('matchSel');
+  sel.innerHTML=MATCHES.map(m=>`<option value="${m.id}">${m.stream_url?'🎬 ':''}مباراة ${m.match_no} — ${esc(TM[m.home_team_id]||'؟')} × ${esc(TM[m.away_team_id]||'؟')}</option>`).join('');
+  const want=qs.get('id')||(MATCHES.find(m=>m.status==='live'&&m.stream_url)||MATCHES.find(m=>m.stream_url)||MATCHES[0])?.id;
+  if(want)sel.value=want;
+  sel.onchange=()=>{history.replaceState(null,'','?id='+sel.value);openMatch(sel.value)};
+  if(want)openMatch(want);
+}
+async function openMatch(id){
+  MATCH=MATCHES.find(m=>m.id===id);if(!MATCH)return;
+  $('urlIn').value=MATCH.stream_url||'';
+  const [{data:ev},{data:mk},{data:pl}]=await Promise.all([
+    sb.from('match_events').select('id,event_type,event_subtype,minute,team_id,player_id,manual_player_name,event_order').eq('match_id',id).order('minute').order('event_order'),
+    sb.from('match_replay_marks').select('*').eq('match_id',id).eq('is_visible',true).order('video_seconds'),
+    sb.from('players').select('id,name,full_name_ar,number').in('team_id',[MATCH.home_team_id,MATCH.away_team_id].filter(Boolean))
+  ]);
+  EVENTS=(ev||[]).filter(e=>KIND[e.event_type]);MARKS=mk||[];PL={};(pl||[]).forEach(p=>PL[p.id]=p);
+  mountPlayer();renderAll();
+}
+function mountPlayer(){
+  const vid=ytId(MATCH?.stream_url);
+  if(!vid){$('zoomBox').innerHTML='<div class="empty" style="display:grid;place-items:center;height:100%">لا يوجد رابط بث يوتيوب لهذه المباراة — أضفه في الأسفل.</div>';player=null;ready=false;return}
+  $('zoomBox').innerHTML='<div id="player"></div>';ready=false;
+  const make=()=>{player=new YT.Player('player',{videoId:vid,playerVars:{rel:0,modestbranding:1,playsinline:1,fs:0,iv_load_policy:3},events:{onReady:()=>{ready=true;tick()},onStateChange:tick}})};
+  if(window.YT&&YT.Player)make();else{window.onYouTubeIframeAPIReady=make;if(!document.getElementById('ytapi')){const s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)}}
+}
+
+/* ===== الحساب: موضع كل حدث في الفيديو ===== */
+const cal=k=>{const r=MARKS.filter(m=>m.kind===k).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];return r?Number(r.video_seconds):null};
+function eventPos(e){
+  const link=MARKS.filter(m=>m.kind==='event'&&m.event_id===e.id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
+  if(link)return {t:Number(link.video_seconds),exact:true};
+  const half=MATCH.half_length_minutes||20,h1=cal('h1'),h2=cal('h2'),m=Number(e.minute)||0;
+  if(m<=half&&h1!=null)return {t:h1+(m-1)*60,exact:false};
+  if(m>half&&h2!=null)return {t:h2+(m-half-1)*60,exact:false};
+  return null;
+}
+function minuteAt(t){const half=MATCH.half_length_minutes||20,h1=cal('h1'),h2=cal('h2');
+  if(h2!=null&&t>=h2)return half+Math.floor((t-h2)/60)+1;if(h1!=null&&t>=h1)return Math.min(half,Math.floor((t-h1)/60)+1);return null}
+
+/* ===== العرض ===== */
+function renderAll(){
+  const h1=cal('h1'),h2=cal('h2');
+  $('calInfo').textContent=(h1!=null?'الشوط الأول عند '+fmt(h1):'الشوط الأول: لم يُضبط')+' · '+(h2!=null?'الشوط الثاني عند '+fmt(h2):'الشوط الثاني: لم يُضبط');
+  const mk=MARKS.filter(m=>m.kind==='mark');
+  $('marks').innerHTML=mk.length?mk.map(m=>`<div class="it"><span class="ic">📌</span><div class="tx"><b>${m.clock_minute?m.clock_minute+'′ · ':''}${esc(m.label||'لقطة')}</b><small>في الفيديو ${fmt(m.video_seconds)}</small></div>
+    <button onclick="seekTo(${Number(m.video_seconds)-8})">▶</button>
+    <select onchange="labelMark('${m.id}',this.value)" aria-label="نوع اللقطة"><option value="">النوع</option>${LABELS.map(l=>`<option ${m.label===l?'selected':''}>${l}</option>`).join('')}</select>
+    <button title="إخفاء" onclick="hideMark('${m.id}')">✕</button></div>`).join(''):'<div class="empty">اضغط «📌 حدث الآن!» عند أي لقطة مهمة.</div>';
+  $('events').innerHTML=EVENTS.length?EVENTS.map(e=>{const p=eventPos(e),pl=PL[e.player_id],nm=pl?(pl.full_name_ar||pl.name):(e.manual_player_name||'');
+    return `<div class="it"><span class="ic">${(KIND[e.event_type]||'').split(' ')[0]}</span><div class="tx"><b>${e.minute??'—'}′ ${esc(nm)}${pl&&pl.number?' #'+pl.number:''}</b><small>${esc(TM[e.team_id]||'')} ${p?(p.exact?'<span class="tag ok">مربوط بدقة</span>':'<span class="tag">تقريبي بالدقيقة</span>'):'<span class="tag">اضبط الشوطين أو اربط</span>'}</small></div>
+    ${p?`<button onclick="seekTo(${p.t-(p.exact?8:0)})">▶</button>`:''}<button onclick="linkEvent('${e.id}')">📍 اربط</button></div>`}).join(''):'<div class="empty">لا أحداث مسجّلة لهذه المباراة بعد.</div>';
+}
+function tick(){
+  if(!player||!ready)return;
+  const t=cur(),st=player.getPlayerState?.(),rate=player.getPlaybackRate?.()||1,d=player.getDuration?.()||0,live=d>0&&d-t<15;
+  const mm=minuteAt(t);
+  $('hud').innerHTML=`${fmt(t)}${mm?' · الدقيقة '+mm:''}${rate!==1?' · 🐢 '+rate+'×':''}${zoom>1?' · 🔍 '+zoom+'×':''}${live?' · <span class="rec">● مباشر</span>':''}`;
+  $('playBtn').textContent=st===1?'⏸ إيقاف':'▶ تشغيل';
+}
+setInterval(tick,500);
+
+/* ===== الأفعال ===== */
+async function addMark(kind,extra={}){
+  if(!player||!ready){toast('شغّل الفيديو أولًا');return null}
+  const t=Math.round(cur()*10)/10;
+  const row={tournament_id:MATCH.tournament_id,match_id:MATCH.id,kind,video_seconds:t,clock_minute:extra.clock_minute??minuteAt(t),event_id:extra.event_id||null,label:extra.label||null};
+  const {data,error}=await sb.from('match_replay_marks').insert(row).select().single();
+  if(error){toast('تعذّر الحفظ: '+error.message);return null}
+  MARKS.push(data);renderAll();return data;
+}
+$('markBtn').onclick=async()=>{const r=await addMark('mark');if(r)toast('📌 حُفظت اللقطة عند '+fmt(r.video_seconds))};
+$('h1Btn').onclick=async()=>{const r=await addMark('h1');if(r)toast('⏱ بداية الشوط الأول عند '+fmt(r.video_seconds))};
+$('h2Btn').onclick=async()=>{const r=await addMark('h2');if(r)toast('⏱ بداية الشوط الثاني عند '+fmt(r.video_seconds))};
+async function linkEvent(id){const e=EVENTS.find(x=>x.id===id);const r=await addMark('event',{event_id:id,clock_minute:e?.minute,label:KIND[e?.event_type]||null});if(r)toast('📍 رُبط الحدث باللقطة '+fmt(r.video_seconds))}
+async function labelMark(id,label){const {error}=await sb.from('match_replay_marks').update({label:label||null}).eq('id',id);if(!error){const m=MARKS.find(x=>x.id===id);if(m)m.label=label;renderAll()}}
+async function hideMark(id){const {error}=await sb.from('match_replay_marks').update({is_visible:false}).eq('id',id);if(!error){MARKS=MARKS.filter(x=>x.id!==id);renderAll();toast('أُخفيت العلامة')}}
+$('urlSave').onclick=async()=>{const v=$('urlIn').value.trim();if(v&&!ytId(v)){toast('الرابط ليس رابط يوتيوب');return}
+  const {error}=await sb.from('matches').update({stream_url:v||null}).eq('id',MATCH.id);if(error){toast('تعذّر الحفظ');return}MATCH.stream_url=v;mountPlayer();toast('💾 حُفظ رابط البث')};
+document.querySelectorAll('[data-seek]').forEach(b=>b.onclick=()=>seekTo(cur()+Number(b.dataset.seek)));
+document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>setRate(Number(b.dataset.rate)));
+document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>setZoom(Number(b.dataset.zoom)));
+function setRate(r){if(player&&ready)player.setPlaybackRate(r);document.querySelectorAll('[data-rate]').forEach(b=>b.classList.toggle('on',Number(b.dataset.rate)===r));tick()}
+function setZoom(z){zoom=z;if(z===1){panX=0;panY=0}applyZoom();document.querySelectorAll('[data-zoom]').forEach(b=>b.classList.toggle('on',Number(b.dataset.zoom)===z));$('pan').classList.toggle('on',z>1);tick()}
+function applyZoom(){const lim=(zoom-1)*50;panX=Math.max(-lim,Math.min(lim,panX));panY=Math.max(-lim,Math.min(lim,panY));$('zoomBox').style.transform=`scale(${zoom}) translate(${panX/zoom}%,${panY/zoom}%)`}
+$('playBtn').onclick=()=>{if(!player||!ready)return;player.getPlayerState()===1?player.pauseVideo():player.playVideo()};
+$('liveBtn').onclick=()=>{if(!player||!ready)return;const d=player.getDuration();seekTo(d>5?d-2:d);setRate(1)};
+$('fsBtn').onclick=()=>{const s=$('stage');document.fullscreenElement?document.exitFullscreen():(s.requestFullscreen||s.webkitRequestFullscreen)?.call(s)};
+/* السحب لتحريك الصورة المكبّرة */
+(()=>{const p=$('pan');let d=null;p.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,px:panX,py:panY};p.setPointerCapture(e.pointerId)});
+  p.addEventListener('pointermove',e=>{if(!d)return;const r=$('stage').getBoundingClientRect();panX=d.px+(e.clientX-d.x)/r.width*100;panY=d.py+(e.clientY-d.y)/r.height*100;applyZoom()});
+  p.addEventListener('pointerup',()=>d=null);p.addEventListener('dblclick',()=>setZoom(zoom===1?2:1))})();
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+  if(e.key==='ArrowLeft'){e.preventDefault();seekTo(cur()-10)}else if(e.key==='ArrowRight'){e.preventDefault();seekTo(cur()+10)}
+  else if(e.key===' '){e.preventDefault();$('playBtn').click()}else if(e.key==='m'||e.key==='M'||e.key==='ة'){$('markBtn').click()}
+  else if(e.key==='s'||e.key==='S'||e.key==='س'){const r=player?.getPlaybackRate?.()||1;setRate(r===1?0.5:r===0.5?0.25:1)}
+  else if(e.key==='z'||e.key==='Z'||e.key==='ئ'){setZoom(zoom===1?2:zoom===2?3:1)}});
+loadMatches();
+</script>
+</body>
+</html>
