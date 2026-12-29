@@ -3,6 +3,15 @@
 html[data-ed="mz27"] .top .top-row{position:relative}
 html[data-ed="mz27"] .top .top-row::before{content:"";position:absolute;z-index:0;pointer-events:none;
   left:50%;top:4px;width:182px;height:158px;transform:translateX(-58%);
-  background:url(../brand/mz27-ball-flame-full.png?v=53.3) center/contain no-repeat;opacity:.3}
+  background:url(../brand/mz27-ball-flame-full.png?v=53.4) center/contain no-repeat;opacity:.3}
 html[data-ed="mz27"] .top .top-row>*{position:relative;z-index:1}
 @media(max-width:800px){html[data-ed="mz27"] .top .top-row::before{width:205px;height:178px;left:calc(45% - 146px);top:54%;transform:translateY(-50%) rotate(-10deg);opacity:.32}}
+/* V0.53.4 — الجوال: 2027 في وسط الترويسة بالأبيض، و«بطولة كرة القدم» ذهبية بحدّ أسود */
+@media(max-width:800px){
+  html[data-ed="mz27"] .top .h-center{padding-bottom:30px}
+  html[data-ed="mz27"] .top .h-title small{position:absolute;left:0;right:0;bottom:0;margin:0;justify-content:center;text-align:center;
+    font-size:23px;line-height:1.2;font-weight:700;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+  html[data-ed="mz27"] .top .h-title small #brandSub{color:#fff!important}
+  html[data-ed="mz27"] .top .top-row:after{color:#f3cf6e!important;font-size:16.5px!important;font-weight:700;
+    text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 4px rgba(0,0,0,.5)}
+}
