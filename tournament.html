@@ -692,6 +692,19 @@ html[data-theme=light] .hero,html[data-theme=light] .champ,html[data-theme=light
 function sched(){if(!t)t=setTimeout(run,250)}
 document.addEventListener('DOMContentLoaded',function(){if(window.MutationObserver)new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});sched()})})();
 </script>
+<script>
+/* V0.49.13 — عند فتح نسخة 2026 من «المزيد» في 2027: شريط ثابت للعودة إلى 2027 */
+(function(){var M26='aaaaaaaa-0000-0000-0000-000000000001',M27='c983ee0c-4434-470d-b0a2-6e6efe1ad650';
+ var q=new URLSearchParams(location.search),back=null;try{if(q.get('from')==='2027')sessionStorage.setItem('mz-back',M27);back=sessionStorage.getItem('mz-back')}catch(_){back=q.get('from')==='2027'?M27:null}
+ if(q.get('id')!==M26||back!==M27)return;
+ document.addEventListener('DOMContentLoaded',function(){var a=document.createElement('a');a.className='back27';a.href='tournament.html?id='+M27+'&standalone=1';a.innerHTML='<span>↩</span> العودة إلى كأس منصور 2027';
+  a.addEventListener('click',function(){try{sessionStorage.removeItem('mz-back')}catch(_){}});document.body.appendChild(a)})})();
+</script>
+<style id="v04913-back27">
+.back27{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#f3dc97,#c9a84c);color:#0d1e35;font-weight:700;font-size:14px;text-decoration:none;border-radius:999px;padding:9px 16px;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 8px 18px rgba(5,15,30,.35);white-space:nowrap}
+.back27 span{font-size:16px}
+@media(min-width:900px){.back27{bottom:24px}}
+</style>
 <style id="v04911-grpcols">
 @media(min-width:900px){.grp-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-items:start}.grp-cols .tgrid{grid-template-columns:1fr}}
 </style>
@@ -1307,7 +1320,7 @@ document.addEventListener('click',e=>{
   const pl=e.target.closest('[data-player]');if(pl&&pl.dataset.player){e.preventDefault();openPlayer(pl.dataset.player);return}
   const tm=e.target.closest('[data-team]');if(tm&&!e.target.closest('a[href]:not([data-team])')){e.preventDefault();$('pModal').classList.remove('on');curTeam=tm.dataset.team;show('team');return}
   const sh=e.target.closest('[data-share],#shareBtn');if(sh){e.preventDefault();openShare();return}
-  const act=e.target.closest('[data-act]');if(act){if(act.dataset.act==='share')share();if(act.dataset.act==='m2026'){location.href='tournament.html?id='+M2026+'&standalone=1';return}if(act.dataset.act==='install')install()}
+  const act=e.target.closest('[data-act]');if(act){if(act.dataset.act==='share')share();if(act.dataset.act==='m2026'){try{sessionStorage.setItem('mz-back',M2027)}catch(_){}location.href='tournament.html?id='+M2026+'&standalone=1&from=2027';return}if(act.dataset.act==='install')install()}
   const b=e.target.closest('[data-go],[data-day],[data-grp],[data-stab],[data-flt]');if(!b)return;
   if(b.dataset.go){e.preventDefault();show(b.dataset.go)}
   if(b.dataset.day){curDay=b.dataset.day;drawMatches()}
