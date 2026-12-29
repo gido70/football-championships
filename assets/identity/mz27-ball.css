@@ -1,0 +1,22 @@
+/* V0.53.0 — كرة هوية 2027 (من إعلان اللجنة). لاستبدالها بالملف الأصلي: ضع الصورة الجديدة باسم assets/brand/mz27-ball.png فقط */
+:root{--mz27-ball:url(../brand/mz27-ball.png)}
+/* 1) ظل خفيف في ترويسة البطولة: كرة بذيل ضوء ذهبي وسماوي */
+html[data-ed="mz27"] .top .top-row{position:relative}
+html[data-ed="mz27"] .top .top-row::before{content:"";position:absolute;z-index:0;pointer-events:none;inset-inline-end:2%;bottom:-6px;width:150px;height:74px;opacity:.2;
+  background:var(--mz27-ball) no-repeat right center/66px 66px,linear-gradient(100deg,transparent 0 18%,#f0d08955 40%,#7fdbe866 62%,transparent 64%) no-repeat left 60%/95px 6px,linear-gradient(100deg,transparent 0 30%,#7fdbe855 60%,transparent 62%) no-repeat left 35%/80px 4px;
+  filter:drop-shadow(0 0 10px #7fdbe866);transform:rotate(-8deg)}
+html[data-ed="mz27"] .top .top-row>*{position:relative;z-index:1}
+@media(max-width:800px){html[data-ed="mz27"] .top .top-row::before{inset-inline-end:auto;left:6px;top:6px;bottom:auto;width:50px;height:50px;opacity:.2;background-size:44px 44px,0 0,0 0}}
+/* الصفحات الداخلية: كرة صغيرة باهتة في الشريط العلوي */
+html[data-ed="mz27"] body.v37 .nav{position:relative;overflow:hidden}
+html[data-ed="mz27"] body.v37 .nav::after{content:"";position:absolute;pointer-events:none;left:38%;top:50%;width:44px;height:44px;margin-top:-22px;opacity:.12;background:var(--mz27-ball) center/contain no-repeat;transform:rotate(-12deg)}
+/* 2) احتفال الهدف: الكرة تنطلق بذيلها خلف كلمة «هدف!» */
+html[data-ed="mz27"] .goal.on::before,html[data-ed="mz27"] .goal-fx.on::before{content:"";position:absolute;z-index:0;pointer-events:none;width:120px;height:120px;left:-140px;top:58%;
+  background:var(--mz27-ball) center/contain no-repeat;filter:drop-shadow(-60px 0 18px #f0d089aa) drop-shadow(-30px 0 14px #7fdbe8aa);animation:mz27fly 1.3s cubic-bezier(.2,.7,.25,1) forwards}
+html[data-ed="mz27"] .goal>div,html[data-ed="mz27"] .goal-fx>div{position:relative;z-index:1}
+@keyframes mz27fly{0%{transform:translate(0,0) rotate(0) scale(.6);opacity:0}15%{opacity:1}70%{transform:translate(calc(50vw + 80px),-22vh) rotate(540deg) scale(1.15);opacity:1}100%{transform:translate(calc(50vw + 80px),-22vh) rotate(600deg) scale(1);opacity:.35}}
+/* 3) التحميل: كرة تدور بدل الساعة الرملية */
+html[data-ed="mz27"] .loading{display:flex;flex-direction:column;align-items:center;gap:10px}
+html[data-ed="mz27"] .loading::before{content:"";width:46px;height:46px;background:var(--mz27-ball) center/contain no-repeat;filter:drop-shadow(0 0 10px #7fdbe877);animation:mz27spin 1s linear infinite}
+@keyframes mz27spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){html[data-ed="mz27"] .loading::before,html[data-ed="mz27"] .goal.on::before,html[data-ed="mz27"] .goal-fx.on::before{animation:none}}
