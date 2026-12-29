@@ -3,6 +3,7 @@
   const params=new URLSearchParams(location.search);
   const currentPage=location.pathname.split('/').pop()||'index.html';
   const rootTournamentId=params.get('scope_tid')||(currentPage==='tournament.html'?params.get('id'):params.get('tid'));
+  try{if(currentPage==='tournament.html'&&params.get('id'))sessionStorage.setItem('mz-last-tid',params.get('id'))}catch(_){}
   const fromPortal=currentPage==='tournament.html'&&params.get('portal')==='1'&&params.get('standalone')!=='1'&&!params.get('scope_tid');
   // A tournament identifier is itself an isolation boundary. Do not depend on
   // callers remembering to append standalone=1 to keep visitors in one cup.
@@ -108,9 +109,11 @@
   function decorateTournamentNav(t){
     if(!isolated||!t||currentPage==='tournament.html')return;
     const nav=document.querySelector('.nav');if(!nav)return;
-    const target=nav.querySelector('#navTName,.nav-title')||nav.querySelector('span');if(!target)return;
+    /* V0.52.3: لا نستبدل إلا عنوانًا صريحًا — كان يلتقط الحاوية التي فيها زر الرجوع فيحوّلها إلى صورة ثابتة */
+    const target=nav.querySelector('#navTName,.nav-title');if(!target||target.querySelector('a,button'))return;
     const name=t.name_ar||t.name||'البطولة';
-    const logo=t.cup_logo_url||t.logo_url||'';
+    const tid=t.id||rootTournamentId||'';
+    const logo=t.cup_logo_url||t.logo_url||'';void tid;
     target.classList.add('tournament-nav-brand');
     target.innerHTML=(logo?'<img class="tournament-nav-logo" src="'+escHtml(logo)+'" alt="">':'<span class="tournament-nav-cup">🏆</span>')+'<span>'+escHtml(name)+'</span>';
   }
