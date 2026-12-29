@@ -675,7 +675,9 @@ async function generateAutoBulletin(){
       if(hs>as){h.w++;a.l++;}else if(hs<as){a.w++;h.l++;}else{h.d++;a.d++;}
     });
     const table=Object.values(st).sort((a,b)=>((b.w*3+b.d)-(a.w*3+a.d))||((b.gf-b.ga)-(a.gf-a.ga)));
-    if(table[0]?.p>0){
+    if(TID==='c983ee0c-4434-470d-b0a2-6e6efe1ad650'){ /* V0.50.0: متصدر مرحلة الدوري بحساب اللائحة */
+      try{const {data:L}=await sb.rpc('mz_league_standings',{p_tournament:TID});const top=(L||[])[0],t=top&&teams.find(x=>x.id===top.team_id);if(top&&top.played>0&&t)items.push(`🏆 المتصدر حالياً: ${t.name_ar||t.name} برصيد ${top.pts} نقطة`)}catch(_){}
+    }else if(table[0]?.p>0){
       const leader=table[0];
       items.push(`🏆 المتصدر حالياً: ${leader.t.name_ar||leader.t.name} برصيد ${leader.w*3+leader.d} نقطة`);
     }
@@ -1218,6 +1220,16 @@ async function loadStandings(){
   countUpTo('hT',teams?.length||0);
   if(teamsError){document.getElementById('stWrap').innerHTML=retryBlock('تعذر تحميل الترتيب مؤقتًا','loadStandings');return;}
   if(!teams||!teams.length){document.getElementById('stWrap').innerHTML='<div class="empty"><span>📊</span><p>لا يوجد ترتيب بعد<br>أضف الفرق وابدأ المباريات</p></div>';return;}
+  /* V0.50.0 — كأس منصور 2027: مرحلة الدوري حسب اللائحة (جدول واحد، 3/2/1/0، أول 8 إلى ربع النهائي) */
+  if(TID==='c983ee0c-4434-470d-b0a2-6e6efe1ad650'){
+    let L=null;try{({data:L}=await withTimeout(sb.rpc('mz_league_standings',{p_tournament:TID})))}catch(_){}
+    if(Array.isArray(L)&&L.length){const TM={};teams.forEach(t=>TM[t.id]=t);const e=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+      let h=`<div class="st-wrap"><div class="g-title">ترتيب مرحلة الدوري</div><div class="st-scroll"><table class="st-table"><thead><tr><th>#</th><th>الفريق</th><th title="لعب">ل</th><th title="فاز">ف</th><th title="فاز بالترجيح">ف.ت</th><th title="خسر بالترجيح">خ.ت</th><th title="خسر">خ</th><th title="له">له</th><th title="عليه">عل</th><th title="الفارق">فق</th><th style="color:#c9a84c" title="النقاط">نق</th></tr></thead><tbody>`;
+      L.forEach(r=>{const t=TM[r.team_id]||{},gc=r.gd>0?'gd-p':r.gd<0?'gd-n':'',zb=r.pos<=8?'border-right:4px solid #2ea043':'';
+        h+=`<tr style="${zb}"><td><span class="rk rk-${r.pos}">${r.pos}</span></td><td><div class="t-cell"><div class="t-dot" style="background:${e(t.primary_color||'#79786A')}"></div><span class="t-name">${e(t.name_ar||t.name)}</span></div></td><td class="nc">${r.played}</td><td class="nc">${r.w}</td><td class="nc">${r.pw}</td><td class="nc">${r.pl}</td><td class="nc">${r.l}</td><td class="nc">${r.gf}</td><td class="nc">${r.ga}</td><td class="nc ${gc}">${r.gd>0?'+':''}${r.gd}</td><td><span class="pts">${r.pts}</span></td></tr>`});
+      h+='</tbody></table></div></div><div style="max-width:900px;margin:8px auto 0;padding:0 16px;font-size:11px;color:#9C9A8D">المراكز 1–8 إلى ربع النهائي (1×8، 2×7، 3×6، 4×5) · النقاط: فوز 3، فوز بالترجيح 2، خسارة بالترجيح 1 · عند التساوي: فارق الأهداف ← الأهداف المسجلة ← الفوز في الوقت الأصلي ← الفوز بالترجيح ← اللعب النظيف ← القرعة</div>';
+      document.getElementById('stWrap').innerHTML=h;return}
+  }
   const st={};
   teams.forEach(t=>{st[t.id]={t,p:0,w:0,d:0,l:0,gf:0,ga:0,yellow:0,red:0};  });
   (matches||[]).forEach(m=>{
@@ -1335,7 +1347,7 @@ async function loadMatches(){
   const rl={group:'دور المجموعات',playoff:'الملحق',round_of_16:'دور الـ16',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'المركز الثالث والرابع',final:'النهائي'};
   const roundOrder=['group',...Object.keys(rounds0(matches)).filter(r=>/^الجولة/.test(r)).sort((a,b)=>parseInt(a.replace(/\D/g,''))-parseInt(b.replace(/\D/g,''))),'playoff','round_of_16','quarter_final','semi_final','third_place','final'];
   // وصف الخانة قبل معرفة الفريق: #3 / 1A / W41 / L41
-  const slotLabel=s=>{if(!s)return '—';let m;if((m=s.match(/^#(\d+)$/)))return 'المركز '+m[1];if((m=s.match(/^(\d+)([A-Z])$/)))return m[1]+' المجموعة '+m[2];if((m=s.match(/^([WL])(\d+)$/)))return (m[1]==='W'?'الفائز في م':'الخاسر في م')+m[2];return s;};
+  const slotLabel=s=>{if(!s)return '—';let m;if((m=s.match(/^[#P](\d+)$/)))return 'المركز '+m[1];if((m=s.match(/^(\d+)([A-Z])$/)))return m[1]+' المجموعة '+m[2];if((m=s.match(/^([WL])(\d+)$/)))return (m[1]==='W'?'الفائز في م':'الخاسر في م')+m[2];return s;};
   const rounds={};
   matches.forEach(m=>{const r=m.round_name||'group';if(!rounds[r])rounds[r]=[];rounds[r].push(m);});
   // ترتيب الأدوار منطقياً

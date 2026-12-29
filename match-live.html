@@ -1007,6 +1007,7 @@ async function init(){
   loadMatchTicker(m);
 
   const rl={group:'دور المجموعات',playoff:'الملحق',round_of_16:'دور الـ16',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مباراة المركز الثالث',final:'النهائي'};
+  if(m.tournament_id==='c983ee0c-4434-470d-b0a2-6e6efe1ad650')rl.group='مرحلة الدوري'; /* V0.50.0 */
   document.getElementById('roundLbl').textContent=rl[m.round_name]||m.round_name||'';
 
   const sl=document.getElementById('statusLbl');
