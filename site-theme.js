@@ -56,3 +56,19 @@
     'border-radius:26px;border:1.5px solid rgba(201,168,76,.75);box-shadow:inset 0 0 0 1px rgba(255,236,170,.18),0 0 10px rgba(201,168,76,.25)}}';
   (document.head||document.documentElement).appendChild(st);
 })();
+/* V0.53.1 — شعلة الكرة عند التنقل (كأس منصور 2027 فقط): تعبر الشاشة عند فتح أي صفحة وعند تبديل أقسام الرئيسية */
+(function(){
+  var r=document.documentElement;
+  function on(){return r.dataset.ed==='mz27'&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+  function css(){if(document.getElementById('mz27FlyCss'))return;var s=document.createElement('style');s.id='mz27FlyCss';
+    s.textContent='.mz27-fly{position:fixed;z-index:9999;pointer-events:none;width:min(46vw,260px);aspect-ratio:718/618;top:44%;left:-60vw;background:url(assets/brand/mz27-ball-flame.png?v=53.1) center/contain no-repeat;filter:drop-shadow(0 0 18px rgba(127,219,232,.45));animation:mz27sweep .85s cubic-bezier(.3,.6,.3,1) forwards}'+
+      '@keyframes mz27sweep{0%{transform:translate(0,10vh) scale(.7);opacity:0}12%{opacity:1}100%{transform:translate(170vw,-14vh) scale(1.05);opacity:0}}';
+    document.head.appendChild(s)}
+  var last=0;
+  function fly(){if(!on())return;var n=Date.now();if(n-last<700)return;last=n;css();var e=document.createElement('div');e.className='mz27-fly';e.setAttribute('aria-hidden','true');document.body.appendChild(e);setTimeout(function(){e.remove()},950)}
+  window.MZ27Fly=fly;
+  function arrive(){try{var k='mz27-arrived';if(sessionStorage.getItem(k))fly();sessionStorage.setItem(k,'1')}catch(e){}}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arrive);else arrive();
+  window.addEventListener('pageshow',function(ev){if(ev.persisted)fly()});
+  document.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-go],.tabbar button,.dnav button');if(t&&!t.classList.contains('on'))fly()},true);
+})();
