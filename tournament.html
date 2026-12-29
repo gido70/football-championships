@@ -692,6 +692,25 @@ html[data-theme=light] .hero,html[data-theme=light] .champ,html[data-theme=light
 function sched(){if(!t)t=setTimeout(run,250)}
 document.addEventListener('DOMContentLoaded',function(){if(window.MutationObserver)new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});sched()})})();
 </script>
+<style id="v0499-menu">
+/* V0.49.9 — «المزيد»: لا يتجاوز الشاشة، مجموعات ومربعات مضغوطة */
+.msheet{max-height:calc(100dvh - 18px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;padding-top:0!important}
+.mhead{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;background:var(--surface);padding:14px 2px 8px;margin-bottom:2px}
+.mhead::before{content:"";position:absolute;top:6px;left:50%;width:40px;height:4px;border-radius:4px;background:var(--line);transform:translateX(-50%)}
+.mhead h3{margin:0;font-size:22px}
+.mx{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);font-size:16px;color:inherit;cursor:pointer}
+.msheet .menu-list{display:block}
+.mgrp{margin-bottom:12px}.mgrp h4{margin:0 2px 6px;font-size:13px;color:var(--muted);font-weight:600}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.msheet .mtile{display:flex!important;align-items:center;gap:9px;text-align:start;padding:10px 10px!important;min-height:62px!important;border-radius:14px;border:1px solid var(--line);background:var(--surface-2);color:inherit;text-decoration:none;cursor:pointer;font:inherit;transition:transform .12s;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 3px 8px rgba(13,30,53,.06)}
+.msheet .mtile:active{transform:scale(.97)}
+.mi{font-size:22px;line-height:1;flex:none}
+.mt{min-width:0}.mt b{display:block;font-family:var(--display);font-size:16px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt small{display:block;color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mfoot{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.mfoot button,.mfoot a{font:inherit;font-size:13.5px;font-weight:600;color:inherit;text-decoration:none;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px;display:inline-flex;align-items:center}
+@media(min-width:700px){.msheet{border-radius:24px;margin-bottom:18px}}
+</style>
 <style id="v0494-dayarrows">
 /* V0.49.4 — أسهم شريط الأيام للكمبيوتر فقط، مثل شريط الفرق */
 .dstrip-wrap{position:relative}
@@ -841,10 +860,10 @@ document.addEventListener('click',function(e){var b=e.target.closest('.tarrow:no
 </section>
 
 <!-- ===== البث والأرشيف ===== -->
-<section class="view" id="v-media" aria-label="البث والأرشيف">
-  <div class="sec-h" style="margin-top:4px"><h2>البث والأرشيف</h2><span class="muted-s">على يوتيوب</span></div>
+<section class="view" id="v-media" aria-label="البث والفيديوهات">
+  <div class="sec-h" style="margin-top:4px"><h2>البث والفيديوهات</h2><span class="muted-s">على يوتيوب</span></div>
   <div id="liveBox"></div>
-  <div class="sec-h" style="margin-top:18px"><h2 style="font-size:20px">أرشيف المباريات</h2><span class="muted-s">رابط كل مباراة يبقى بعد انتهائها</span></div>
+  <div class="sec-h" style="margin-top:18px"><h2 style="font-size:20px">إعادة المباريات</h2><span class="muted-s">رابط كل مباراة يبقى بعد انتهائها</span></div>
   <div class="arch" id="archList"></div>
   <div class="sec-h" style="margin-top:18px"><h2 style="font-size:20px">فيديوهات البطولة</h2><a id="videosLink" href="#">الكل</a></div>
   <div class="arch" id="vidList"></div>
@@ -866,10 +885,9 @@ document.addEventListener('click',function(e){var b=e.target.closest('.tarrow:no
 </nav></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<div class="modal" id="menuModal" role="dialog" aria-label="المزيد"><div class="sheet" style="text-align:start">
-  <h3 style="font-size:22px;margin-bottom:8px">المزيد</h3>
+<div class="modal" id="menuModal" role="dialog" aria-label="المزيد"><div class="sheet msheet" style="text-align:start">
+  <div class="mhead"><h3>المزيد</h3><button type="button" class="mx" data-close="menuModal" aria-label="إغلاق">✕</button></div>
   <div class="menu-list" id="menuList"></div>
-  <button class="btn btn-brand" type="button" data-close="menuModal" style="width:100%;margin-top:10px">إغلاق</button>
 </div></div>
 <div class="modal" id="pModal" role="dialog" aria-label="اللاعب"><div class="sheet" id="pSheet"></div></div>
 <div class="modal" id="iosModal" role="dialog" aria-label="التثبيت"><div class="sheet" style="text-align:start">
@@ -1253,12 +1271,16 @@ function drawPredict(){$('predictBody').innerHTML=`<div class="card login"><h3>�
   <a class="card teaser press" href="${challengeUrl()}"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/></svg></span><span><b>${[EUROPE,M2027].includes(TID)?'تحدي الترشيحات':'لوحة الصدارة'}</b><small>ترتيب المشاركين والمنصة</small></span><span class="go">عرض ←</span></a>`}
 
 /* ---------- قائمة «المزيد» ---------- */
-function drawMenu(){const items=[
-  ['teams','الفرق واللاعبون',TEAM_LIST.length+' فريقًا'],['media','البث والأرشيف','البث المباشر وإعادة المباريات'],['stats','الإحصائيات','الهدافون والبطاقات والفرق'],
-  [scope('awards.html?id='+TID),'الجوائز','جوائز البطولة'],...([EUROPE,M2027].includes(TID)?[[challengeUrl(),'🎯 تحدي الترشيحات','الترتيب والمتصدرون']]:[]),...(PS?[[scope(`playstation.html?tid=${TID}&scope_tid=${TID}`),'🎮 '+(PS.title||'بطولة البلايستيشن'),PS.subtitle||'الفعالية المصاحبة']]:[]),[scope('documents.html?id='+TID),'النشرات','النشرات الرسمية'],[scope('videos.html?id='+TID),'الفيديوهات','كل فيديوهات البطولة'],
-  [scope('tournament-classic.html?id='+TID),'الأخبار والوسائط','مركز الأخبار والصور والملفات'],['#share','مشاركة البطولة','الرابط ورمز QR'],['#install','تثبيت التطبيق','على الشاشة الرئيسية للجوال']];
-  if(!window.TournamentScope?.isIsolated)items.push(['index.html','جميع البطولات','العودة إلى منصة البطولات']);
-  $('menuList').innerHTML=items.map(([h,b,s])=>{const view=!/[.#]/.test(h);return view?`<button type="button" data-go="${h}" data-close="menuModal"><b>${b}</b><small>${s}</small></button>`:h[0]==='#'?`<button type="button" data-act="${h.slice(1)}" data-close="menuModal"><b>${b}</b><small>${s}</small></button>`:`<a href="${esc(h)}"><b>${b}</b><small>${s}</small></a>`}).join('')}
+function drawMenu(){
+  /* V0.49.9 — قائمة «المزيد» مجمّعة في مربعات مضغوطة؛ كل بند يظهر لبطولته فقط كما كان */
+  const G=[
+   ['البطولة',[['teams','👥','الفرق واللاعبون',TEAM_LIST.length+' فريقًا'],['stats','📊','الإحصائيات','الهدافون والبطاقات'],['media','📺','البث والفيديوهات','البث وإعادة المباريات'],[scope('awards.html?id='+TID),'🏅','الجوائز','جوائز البطولة']]],
+   ['شارك',[...([EUROPE,M2027].includes(TID)?[[challengeUrl(),'🎯','تحدي الترشيحات','الترتيب والمتصدرون']]:[]),...(PS?[[scope(`playstation.html?tid=${TID}&scope_tid=${TID}`),'🎮',PS.title||'بطولة البلايستيشن',PS.subtitle||'الفعالية المصاحبة']]:[])]],
+   ['الأخبار والوثائق',[[scope('tournament-classic.html?id='+TID),'📰','الأخبار والوسائط','الأخبار والصور والملفات'],[scope('documents.html?id='+TID),'📄','النشرات','النشرات الرسمية'],...([M2026,M2027].includes(TID)?[[scope('champions.html?id='+TID),'🏆','سجل الأبطال','كل النسخ منذ 2012']]:[])]]];
+  const tile=([h,ic,b,s])=>{const inner=`<span class="mi">${ic}</span><span class="mt"><b>${esc(b)}</b><small>${esc(s)}</small></span>`;const view=!/[.#]/.test(h);return view?`<button type="button" class="mtile" data-go="${h}" data-close="menuModal">${inner}</button>`:`<a class="mtile" href="${esc(h)}">${inner}</a>`};
+  const foot=[['#share','🔗','مشاركة'],['#install','📲','تثبيت التطبيق'],...(!window.TournamentScope?.isIsolated?[['index.html','🏟','كل البطولات']]:[])];
+  $('menuList').innerHTML=G.filter(g=>g[1].length).map(([t,it])=>`<div class="mgrp"><h4>${t}</h4><div class="mgrid">${it.map(tile).join('')}</div></div>`).join('')+
+   `<div class="mfoot">${foot.map(([h,ic,b])=>h[0]==='#'?`<button type="button" data-act="${h.slice(1)}" data-close="menuModal">${ic} ${b}</button>`:`<a href="${esc(h)}">${ic} ${b}</a>`).join('')}</div>`}
 
 /* ---------- التنقل (كل قسم صفحة، والرجوع يعمل) ---------- */
 const views=['home','matches','predict','standings','stats','teams','team','media'];
