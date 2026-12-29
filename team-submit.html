@@ -146,7 +146,7 @@ async function buildForm(){
   document.getElementById('app').innerHTML=`
     <div class="hd">
       <h1>📋 إدخال بيانات ${TEAM.name_ar||TEAM.name}</h1>
-      <p>يمكنك التعديل أو إضافة لاعبين في أي وقت قبل بداية البطولة</p>${TEAM&&TEAM.tournament_id==='c983ee0c-4434-470d-b0a2-6e6efe1ad650'?'<p style="font-weight:800;color:#d4be8c">📋 حسب اللائحة: 13 لاعبًا كحد أقصى + إداري ومدرب</p>':''}
+      <p>يمكنك التعديل أو إضافة لاعبين في أي وقت قبل بداية البطولة</p>${TEAM&&TEAM.tournament_id==='c983ee0c-4434-470d-b0a2-6e6efe1ad650'?'<p style="font-weight:800;color:#d4be8c">📋 حسب اللائحة: 13 لاعبًا كحد أقصى + إداري ومدرب · آخر موعد للتسليم 14 يناير 2027</p>':''}
     </div>
 
     <div class="card">
@@ -182,7 +182,7 @@ async function buildForm(){
         <button type="button" class="fw-btn fw-word" onclick="document.getElementById('wordInput').click()"><b>📝 أرفع نموذج Word</b><small>معبّأ على الكمبيوتر</small></button>
         <button type="button" class="fw-btn fw-xl" onclick="document.getElementById('xlsxInput').click()"><b>📊 أرفع ملف إكسل</b><small>الأسماء والأرقام فقط</small></button>
       </div>
-      <div class="fw-links"><a href="team-roster-word-template-2027-v5.docx" download>⬇️ نموذج Word الفارغ</a> · <a href="#" onclick="downloadTemplate();return false">⬇️ نموذج الإكسل الفارغ</a></div>
+      <div class="fw-links"><a href="team-roster-word-template-2027-v6.docx" download>⬇️ نموذج Word الفارغ</a> · <a href="#" onclick="downloadTemplate();return false">⬇️ نموذج الإكسل الفارغ</a></div>
       <div class="fw-note">أي طريقة تختارها تملأ النموذج أدناه، فتراجعه وتكمل الناقص ثم تضغط «💾 حفظ البيانات». لا يظهر شيء قبل اعتماد اللجنة.</div>
     </div>
     <input type="file" id="wordInput" accept=".docx" style="display:none" onchange="importWord(this)">

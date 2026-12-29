@@ -438,7 +438,7 @@ let TID=null,TOURS=[];
 const open=(()=>{try{return JSON.parse(localStorage.getItem('admV2Open')||'null')}catch(_){return null}})()||{live:true};
 const withTid=href=>{const u=new URL(href,location.href);if(TID){u.searchParams.set('tid',TID)}return u.pathname.split('/').pop()+u.search};
 function drawGroups(){const q=($('q').value||'').trim();
- $('groups').innerHTML=GROUPS.map(g=>{const qq=q.split(/\s+/).filter(Boolean).map(norm);const tools=g.tools.filter(t=>{if(!qq.length)return true;const hay=norm(t[2]+' '+t[3]+' '+(KW[t[0]]||'')).replace(/ ال/g,' ');return qq.every(w=>hay.includes(w))});if(!tools.length)return '';
+ $('groups').innerHTML=GROUPS.map(g=>{const qq=q.split(/\s+/).filter(Boolean).map(norm);const M27=TID==='c983ee0c-4434-470d-b0a2-6e6efe1ad650';const tools=g.tools.filter(t=>!(M27&&t[0]==='groups-admin.html')).map(t=>M27&&t[0]==='stats-admin.html'?[t[0],t[1],t[2],'الهدافون والبطاقات والمباريات وترتيب مرحلة الدوري (Excel وWord وPDF)']:t).filter(t=>{if(!qq.length)return true;const hay=norm(t[2]+' '+t[3]+' '+(KW[t[0]]||'')).replace(/ ال/g,' ');return qq.every(w=>hay.includes(w))});if(!tools.length)return '';
   const isOpen=q?true:!!open[g.id];
   return `<div class="card grp${isOpen?' open':''}"><button type="button" data-g="${g.id}" aria-expanded="${isOpen}"><span class="gi" style="background:${g.color}">${svg(g.icon)}</span><span><b>${g.title}</b><small>${g.sub} · ${tools.length}</small></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
   <div class="tools">${tools.map(t=>`<a class="tool" href="${esc(withTid(t[0]))}"${t[0]==='index.html'?' target="_blank" rel="noopener"':''}><span class="ti">${svg(t[1])}</span><span><b>${esc(t[2])}</b><small>${esc(t[3])}</small></span><span class="arr">‹</span></a>`).join('')}</div></div>`}).join('')||'<div class="card empty">لا توجد أداة بهذا الاسم</div>'}
@@ -483,7 +483,7 @@ async function loadInner(){
   const link=`match-admin.html?match=${m.id}&tournament=${TID}&tid=${TID}`;
   const sc=(lv||dn)?`<span class="sc num">${m.home_score??0} - ${m.away_score??0}</span>`:'<span class="sc">×</span>';
   return `<div class="mrow"><div class="mt ${lv?'live':''}">${lv?'مباشر':dn?'انتهت':esc(t12(m.match_time))}<small>${lv||dn?'':ampm(m.match_time)}${m.match_no?(lv||dn?'':' · ')+'م'+m.match_no:''}</small></div>
-   <div class="teams">${esc(tname(m.ht,m.home_slot))}${sc}${esc(tname(m.at,m.away_slot))}<small>${esc(RL[m.round_name]||m.round_name||'')}${m.group_code&&m.round_name==='group'?' '+esc(m.group_code):''}</small></div>
+   <div class="teams">${esc(tname(m.ht,m.home_slot))}${sc}${esc(tname(m.at,m.away_slot))}<small>${esc(m.round_name==='group'&&TID==='c983ee0c-4434-470d-b0a2-6e6efe1ad650'?'مرحلة الدوري':(RL[m.round_name]||m.round_name||''))}${m.group_code&&m.round_name==='group'?' '+esc(m.group_code):''}</small></div>
    <div class="act">${dn?`<a class="ghost" href="match-report.html?id=${m.id}" target="_blank" rel="noopener">التقرير</a>`:''}<a class="go ${lv?'live':''}" href="${link}">${lv?'أدر الآن':dn?'تعديل':'افتح'}</a></div></div>`}).join(''):'<div class="empty">لا توجد مباريات قادمة في هذه البطولة</div>';
  // تنبيهات
  const goalsBy={};(ev.data||[]).forEach(e=>{goalsBy[e.match_id]=(goalsBy[e.match_id]||0)+1});
