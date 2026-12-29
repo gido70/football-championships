@@ -5,6 +5,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="auth-guard.js"></script>
+<script src="assets/identity/mz27-report.js?v=54.2"></script>
 <script src="public-date.js?v=20260910-1"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="emergency-excel.js?v=49.0"></script>
@@ -2127,7 +2128,7 @@ function printReportAsPDF(pageTitle,bodyHtml,headerHtml){
       .report-data-table thead{display:table-header-group}.report-empty{color:#7a8493;background:#f6f7f9;padding:2mm 3mm;margin:0 0 3mm}
       .report-footnote{text-align:center;color:#7b8492;font-size:8.5px;border-top:1px solid #d7dde6;padding-top:2mm;margin-top:4mm}
       @media print{html,body{background:#fff}body{padding:0}.no-print{display:none!important}.report-page{margin:0}}
-    </style></head><body dir="rtl">
+    </style>${window.MZ27Report?.is(cur?.tournament_id)?MZ27Report.head():''}</head><body dir="rtl">
     <div style="position:fixed;top:0;right:0;left:0;background:#0d1117;padding:10px;text-align:center;z-index:999" class="no-print"><button onclick="window.close()" style="background:#c9302c;color:#fff;border:none;padding:10px 24px;border-radius:8px;font-weight:800;font-size:14px;cursor:pointer">✕ إغلاق والعودة</button></div>
     ${bodyHtml.includes('report-page')?bodyHtml:`<section class="report-page">${headerHtml||''}${pageTitle?`<h1>${escR(pageTitle)}</h1>`:''}${bodyHtml}</section>`}
     <script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script>
@@ -2143,6 +2144,7 @@ async function fetchReportData(){
   REPORT_PRIMARY=tour?.report_color||'#1a5c3a';
   REPORT_ACCENT='#c9a84c';
   REPORT_FONT=(tour?.report_font||'Tajawal').replace(/[^\p{L}\p{N}\s,_-]/gu,'').trim()||'Tajawal';
+  if(window.MZ27Report?.is(cur.tournament_id))REPORT_PRIMARY=MZ27Report.primary; /* V0.54.2: هوية 2027 */
   const {data:events}=await sb.from('match_events').select('event_type,minute').eq('match_id',cur.id).eq('event_type','goal').order('minute');
   const hName=cur.ht?.name_ar||cur.ht?.name||hTeam?.name_ar||hTeam?.name||'الفريق الأول';
   const aName=cur.at?.name_ar||cur.at?.name||aTeam?.name_ar||aTeam?.name||'الفريق الثاني';
@@ -2160,6 +2162,7 @@ async function fetchReportData(){
 }
 
 function reportLetterhead(tour,tourName){
+  if(window.MZ27Report?.is(cur?.tournament_id))return MZ27Report.letterhead(); /* V0.54.2 */
   const showLogos=tour?.report_show_logos!==false;
   let c1=showLogos&&tour?.show_committee_logo!==false?tour?.committee_logo_url:null;
   let c2=showLogos&&tour?.show_cup_logo!==false?(tour?.cup_logo_url||tour?.logo_url):null;
@@ -2283,7 +2286,7 @@ async function printFullMatchReport(mode='docx'){
   const {data:shootout}=await sb.from('match_penalty_shootout').select('team_id,player_id,shot_order,result').eq('match_id',cur.id).order('shot_order');
   const {data:motmP}=cur.player_of_match_id?await sb.from('players').select('name,full_name_ar,number,team_id,jersey_photo_url,injury_note').eq('id',cur.player_of_match_id).single():{data:null};
 
-  const rl={group:'دور المجموعات',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مركز ثالث',final:'النهائي'};
+  const rl={group:(window.MZ27Report?.is(cur.tournament_id)?'مرحلة الدوري':'دور المجموعات'),quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مركز ثالث',final:'النهائي'};
   const teamOf=e=>e.team_id===cur.home_team_id?hName:(e.team_id===cur.away_team_id?aName:'—');
   const playerIds=[...new Set([...(allEvents||[]).flatMap(e=>[e.player_id,e.related_player_id]),...(missedPens||[]).map(e=>e.player_id),...(shootout||[]).map(e=>e.player_id),cur.player_of_match_id].filter(Boolean))];
   const {data:reportPlayers}=playerIds.length?await sb.from('players').select('id,name,full_name_ar,number,team_id,jersey_photo_url,injury_note').in('id',playerIds):{data:[]};

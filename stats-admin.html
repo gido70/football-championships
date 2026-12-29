@@ -5,6 +5,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="auth-guard.js"></script>
+<script src="assets/identity/mz27-report.js?v=54.2"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#071426">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -340,6 +341,7 @@ async function updateReportColor(){
   const {data:t}=await sb.from('tournaments').select('report_color,report_font').eq('id',TID).single();
   REPORT_PRIMARY=t?.report_color||'#1a5c3a';
   REPORT_FONT=t?.report_font||'Tajawal';
+  if(window.MZ27Report?.is(TID))REPORT_PRIMARY=MZ27Report.primary; /* V0.54.2 */
 }
 function escW2(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));}
 function wTable2(title,headers,rows){
@@ -471,7 +473,7 @@ function printReportAsPDF(pageTitle,bodyHtml,headerHtml){
     +'th{background:'+REPORT_PRIMARY+';color:#fff}'
     +'img{max-width:100%}'
     +'@media print{ body{padding:0} .no-print{display:none !important} }'
-    +'</style></head><body dir="rtl">'
+    +'</style>'+(window.MZ27Report?.is(TID)?MZ27Report.head():'')+'</head><body dir="rtl">'
     +'<div style="position:fixed;top:0;right:0;left:0;background:#0d1117;padding:10px;text-align:center;z-index:999" class="no-print"><button onclick="window.close()" style="background:#c9302c;color:#fff;border:none;padding:10px 24px;border-radius:8px;font-weight:800;font-size:14px;cursor:pointer">✕ إغلاق والعودة</button></div>'
     +'<div style="height:50px"></div>'
     +(headerHtml||'')
@@ -492,6 +494,7 @@ async function runAsPDF(fn){
 window.runAsPDF=runAsPDF;
 async function buildLetterheadHtml(){
   if(!TID)return '';
+  if(window.MZ27Report?.is(TID))return MZ27Report.letterhead(); /* V0.54.2 */
   const {data:tour}=await sb.from('tournaments').select('report_header_image_url,committee_logo_url,cup_logo_url,logo_url,show_committee_logo,show_cup_logo').eq('id',TID).single();
   if(!tour)return '';
   if(tour.report_header_image_url){
@@ -789,7 +792,7 @@ async function exportMotmByMatch(){
   const ids=matches.map(m=>m.player_of_match_id).filter(Boolean);
   const {data:players}=ids.length?await sb.from('players').select('id,name,full_name_ar,number,team_id').in('id',[...new Set(ids)]):{data:[]};
   const pMap={};(players||[]).forEach(p=>pMap[p.id]=p);
-  const rl={group:'دور المجموعات',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مركز ثالث',final:'النهائي'};
+  const rl={group:(window.MZ27Report?.is(TID)?'مرحلة الدوري':'دور المجموعات'),quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مركز ثالث',final:'النهائي'};
   const rows=matches.map(m=>{
     const p=pMap[m.player_of_match_id];
     return{
@@ -808,7 +811,7 @@ async function exportMotmByMatchWord(){
   const ids=matches.map(m=>m.player_of_match_id).filter(Boolean);
   const {data:players}=ids.length?await sb.from('players').select('id,name,full_name_ar,number,team_id').in('id',[...new Set(ids)]):{data:[]};
   const pMap={};(players||[]).forEach(p=>pMap[p.id]=p);
-  const rl={group:'دور المجموعات',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مركز ثالث',final:'النهائي'};
+  const rl={group:(window.MZ27Report?.is(TID)?'مرحلة الدوري':'دور المجموعات'),quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مركز ثالث',final:'النهائي'};
   const headers=['رقم المباراة','الجولة','الفريق الأول','النتيجة','الفريق الثاني','رجل المباراة'];
   const rows=matches.map(m=>{
     const p=pMap[m.player_of_match_id];
@@ -821,12 +824,12 @@ async function exportMotmByMatchWord(){
 async function exportMatches(){
   setMsg('⏳ جاري التجهيز...');
   const matches=await getMatches();
-  const rl={group:'دور المجموعات',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مركز ثالث',final:'النهائي'};
+  const rl={group:(window.MZ27Report?.is(TID)?'مرحلة الدوري':'دور المجموعات'),quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مركز ثالث',final:'النهائي'};
   const rows=matches.map(m=>({
     'رقم المباراة':m.match_no,الجولة:rl[m.round_name]||m.round_name,المجموعة:m.group_code||'',
     التاريخ:m.match_date||'',الوقت:String(m.match_time||'').slice(0,5),
     'الفريق الأول':teamName[m.home_team_id]||'',النتيجة:(m.home_score??'')+' - '+(m.away_score??''),'الفريق الثاني':teamName[m.away_team_id]||'',
-    الملعب:m.venue_name||'',الحكم1:m.referee_1||'',الحكم2:m.referee_2||'',المعلق:m.commentator||'',الحالة:m.status||''
+    الملعب:m.venue_name||'',الحكم1:m.referee_1||'',الحكم2:m.referee_2||'',المعلق:m.commentator||'',الحالة:(window.MZ27Report?.is(TID)?MZ27Report.status(m.status):(m.status||''))
   }));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheetFromRows(rows,['رقم المباراة','الجولة','المجموعة','التاريخ','الوقت','الفريق الأول','النتيجة','الفريق الثاني','الملعب','الحكم1','الحكم2','المعلق','الحالة']),'المباريات');
   dl(wb,'جدول مباريات '+TNAME+'.xlsx');
@@ -835,9 +838,9 @@ async function exportMatches(){
 async function exportMatchesWord(){
   setMsg('⏳ جاري التجهيز...');
   const matches=await getMatches();
-  const rl={group:'دور المجموعات',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مركز ثالث',final:'النهائي'};
+  const rl={group:(window.MZ27Report?.is(TID)?'مرحلة الدوري':'دور المجموعات'),quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مركز ثالث',final:'النهائي'};
   const headers=['رقم المباراة','الجولة','التاريخ','الوقت','الفريق الأول','النتيجة','الفريق الثاني','الملعب','الحالة'];
-  const rows=matches.map(m=>[m.match_no,rl[m.round_name]||m.round_name,m.match_date||'—',(m.match_time?String(m.match_time).slice(0,5):'—'),teamName[m.home_team_id]||'',(m.home_score??'')+' - '+(m.away_score??''),teamName[m.away_team_id]||'',m.venue_name||'',m.status||'']);
+  const rows=matches.map(m=>[m.match_no,rl[m.round_name]||m.round_name,m.match_date||'—',(m.match_time?String(m.match_time).slice(0,5):'—'),teamName[m.home_team_id]||'',(m.home_score??'')+' - '+(m.away_score??''),teamName[m.away_team_id]||'',m.venue_name||'',(window.MZ27Report?.is(TID)?MZ27Report.status(m.status):(m.status||''))]);
   await downloadWordSingle('جدول مباريات '+TNAME+'.doc','جدول المباريات — '+TNAME,[{title:'📅 جدول المباريات والنتائج',headers,rows}]);
   setMsg('✅ تم التحميل','ok');
 }
@@ -913,12 +916,12 @@ async function exportFullReport(){
   });
   XLSX.utils.book_append_sheet(wb,sheetFromRows(motmByMatch,['رقم المباراة','الفريق الأول','النتيجة','الفريق الثاني','رجل المباراة']),'أفضل لاعب لكل مباراة');
 
-  const rl={group:'دور المجموعات',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مركز ثالث',final:'النهائي'};
+  const rl={group:(window.MZ27Report?.is(TID)?'مرحلة الدوري':'دور المجموعات'),quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مركز ثالث',final:'النهائي'};
   const matchRows=matches.map(m=>({
     'رقم المباراة':m.match_no,الجولة:rl[m.round_name]||m.round_name,المجموعة:m.group_code||'',
     التاريخ:m.match_date||'',الوقت:String(m.match_time||'').slice(0,5),
     'الفريق الأول':teamName[m.home_team_id]||'',النتيجة:(m.home_score??'')+' - '+(m.away_score??''),'الفريق الثاني':teamName[m.away_team_id]||'',
-    الملعب:m.venue_name||'',الحكم1:m.referee_1||'',الحكم2:m.referee_2||'',المعلق:m.commentator||'',الحالة:m.status||''
+    الملعب:m.venue_name||'',الحكم1:m.referee_1||'',الحكم2:m.referee_2||'',المعلق:m.commentator||'',الحالة:(window.MZ27Report?.is(TID)?MZ27Report.status(m.status):(m.status||''))
   }));
   XLSX.utils.book_append_sheet(wb,sheetFromRows(matchRows,['رقم المباراة','الجولة','المجموعة','التاريخ','الوقت','الفريق الأول','النتيجة','الفريق الثاني','الملعب','الحكم1','الحكم2','المعلق','الحالة']),'جدول المباريات');
 
@@ -967,7 +970,7 @@ async function exportFullReportWord(){
 
   const injuries=(allPlayersFull||[]).filter(p=>p.is_injured);
 
-  const rl={group:'دور المجموعات',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مركز ثالث',final:'النهائي'};
+  const rl={group:(window.MZ27Report?.is(TID)?'مرحلة الدوري':'دور المجموعات'),quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مركز ثالث',final:'النهائي'};
 
   let body='';
   body+=wTable('⚽ الهدافون',['الترتيب','اللاعب','الرقم','الفريق','الأهداف'],scorers.map((p,i)=>[i+1,p.name,p.number,p.team,p.count]));
@@ -981,7 +984,7 @@ async function exportFullReportWord(){
   body+=wTable('🌍 الجنسيات المشاركة',['الجنسية','عدد اللاعبين'],Object.entries(natCounts).sort((a,b)=>b[1]-a[1]).map(([n,c])=>[n,c]));
   body+=wTable('🩹 الإصابات',['الاسم','الفريق','التفاصيل'],injuries.map(p=>[p.full_name_ar||p.name||'—',p.teams?.name_ar||p.teams?.name||'—',p.injury_note||'—']));
   body+=wTable('👥 كل اللاعبين المسجَّلين',['الاسم','الفريق','الرقم','الجنسية','حارس مرمى'],(allPlayersFull||[]).map(p=>[p.full_name_ar||p.name||'—',p.teams?.name_ar||p.teams?.name||'—',p.number??'',p.nationality||'—',p.is_goalkeeper?'نعم':'لا']));
-  body+=wTable('📅 جدول المباريات والنتائج',['رقم المباراة','الجولة','الفريق الأول','النتيجة','الفريق الثاني','الحالة'],matches.map(m=>[m.match_no,rl[m.round_name]||m.round_name,teamName[m.home_team_id]||'',(m.home_score??'')+' - '+(m.away_score??''),teamName[m.away_team_id]||'',m.status||'']));
+  body+=wTable('📅 جدول المباريات والنتائج',['رقم المباراة','الجولة','الفريق الأول','النتيجة','الفريق الثاني','الحالة'],matches.map(m=>[m.match_no,rl[m.round_name]||m.round_name,teamName[m.home_team_id]||'',(m.home_score??'')+' - '+(m.away_score??''),teamName[m.away_team_id]||'',(window.MZ27Report?.is(TID)?MZ27Report.status(m.status):(m.status||''))]));
 
   const header=await buildLetterheadHtml();
   if(CURRENT_EXPORT_MODE==='pdf'){
@@ -1088,27 +1091,28 @@ async function printOfficialStandings(){
   const {data:tour}=await sb.from('tournaments').select('name,committee_logo_url,cup_logo_url,logo_url,report_color,report_header_image_url,show_committee_logo,show_cup_logo').eq('id',TID).single();
   const tourName=tour?.name_ar||tour?.name||TNAME;
   const c1=tour?.show_committee_logo!==false?tour?.committee_logo_url:null, c2=tour?.show_cup_logo!==false?(tour?.cup_logo_url||tour?.logo_url):null;
-  const themeColor=tour?.report_color||'#1a5c3a';
-  const accentColor='#c9e4b0';
+  const M27R=window.MZ27Report?.is(TID);
+  const themeColor=M27R?MZ27Report.primary:(tour?.report_color||'#1a5c3a');
+  const accentColor=M27R?'#fbf3dc':'#c9e4b0';
 
   const selectedGroup=document.getElementById('standingsGroupSel')?.value||'__all__';
   const groupEntries=Object.entries(groups).filter(([g])=>selectedGroup==='__all__'||g===selectedGroup);
   if(!groupEntries.length){setMsg('⚠️ لا توجد بيانات مجموعات بعد','warn');return;}
 
   const groupTable=(g,list)=>`<section class="group-report-card">
-    <div style="background:${accentColor};padding:7px 14px;font-weight:900;text-align:center;font-size:14px;margin-bottom:0;color:#0d1117">المجموعة (${escS(g)}) — المتصدر: ${escS(list[0]?.name||'—')}</div>
+    <div style="background:${accentColor};padding:7px 14px;font-weight:900;text-align:center;font-size:14px;margin-bottom:0;color:#0d1117">${window.MZ27Report?.is(TID)?escS(g):'المجموعة ('+escS(g)+')'} — المتصدر: ${escS(list[0]?.name||'—')}</div>
     <table border="1" style="width:100%;border-collapse:collapse;margin-bottom:18px;font-size:12.5px;background:#fff" dir="rtl">
       <tr style="background:${themeColor};color:#fff">
-        <th style="padding:7px">النقاط</th><th style="padding:7px">الفارق</th><th style="padding:7px">عليه</th><th style="padding:7px">له</th><th style="padding:7px">الخسارة</th><th style="padding:7px">التعادل</th><th style="padding:7px">الفوز</th><th style="padding:7px">لعب</th><th style="padding:7px">اسم الفريق</th>
+        <th style="padding:7px">النقاط</th><th style="padding:7px">الفارق</th><th style="padding:7px">عليه</th><th style="padding:7px">له</th><th style="padding:7px">الخسارة</th><th style="padding:7px">${window.MZ27Report?.is(TID)?'مباريات الترجيح':'التعادل'}</th><th style="padding:7px">الفوز</th><th style="padding:7px">لعب</th><th style="padding:7px">اسم الفريق</th>
       </tr>
       ${list.map((t,i)=>{
-        const pts=t.w*3+t.d, gd=t.gf-t.ga;
+        const pts=(t.pts!=null?t.pts:t.w*3+t.d), gd=t.gf-t.ga; /* V0.54.2: 2027 نقاط اللائحة من الدالة */
         const teamColor=(teams.find(x=>x.id===t.id)?.primary_color)||themeColor;
         return `<tr style="background:${i===0?'#f3f8ee':i%2?'#fafafa':'#fff'};color:#111"><td style="padding:7px;text-align:center;font-weight:900">${pts}</td><td style="padding:7px;text-align:center">${gd}</td><td style="padding:7px;text-align:center">${t.ga}</td><td style="padding:7px;text-align:center">${t.gf}</td><td style="padding:7px;text-align:center">${t.l}</td><td style="padding:7px;text-align:center">${t.d}</td><td style="padding:7px;text-align:center">${t.w}</td><td style="padding:7px;text-align:center">${t.p}</td><td style="padding:7px;text-align:right;font-weight:800;border-right:5px solid ${teamColor}">${i===0?'🏆 ':''}${escS(t.name)}</td></tr>`;
       }).join('')}
     </table></section>`;
 
-  const header=tour?.report_header_image_url
+  let header=tour?.report_header_image_url
     ? `<div style="width:100%;height:70px;overflow:hidden;margin-bottom:0;border-bottom:4px solid #c9a84c"><img src="${tour.report_header_image_url}" style="width:100%;height:100%;object-fit:cover;display:block"></div>
        <div style="background:${themeColor};color:#fff;text-align:center;font-weight:900;font-size:16px;padding:10px;margin-bottom:0">جدول المجموعات</div>`
     : `<table style="width:100%;border:none;margin-bottom:0"><tr>
@@ -1118,6 +1122,7 @@ async function printOfficialStandings(){
   </tr></table>
   <div style="background:${themeColor};color:#fff;text-align:center;font-weight:900;font-size:16px;padding:10px;margin-bottom:0">جدول المجموعات</div>`;
 
+  if(M27R)header=MZ27Report.letterhead()+`<div style="background:${themeColor};color:#fff;text-align:center;font-weight:700;font-size:17px;padding:8px">الترتيب الرسمي — مرحلة الدوري</div>`; /* V0.54.2 */
   const allGroups=selectedGroup==='__all__',multiGroup=allGroups&&groupEntries.length>1;
   const printCss=`<style>@page{size:A4 ${multiGroup?'landscape':'portrait'};margin:8mm}.groups-report{display:${multiGroup?'grid':'block'};grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:${multiGroup?'none':'780px'};margin:0 auto}.group-report-card{break-inside:avoid;page-break-inside:avoid}.group-report-card table{margin-bottom:0!important}.group-report-card th,.group-report-card td{padding:${multiGroup?'5px':'7px'}!important;font-size:${multiGroup?'10px':'12.5px'}!important;border-color:#aab3bd!important}</style>`;
   const body=printCss+`<div class="groups-report">${groupEntries.map(([g,list])=>groupTable(g,list)).join('')}</div>`;
