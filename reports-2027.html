@@ -28,34 +28,35 @@ html,body{margin:0;background:#e9eef3;color:var(--ink)}
 #note{flex:1 1 100%}
 /* الورقة */
 .sheet{width:210mm;min-height:297mm;margin:16px auto 40px;background:#fff;box-shadow:0 6px 28px rgba(16,40,70,.18);padding:0 0 16mm;position:relative}
-.lh{background:linear-gradient(120deg,#183a56 0%,#234b66 55%,#28658d 100%);color:#fff;padding:9mm 12mm 7mm;display:grid;grid-template-columns:26mm 1fr 26mm;align-items:center;border-bottom:3px solid var(--gold);-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.lh img{width:24mm;height:30mm;object-fit:contain}
+.lh{background:linear-gradient(120deg,#183a56 0%,#234b66 55%,#28658d 100%);color:#fff;padding:5mm 12mm 4mm;display:grid;grid-template-columns:24mm 1fr 24mm;align-items:center;border-bottom:3px solid var(--gold);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.lh img{width:21mm;height:25mm;object-fit:contain}
 .lh .t{text-align:center}
 .lh .t b{display:block;font-size:25pt;color:var(--gold2);line-height:1.25;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000}
 .lh .t span{display:block;font-size:15pt;font-weight:700;margin-top:1mm}
 .lh .t small{display:block;font-size:12pt;color:var(--gold2);font-weight:700;margin-top:1mm}
 .lh .side{font-size:10.5pt;text-align:left;line-height:1.6;opacity:.95}
-.doc{padding:7mm 12mm 0}
+.doc{padding:5mm 12mm 0}
 .title{text-align:center;margin:0 0 2mm;font-size:21pt;color:var(--navy);font-weight:700}
-.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4mm;font-size:11.5pt;color:#40536a;border-bottom:1.5px solid var(--gold);padding-bottom:2.5mm;margin-bottom:5mm}
-h2{font-size:15.5pt;color:var(--navy);margin:6mm 0 2.5mm;padding-right:3mm;border-right:4px solid var(--gold)}
-table{width:100%;border-collapse:collapse;font-size:12.5pt;margin-bottom:4mm;page-break-inside:auto}
-th{background:var(--navy);color:#fff;font-weight:700;padding:2.2mm 2mm;border:1px solid #0f2a40;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-td{padding:1.9mm 2mm;border:1px solid var(--line);text-align:center}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4mm;font-size:11.5pt;color:#40536a;border-bottom:1.5px solid var(--gold);padding-bottom:2mm;margin-bottom:3.5mm}
+h2{break-after:avoid;page-break-after:avoid;font-size:14.5pt;color:var(--navy);margin:4mm 0 1.8mm;padding-right:3mm;border-right:4px solid var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:12pt;margin-bottom:3mm;page-break-inside:auto}
+th{background:var(--navy);color:#fff;font-weight:700;padding:1.8mm 2mm;border:1px solid #0f2a40;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+td{padding:1.4mm 2mm;border:1px solid var(--line);text-align:center}
 tr:nth-child(even) td{background:var(--soft);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 tr{page-break-inside:avoid}
 td.r{text-align:right}
 tr.q td{background:#fbf3dc!important}
+.compact table{font-size:11pt}.compact td{padding:.6mm 1.5mm}.compact th{padding:1.6mm 1.2mm;font-size:11pt}
 .legend{font-size:11pt;color:#53657a;margin:-1mm 0 4mm}
 .legend i{display:inline-block;width:10px;height:10px;background:#fbf3dc;border:1px solid var(--gold);margin-left:5px;vertical-align:middle}
-.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6mm;border:1.5px solid var(--line);border-radius:4mm;padding:5mm;margin:2mm 0 4mm;background:linear-gradient(180deg,#fff,#f6f9fc)}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6mm;border:1.5px solid var(--line);border-radius:4mm;padding:3.5mm 5mm;margin:1mm 0 3mm;background:linear-gradient(180deg,#fff,#f6f9fc)}
 .score .tm{text-align:center;font-size:17pt;font-weight:700;color:var(--navy)}
-.score .tm .lg{width:17mm;height:17mm;margin:0 auto 2mm;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--navy);color:#fff;font-size:14pt;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.score .tm .lg{width:14mm;height:14mm;margin:0 auto 2mm;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--navy);color:#fff;font-size:14pt;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .score .tm .lg img{width:100%;height:100%;object-fit:contain;background:#fff}
-.score .res{font-size:34pt;font-weight:700;color:var(--ink);white-space:nowrap}
+.score .res{font-size:30pt;font-weight:700;color:var(--ink);white-space:nowrap}
 .sc{display:inline-flex;direction:rtl;gap:.35em;align-items:center;white-space:nowrap}.sc i{font-style:normal;opacity:.6}
 .pens{text-align:center;font-size:13pt;font-weight:700;color:#8a6a12;margin:-2mm 0 4mm}
-.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:2mm 6mm;font-size:12.5pt;margin-bottom:3mm}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:.5mm 6mm;font-size:12pt;margin-bottom:2mm}
 .kv div{border-bottom:1px dotted var(--line);padding:1mm 0}
 .kv b{color:var(--navy)}
 .mblock{border:1px solid var(--line);border-radius:3mm;padding:3mm 4mm;margin-bottom:4mm;page-break-inside:avoid}
@@ -67,17 +68,16 @@ tr.q td{background:#fbf3dc!important}
 .mblock .dt .a{text-align:left}
 .empty{text-align:center;color:#7a8a9b;padding:6mm;font-size:13pt}
 .note{border:1.5px solid var(--gold);background:#fffaf0;border-radius:3mm;padding:3mm 4mm;font-size:13pt;margin:5mm 0;white-space:pre-wrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sign{margin-top:9mm;display:flex;justify-content:flex-start}
+.sign{break-inside:avoid;margin-top:4mm;display:flex;justify-content:flex-start}
 .sign div{text-align:center;font-size:13pt;color:var(--navy);font-weight:700;min-width:62mm;border-top:1px solid var(--navy);padding-top:2mm}
 .foot{position:absolute;bottom:6mm;left:12mm;right:12mm;display:flex;justify-content:space-between;font-size:10pt;color:#5d6f83;border-top:1px solid var(--line);padding-top:2mm}
-@page{size:A4;margin:10mm 0 14mm}
-@page{@bottom-center{content:"صفحة " counter(page) " من " counter(pages);font-family:"Amiri",serif;font-size:10pt;color:#5d6f83}}
+@page{size:A4;margin:10mm 0 13mm;@bottom-right{content:"صادر عن اللجنة المنظمة — بطولة كأس منصور بن زايد لكرة القدم 2027";font-family:"Amiri",serif;font-size:9.5pt;color:#5d6f83;padding-right:12mm}@bottom-left{content:"صفحة " counter(page) " من " counter(pages);font-family:"Amiri",serif;font-size:9.5pt;color:#5d6f83;padding-left:12mm}}
+@page:first{margin-top:0}
 @media print{
   html,body{background:#fff}
   .bar{display:none!important}
   .sheet{margin:0;box-shadow:none;width:auto;min-height:0;padding-bottom:0}
-  .lh{margin-top:-10mm}
-  .foot{position:fixed;bottom:-9mm}
+  .foot{display:none}
 }
 @media screen and (max-width:820px){
   .sheet{width:100%;min-height:0;margin:8px 0 30px;zoom:.5}
@@ -164,7 +164,7 @@ function fillPickers(){
 function shell(title,sub,body){
   const note=$('note').value.trim();
   return `<header class="lh"><img src="assets/brand/mz27-cup-gold.png" alt="">
-    <div class="t"><b>بطولة كأس منصور بن زايد</b><span>لكرة القدم — النسخة 2027</span><small>${esc(title)}</small></div>
+    <div class="t"><b>بطولة كأس منصور بن زايد</b><span>لكرة القدم — النسخة 2027</span></div>
     <div class="side">الأرشيف الرسمي<br>للبطولة</div></header>
   <div class="doc"><h1 class="title">${esc(title)}</h1>
   <div class="meta"><span>${sub||''}</span><span>تاريخ الإصدار: ${esc(issued())}</span></div>
@@ -185,13 +185,13 @@ function rMatch(){
   const pom=m.player_of_match_id?D.players[m.player_of_match_id]:null;
   let body=`<div class="kv"><div><b>المرحلة:</b> ${esc(roundName(m))}</div><div><b>رقم المباراة:</b> ${m.match_no??'—'}</div>
     <div><b>التاريخ:</b> ${esc(fmtDate(m.match_date))}</div><div><b>الوقت:</b> ${fmtTime(m.match_time)}</div>
-    <div><b>الملعب:</b> ${esc(m.venue_name||m.venue||'—')}</div><div><b>الحالة:</b> ${esc(STATUS[m.status]||m.status||'—')}</div></div>
+    <div><b>الملعب:</b> ${esc(m.venue_name||m.venue||'—')}</div><div><b>الحالة:</b> ${esc(STATUS[m.status]||m.status||'—')}</div>
+    <div><b>الحكم الأول:</b> ${esc(m.referee_1||'—')}</div><div><b>الحكم الثاني:</b> ${esc(m.referee_2||'—')}</div></div>
   <div class="score"><div class="tm"><div class="lg">${logo(h)}</div>${esc(tName(h))}</div><div class="res">${done(m)||m.status==='live'?sc(m.home_score,m.away_score):'—'}</div><div class="tm"><div class="lg">${logo(a)}</div>${esc(tName(a))}</div></div>
   ${pensLine(m)?`<div class="pens">${pensLine(m)}</div>`:''}
   <h2>⚽ الأهداف</h2>${table(['الدقيقة','اللاعب','الرقم','الفريق'],goals.map(e=>({c:[min(e),esc(pName(e))+(isOwn(e)?' (هدف عكسي)':''),pNum(e),esc(tName(e.team_id))]})),[0,'r',0,0])}
   <h2>🟨🟥 البطاقات</h2>${table(['الدقيقة','اللاعب','الرقم','الفريق','البطاقة'],cards.map(e=>({c:[min(e),esc(pName(e)),pNum(e),esc(tName(e.team_id)),e.event_type==='red_card'?'🟥 حمراء':'🟨 صفراء']})),[0,'r',0,0,0])}
-  <h2>⭐ نجم المباراة</h2><div class="kv" style="grid-template-columns:1fr"><div>${pom?`<b>${esc(pom.full_name_ar||pom.name)}</b>${pom.number!=null?' — رقم '+pom.number:''} — ${esc(tName(pom.team_id))}`:'لم يُحدَّد'}</div></div>
-  <h2>👨‍⚖️ طاقم التحكيم</h2><div class="kv"><div><b>الحكم الأول:</b> ${esc(m.referee_1||'—')}</div><div><b>الحكم الثاني:</b> ${esc(m.referee_2||'—')}</div></div>`;
+  <h2>⭐ نجم المباراة</h2><div class="kv" style="grid-template-columns:1fr"><div>${pom?`<b>${esc(pom.full_name_ar||pom.name)}</b>${pom.number!=null?' — رقم '+pom.number:''} — ${esc(tName(pom.team_id))}`:'لم يُحدَّد'}</div></div>`;
   return shell('تقرير مباراة',`${esc(tName(h))} × ${esc(tName(a))} — ${esc(roundName(m))}`,body);
 }
 function teamLine(mid,tid,type){return evOf(mid,type).filter(e=>e.team_id===tid).map(e=>`${esc(pName(e))} ${min(e)}`).join('، ')}
@@ -207,9 +207,9 @@ function rDay(){
   return shell('نتائج مباريات اليوم',`${esc(fmtDate(d))} — ${list.length} مباريات — ${g} أهداف`,body);
 }
 function rStandings(){
-  const rows=D.standings.map(r=>({cls:r.pos<=8?'q':'',c:[r.pos,esc(tName(r.team_id)),r.played,r.w,r.pw,r.pl,r.l,r.gf,r.ga,(r.gd>0?'+':'')+r.gd,`<b>${r.pts}</b>`]}));
+  const rows=D.standings.map(r=>({cls:r.pos<=8?'q':'',c:[r.pos,esc(tName(r.team_id)),r.played,r.w,r.pw,r.pl,r.l,r.gf,r.ga,`<span dir="ltr">${(r.gd>0?'+':'')+r.gd}</span>`,`<b>${r.pts}</b>`]}));
   const body=`<div class="legend"><i></i>المراكز الثمانية الأولى: المتأهلون إلى ربع النهائي. تُحتسب النقاط ومعايير التساوي وفق لائحة البطولة.</div>
-  ${table(['المركز','الفريق','لعب','فوز','فوز بالترجيح','خسارة بالترجيح','خسارة','له','عليه','الفارق','النقاط'],rows,[0,'r'])}`;
+  <div class="compact">${table(['المركز','الفريق','لعب','فوز','فوز بالترجيح','خسارة بالترجيح','خسارة','له','عليه','الفارق','النقاط'],rows,[0,'r'])}</div>`;
   const played=D.matches.filter(m=>rk(m)==='league'||m.round_name==='group').filter(done).length,total=D.matches.filter(m=>rk(m)==='league'||m.round_name==='group').length;
   return shell('الترتيب الرسمي — مرحلة الدوري',`المباريات المنتهية: ${played} من ${total}`,body);
 }
