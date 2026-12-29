@@ -77,7 +77,13 @@ LOGMAX = 2000           # آخر سطر يمكن استخدامه في سجل ا
 LOG = "'الأهداف والبطاقات'"
 MAT = "'المباريات'"
 PLY = "'اللاعبون'"
-SEL = "'إدارة مباراة'!$C$4"
+
+# مباريات تُجهَّز لها أوراق إدارة كاملة (أقرب 3 أيام مباريات لم تُلعب وفريقاها معروفان)
+_pending = [m for m in matches if not done(m) and m.get('home_team_id') and m.get('away_team_id')]
+_days = sorted({m.get('match_date') for m in _pending if m.get('match_date')})[:3]
+EMG = [m for m in _pending if m.get('match_date') in _days]
+EMG_SHEET = {m['id']: f"مباراة {m.get('match_no')}" for m in EMG}
+qn = lambda name: "'" + name + "'"
 
 wb = Workbook()
 TITLE = 'بطولة كأس منصور بن زايد لكرة القدم 2027'
@@ -131,10 +137,10 @@ info = [
     ('البطاقات', f"{sum(1 for e in events if e['event_type'] == 'yellow_card')} صفراء — {sum(1 for e in events if e['event_type'] == 'red_card')} حمراء"),
     ('', ''),
     ('إذا توقفت المنصة يوم مباراة', ''),
-    ('1) أثناء المباراة', 'ورقة «الأهداف والبطاقات»: في أول سطر فارغ اختر رقم المباراة، ثم الفريق (يظهر فريقا المباراة فقط)، ثم اللاعب (تظهر قائمة لاعبي الفريق)، ثم النوع والدقيقة. رقم القميص يظهر وحده.'),
-    ('2) لمتابعة المباراة', 'ورقة «إدارة مباراة»: اختر رقم المباراة في الخانة الصفراء فتظهر النتيجة والهدافون والبطاقات مرتبة.'),
-    ('3) عند نهاية المباراة', 'ورقة «المباريات»: غيّر «الحالة» إلى «انتهت». النتيجة تُحسب من الأهداف المسجلة، واكتب الترجيح إن وُجد.'),
-    ('4) الباقي تلقائي', 'الترتيب، ومجاميع كل لاعب في ورقة «اللاعبون».'),
+    ('1) افتح ورقة المباراة', 'لكل مباراة قادمة ورقة جاهزة باسم «مباراة + رقمها» (مثل: مباراة 31) فيها الفريقان وكل اللاعبين.'),
+    ('2) سجّل بالأرقام فقط', 'اكتب 1 أو 2 أمام اسم اللاعب في خانة الأهداف أو الصفراء أو الحمراء. «عكسي» للهدف في مرماه. دقائق الأهداف اختيارية (مثال: 12، 55).'),
+    ('3) نهاية المباراة', 'اختر «انتهت» في خانة الحالة، واكتب الترجيح إن وُجد. النتيجة والترتيب ومجاميع اللاعبين تتحدّث وحدها.'),
+    ('4) عند عودة المنصة', 'لوحة الأدمن ← النسخة الاحتياطية ← «رفع ملف الطوارئ»: تُضاف المباريات المنتهية في الملف إلى المنصة بأهدافها وبطاقاتها بعد مراجعتك.'),
     ('', ''),
     ('الخانات الصفراء', 'تكتب فيها أو تختار منها. باقي الخانات تُحسب تلقائيًا فلا تغيّرها.'),
     ('نقاط مرحلة الدوري', 'فوز 3 — فوز بالترجيح 2 — خسارة بالترجيح 1 — خسارة 0.'),
@@ -164,7 +170,13 @@ for r, m in enumerate(matches, 4):
                            m.get('home_penalties') if pens else None, m.get('away_penalties') if pens else None,
                            'انتهت' if done(m) else 'لم تُلعب', pname(pom)], 1):
         put(wm, r, c, v, FILL_IN if c in (9, 10, 11, 12) or (c in (5, 8) and not tname(m.get('home_team_id' if c == 5 else 'away_team_id'))) else None)
-    if done(m):   # نتيجة رسمية من المنصة
+    if m['id'] in EMG_SHEET:   # مباراة لها ورقة إدارة: كل شيء يأتي من ورقتها
+        sh = qn(EMG_SHEET[m["id"]])
+        put(wm, r, 6, f'=IF({sh}!$F$8="انتهت",{sh}!$B$7,"")', FILL_SC, bold=True, size=15)
+        put(wm, r, 7, f'=IF({sh}!$F$8="انتهت",{sh}!$J$7,"")', FILL_SC, bold=True, size=15)
+        put(wm, r, 9, f'=IF({sh}!$C$8="","",{sh}!$C$8)', FILL_SC); put(wm, r, 10, f'=IF({sh}!$K$8="","",{sh}!$K$8)', FILL_SC)
+        put(wm, r, 11, f'={sh}!$F$8', FILL_SC); put(wm, r, 12, f'=IF({sh}!$N$8="","",{sh}!$N$8)', FILL_SC)
+    elif done(m):   # نتيجة رسمية من المنصة
         put(wm, r, 6, m.get('home_score'), bold=True, size=15); put(wm, r, 7, m.get('away_score'), bold=True, size=15)
     else:         # تُحسب من سجل الأهداف عند اختيار «انتهت»
         gh = f'COUNTIFS({lg("A")},$A{r},{lg("F")},$E{r},{lg("C")},"هدف")+COUNTIFS({lg("A")},$A{r},{lg("F")},$H{r},{lg("C")},"هدف عكسي")'
@@ -208,8 +220,8 @@ wt.column_dimensions['L'].hidden = True
 
 # ---------- 4) الأهداف والبطاقات (السجل الذي يُكتب فيه) ----------
 EVN = {'goal': 'هدف', 'yellow_card': 'صفراء', 'red_card': 'حمراء'}
-we = sheet('الأهداف والبطاقات', 'سطر لكل هدف أو بطاقة. اختر بالترتيب: رقم المباراة ← الفريق ← اللاعب ← النوع، واكتب الدقيقة. الرقم يظهر وحده.',
-           [('م المباراة', 11, 'c'), ('الدقيقة', 9, 'c'), ('النوع', 12, 'c'), ('اللاعب', 30, 'r'), ('الرقم', 8, 'c'), ('الفريق', 22, 'r'), ('ت هدف', 4, 'c'), ('ت بطاقة', 4, 'c')])
+we = sheet('الأهداف والبطاقات', 'سجل كل الأهداف والبطاقات المسجلة في المنصة. لمباراة بلا ورقة جاهزة: اختر رقم المباراة ← الفريق ← اللاعب ← النوع.',
+           [('م المباراة', 11, 'c'), ('الدقيقة', 9, 'c'), ('النوع', 12, 'c'), ('اللاعب', 30, 'r'), ('الرقم', 8, 'c'), ('الفريق', 22, 'r')])
 evs = sorted(events, key=lambda e: ((MM.get(e['match_id']) or {}).get('match_no') or 0, e.get('minute') or 0))
 for r, e in enumerate(evs, 4):
     m = MM.get(e['match_id']) or {}; p = PM.get(e.get('player_id'))
@@ -221,10 +233,6 @@ EVR = min(LOGMAX, NE + 400)
 for r in range(NE + 1, EVR + 1):
     for c in (1, 2, 3, 4, 6): put(we, r, c, None, FILL_IN)
     put(we, r, 5, f'=IF(D{r}="","",IFERROR(INDEX({PLY}!$B$4:$B$1500,MATCH(F{r}&"|"&D{r},{PLY}!$H$4:$H$1500,0)),""))')
-for r in range(4, EVR + 1):   # أعمدة مساعدة مخفية لورقة «إدارة مباراة»
-    we.cell(row=r, column=7, value=f'=IF(AND(A{r}<>"",A{r}={SEL},LEFT(C{r},3)="هدف"),COUNTIFS($A$4:A{r},{SEL},$C$4:C{r},"هدف*"),"")')
-    we.cell(row=r, column=8, value=f'=IF(AND(A{r}<>"",A{r}={SEL},OR(C{r}="صفراء",C{r}="حمراء")),COUNTIFS($A$4:A{r},{SEL},$C$4:C{r},"صفراء")+COUNTIFS($A$4:A{r},{SEL},$C$4:C{r},"حمراء"),"")')
-we.column_dimensions['G'].hidden = True; we.column_dimensions['H'].hidden = True
 dvm = DataValidation(type='list', formula1=f"={MAT}!$A$4:$A${NM}", allow_blank=True); we.add_data_validation(dvm); dvm.add(f'A4:A{EVR}')
 dvk = DataValidation(type='list', formula1='"هدف,هدف عكسي,صفراء,حمراء"', allow_blank=True); we.add_data_validation(dvk); dvk.add(f'C4:C{EVR}')
 dvt = DataValidation(type='list', formula1=f"=OFFSET({MAT}!$Q$3,MATCH($A4,{MAT}!$A$4:$A${NM},0),0,1,2)", allow_blank=True); we.add_data_validation(dvt); dvt.add(f'F4:F{EVR}')
@@ -237,65 +245,85 @@ tsort = {tid: i for i, tid in enumerate(order)}
 plist = sorted(players, key=lambda p: (tsort.get(p['team_id'], 99), pnum(p) if pnum(p) is not None else 999))
 for r, p in enumerate(plist, 4):
     for c, v in enumerate([tname(p['team_id']), pnum(p), pname(p), p.get('nationality') or ''], 1): put(wp, r, c, v)
-    for c, kind in ((5, 'هدف'), (6, 'صفراء'), (7, 'حمراء')):
-        put(wp, r, c, f'=COUNTIFS({lg("D")},C{r},{lg("F")},A{r},{lg("C")},"{kind}")', bold=(c == 5))
+    for c, kind, c1, c2 in ((5, 'هدف', 'D', 'L'), (6, 'صفراء', 'F', 'N'), (7, 'حمراء', 'G', 'O')):
+        extra = ''.join(f'+SUMIF({qn(n)}!$Q$11:$Q$80,$I{r},{qn(n)}!${c1}$11:${c1}$80)+SUMIF({qn(n)}!$R$11:$R$80,$I{r},{qn(n)}!${c2}$11:${c2}$80)' for n in EMG_SHEET.values())
+        put(wp, r, c, f'=COUNTIFS({lg("D")},C{r},{lg("F")},A{r},{lg("C")},"{kind}"){extra}', bold=(c == 5))
     wp.cell(row=r, column=8, value=f'=A{r}&"|"&C{r}')
-wp.column_dimensions['H'].hidden = True
+    wp.cell(row=r, column=9, value=p['id'])
+wp.column_dimensions['H'].hidden = True; wp.column_dimensions['I'].hidden = True
 wp.auto_filter.ref = f'A3:G{len(plist) + 3}'
 
-# ---------- 6) إدارة مباراة (لوحة المباراة) ----------
-wd = wb.create_sheet(index=1); wd.title = 'إدارة مباراة'; wd.sheet_view.rightToLeft = True; wd.sheet_view.zoomScale = 110
-wd.sheet_properties.tabColor = 'B23A3A'
-for col, w in zip('ABCDEFG', (4, 14, 30, 10, 13, 13, 16)): wd.column_dimensions[col].width = w
-def cell(ref, v, size=14, bold=False, color=None, fill=None, align=CEN):
-    x = wd[ref]; x.value = v; x.font = Font(name=FONT, size=size, bold=bold, color=color); x.alignment = align
-    if fill: x.fill = fill
-    return x
-wd.merge_cells('B1:G1'); cell('B1', TITLE + ' — إدارة مباراة', 18, True, GOLD, FILL_T); wd.row_dimensions[1].height = 44
-wd.merge_cells('B2:G2'); cell('B2', 'اختر رقم المباراة في الخانة الصفراء. الأحداث تُسجَّل في ورقة «الأهداف والبطاقات» وتظهر هنا مرتبة.', 12.5, color='4A5D72', align=RIGHT)
-cell('B4', 'رقم المباراة', 15, True, NAVY, align=RIGHT)
-nxt = next((m for m in matches if not done(m)), matches[-1] if matches else {})
-cell('C4', nxt.get('match_no'), 20, True, NAVY, FILL_IN); wd['C4'].border = Border(left=Side('medium', color=GOLD), right=Side('medium', color=GOLD), top=Side('medium', color=GOLD), bottom=Side('medium', color=GOLD))
-dvs = DataValidation(type='list', formula1=f"={MAT}!$A$4:$A${NM}", allow_blank=False); wd.add_data_validation(dvs); dvs.add('C4')
-mrow = f'MATCH($C$4,{MAT}!$A$4:$A${NM},0)'
-ix = lambda col: f'=IFERROR(INDEX({MAT}!${col}$4:${col}${NM},{mrow}),"")'
-cell('D4', 'المرحلة', 13, True, NAVY); wd.merge_cells('F4:G4'); cell('F4', ix('B'), 14)
-cell('B5', 'التاريخ والوقت', 13, True, NAVY, align=RIGHT); wd.merge_cells('C5:G5')
-cell('C5', f'=IFERROR(TEXT(INDEX({MAT}!$C$4:$C${NM},{mrow}),"yyyy-mm-dd")&"   —   "&INDEX({MAT}!$D$4:$D${NM},{mrow}),"")', 13)
-for r in (4, 5): wd.row_dimensions[r].height = 34
-# لوحة النتيجة (من السجل)
-cnt = lambda team_ref, own_team_ref: (f'COUNTIFS({lg("A")},$C$4,{lg("F")},{team_ref},{lg("C")},"هدف")'
-                                       f'+COUNTIFS({lg("A")},$C$4,{lg("F")},{own_team_ref},{lg("C")},"هدف عكسي")')
-wd.merge_cells('B7:C7'); cell('B7', ix('E'), 20, True, 'FFFFFF', FILL_H)
-wd.merge_cells('D7:E7'); cell('D7', 'النتيجة', 13, True, NAVY, FILL_SC)
-wd.merge_cells('F7:G7'); cell('F7', ix('H'), 20, True, 'FFFFFF', FILL_H)
-wd.merge_cells('B8:C8'); cell('B8', f'={cnt("$B$7","$F$7")}', 30, True, NAVY, FILL_SC)
-wd.merge_cells('D8:E8'); cell('D8', '-', 26, True, NAVY, FILL_SC)
-wd.merge_cells('F8:G8'); cell('F8', f'={cnt("$F$7","$B$7")}', 30, True, NAVY, FILL_SC)
-wd.row_dimensions[7].height = 40; wd.row_dimensions[8].height = 52
-wd.merge_cells('B9:G9')
-cell('B9', f'=IFERROR(IF(INDEX({MAT}!$I$4:$I${NM},{mrow})="","","ركلات الترجيح: "&INDEX({MAT}!$I$4:$I${NM},{mrow})&" - "&INDEX({MAT}!$J$4:$J${NM},{mrow})),"")', 14, True, '8A6A12')
-# جدولا الأهداف والبطاقات
-def table(top, title, key_col, kind_label):
-    wd.merge_cells(f'B{top}:G{top}'); cell(f'B{top}', title, 15, True, 'FFFFFF', FILL_H)
-    for col, h in zip('BCDEF', ('الدقيقة', 'اللاعب', 'الرقم', kind_label, 'الفريق')):
-        cell(f'{col}{top + 1}', h, 13, True, NAVY, FILL_SC)
-    wd.merge_cells(f'F{top + 1}:G{top + 1}')
-    for k in range(1, 16):
-        r = top + 1 + k
-        m_ = f'MATCH({k},{LOG}!${key_col}$4:${key_col}${LOGMAX},0)'
-        g = lambda col: f'=IFERROR(INDEX({LOG}!${col}$4:${col}${LOGMAX},{m_}),"")'
-        wd.merge_cells(f'F{r}:G{r}')
-        for col, src, al in (('B', 'B', CEN), ('C', 'D', RIGHT), ('D', 'E', CEN), ('E', 'C', CEN), ('F', 'F', RIGHT)):
-            x = cell(f'{col}{r}', g(src), 13, col == 'C', align=al)
-            x.border = BOX
-            if k % 2 == 0: x.fill = FILL_ALT
-        wd[f'G{r}'].border = BOX
-        wd.row_dimensions[r].height = 24
-table(11, '⚽ الأهداف', 'G', 'النوع')
-table(29, '🟨🟥 البطاقات', 'H', 'البطاقة')
-wd.freeze_panes = 'A6'
-
+# ---------- 6) أوراق إدارة المباريات القادمة (مثل ملف 2026: رقم أمام اسم اللاعب) ----------
+roster = defaultdict(list)
+for p in sorted(players, key=lambda p: (pnum(p) if pnum(p) is not None else 999)):
+    if p.get('is_active') is not False: roster[p['team_id']].append(p)
+STATUS_DV = '"انتهت,لم تُلعب"'
+for idx, m in enumerate(EMG):
+    name = EMG_SHEET[m['id']]
+    sh = wb.create_sheet(index=1 + idx); sh.title = name; sh.sheet_view.rightToLeft = True; sh.sheet_view.zoomScale = 110
+    sh.sheet_properties.tabColor = 'B23A3A'
+    widths = {'A': 2, 'B': 7, 'C': 26, 'D': 8, 'E': 8, 'F': 8, 'G': 8, 'H': 13, 'I': 3, 'J': 7, 'K': 26, 'L': 8, 'M': 8, 'N': 8, 'O': 8, 'P': 13}
+    for k, v in widths.items(): sh.column_dimensions[k].width = v
+    for k in ('Q', 'R', 'S'): sh.column_dimensions[k].hidden = True
+    def c_(ref, v, size=13, bold=False, color=None, fill=None, align=CEN, box=False):
+        x = sh[ref]; x.value = v; x.font = Font(name=FONT, size=size, bold=bold, color=color); x.alignment = align
+        if fill: x.fill = fill
+        if box: x.border = BOX
+        return x
+    h, a = m['home_team_id'], m['away_team_id']
+    sh['S1'] = 'MZ27MATCH'; sh['S2'] = m['id']; sh['S3'] = h; sh['S4'] = a; sh['S5'] = m.get('match_no')
+    sh.merge_cells('B1:P1'); c_('B1', f'{TITLE} — المباراة {m.get("match_no")}', 18, True, GOLD, FILL_T); sh.row_dimensions[1].height = 44
+    sh.merge_cells('B2:P2'); c_('B2', 'اكتب 1 أو 2 أمام اسم اللاعب (أهداف، عكسي في مرماه، صفراء، حمراء). عند النهاية اختر «انتهت» في خانة الحالة.', 12.5, color='4A5D72', align=RIGHT)
+    sh.merge_cells('B4:P4'); c_('B4', f'{stage(m)}   —   {m.get("match_date") or ""}   —   الساعة {(m.get("match_time") or "")[:5]}   —   {m.get("venue_name") or m.get("venue") or ""}', 14, True, NAVY)
+    sh.row_dimensions[4].height = 30
+    rows = max(len(roster[h]), len(roster[a])) + 3
+    last = 10 + rows
+    sh.merge_cells('B6:H6'); c_('B6', tname(h), 20, True, 'FFFFFF', FILL_H)
+    c_('I6', '', fill=FILL_SC)
+    sh.merge_cells('J6:P6'); c_('J6', tname(a), 20, True, 'FFFFFF', FILL_H)
+    sh.merge_cells('B7:H7'); c_('B7', f'=SUM(D11:D{last})+SUM(M11:M{last})', 32, True, NAVY, FILL_SC)
+    c_('I7', '-', 26, True, NAVY, FILL_SC)
+    sh.merge_cells('J7:P7'); c_('J7', f'=SUM(L11:L{last})+SUM(E11:E{last})', 32, True, NAVY, FILL_SC)
+    sh.row_dimensions[6].height = 40; sh.row_dimensions[7].height = 56
+    c_('B8', 'ترجيح', 13, True, NAVY); c_('C8', None, 15, True, fill=FILL_IN, box=True)
+    c_('J8', 'ترجيح', 13, True, NAVY); c_('K8', None, 15, True, fill=FILL_IN, box=True)
+    c_('E8', 'الحالة', 13, True, NAVY); sh.merge_cells('F8:G8'); c_('F8', 'لم تُلعب', 14, True, 'B23A3A', FILL_IN, box=True)
+    c_('M8', 'نجم المباراة', 12, True, NAVY); sh.merge_cells('N8:P8'); c_('N8', None, 13, fill=FILL_IN, box=True)
+    sh.row_dimensions[8].height = 32
+    dv = DataValidation(type='list', formula1=STATUS_DV, allow_blank=False); sh.add_data_validation(dv); dv.add('F8')
+    heads = ('الرقم', 'اللاعب', 'أهداف', 'عكسي', 'صفراء', 'حمراء', 'دقائق الأهداف')
+    for i, hd in enumerate(heads):
+        for col0 in ('B', 'J'):
+            col = chr(ord(col0) + i)
+            c_(f'{col}10', hd, 12.5, True, 'FFFFFF', FILL_H, box=True)
+    sh.row_dimensions[10].height = 30
+    for side, (col0, pidcol, tid) in enumerate((('B', 'Q', h), ('J', 'R', a))):
+        lst = roster[tid]
+        for k in range(rows):
+            r = 11 + k
+            p = lst[k] if k < len(lst) else None
+            cols = [chr(ord(col0) + i) for i in range(7)]
+            c_(f'{cols[0]}{r}', pnum(p) if p else None, 13, fill=None if p else FILL_IN, box=True)
+            c_(f'{cols[1]}{r}', pname(p) if p else None, 13, bool(p), fill=None if p else FILL_IN, align=RIGHT, box=True)
+            for col in cols[2:]:
+                c_(f'{col}{r}', None, 14, True, fill=FILL_IN, box=True)
+            sh[f'{pidcol}{r}'] = p['id'] if p else None
+            sh.row_dimensions[r].height = 25
+    # قائمة نجم المباراة: أسماء الفريقين
+    for k in range(rows):
+        sh[f'S{11 + k}'] = f'=C{11 + k}'
+        sh[f'S{11 + rows + k}'] = f'=K{11 + k}'
+    star = DataValidation(type='list', formula1=f'=$S$11:$S${10 + 2 * rows}', allow_blank=True); sh.add_data_validation(star); star.add('N8')
+    tr = last + 1
+    c_(f'C{tr}', 'المجموع', 13, True, NAVY, FILL_SC, box=True); c_(f'K{tr}', 'المجموع', 13, True, NAVY, FILL_SC, box=True)
+    for col in 'DEFGLMNO':
+        c_(f'{col}{tr}', f'=SUM({col}11:{col}{last})', 13, True, NAVY, FILL_SC, box=True)
+    HID = Alignment(wrap_text=True, vertical='top'); tiny = Font(name=FONT, size=6, color='FFFFFF')
+    for row in sh.iter_rows(min_col=17, max_col=19, min_row=1, max_row=max(tr, 10 + 2 * rows)):
+        for x in row: x.alignment = HID; x.font = tiny     # أعمدة تعريف مخفية لا تفيض على الورقة
+    sh.print_area = f'A1:P{tr}'
+    sh.freeze_panes = 'A11'
+    sh.page_setup.orientation = 'landscape'
 # ---------- 7) الهدافون (حتى تاريخ النسخة) ----------
 gc = defaultdict(int)
 for e in events:
@@ -338,7 +366,7 @@ latest = os.path.join(OUT, 'mz2027-latest.xlsx')
 wb.save(latest)
 # بصمة البيانات: لا تُسجَّل نسخة جديدة إلا إذا تغيّرت البيانات فعلًا
 import hashlib
-digest = hashlib.sha256(json.dumps(['layout-3', teams, players, matches, events, standings], ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()
+digest = hashlib.sha256(json.dumps(['layout-4', teams, players, matches, events, standings], ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()
 open(os.path.join(OUT, 'mz2027-latest.hash'), 'w').write(digest + '\n')
 # نسخة مؤرخة لكل يوم لُعبت فيه مباريات (اليوم أو الأمس بتوقيت الإمارات)
 days = {now.strftime('%Y-%m-%d'), (now - datetime.timedelta(days=1)).strftime('%Y-%m-%d')}

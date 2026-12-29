@@ -48,6 +48,12 @@
     <p class="note">ملف مستقل كامل: المباريات والنتائج، ترتيب المجموعات، الفرق واللاعبون والجنسيات، الأهداف والبطاقات، VAR، التشكيلات، الجوائز، وسجل الأحداث، مع ورقة جاهزة للإدخال اليدوي عند الطوارئ.</p>
     <div class="actions" style="margin-bottom:8px"><a class="btn" id="autoBackupBtn" style="background:linear-gradient(135deg,#1f9d55,#137a3f);color:#fff;text-decoration:none" href="https://raw.githubusercontent.com/gido70/football-championships/backups/backups/mz2027-latest.xlsx" target="_blank" rel="noopener">💾 آخر نسخة احتياطية تلقائية (GitHub)</a><a class="btn secondary" style="text-decoration:none" href="https://github.com/gido70/football-championships/tree/backups/backups" target="_blank" rel="noopener">📁 كل النسخ المحفوظة</a></div>
     <p class="note" style="margin-top:0">تُحفَظ تلقائيًا كل ليلة 11:45 مساءً و1:15 فجرًا (بتوقيت الإمارات) إذا تغيّرت البيانات، مع نسخة مؤرخة لكل يوم مباريات. إذا توقفت المنصة تُدار المباراة من الملف: الأحداث في ورقة «الأهداف والبطاقات» (قوائم اختيار للمباراة والفريق واللاعب)، ولوحة المباراة في ورقة «إدارة مباراة»، والترتيب ومجاميع اللاعبين تُحسب تلقائيًا.</p>
+    <div style="margin:10px 0;padding:12px;border:1px dashed rgba(225,188,104,.6);border-radius:12px">
+      <b>⬆️ رفع ملف الطوارئ بعد عودة المنصة</b>
+      <p class="note" style="margin:6px 0">إذا أُديرت مباريات من ملف Excel أثناء توقف المنصة: ارفع الملف، راجع ما سيُضاف، ثم أكّد. تُضاف فقط أوراق «مباراة …» التي حالتها «انتهت»، وتُتخطّى أي مباراة لها في المنصة نتيجة أو أحداث مسبقًا.</p>
+      <input type="file" id="emgFile" accept=".xlsx,.xlsm" style="max-width:100%">
+      <div id="emgPreview" style="margin-top:10px"></div>
+    </div>
     <div class="actions"><button class="btn" id="emergencyDownloadBtn" style="background:linear-gradient(135deg,#d7ad31,#a97c13);color:#071426" onclick="downloadMansourEmergency()">⬇️ تنزيل نسخة الآن من المنصة</button></div>
     <div class="status" id="emergencyMsg"></div>
   </section>
@@ -1155,6 +1161,95 @@ if('serviceWorker' in navigator){
   });
   navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload());
 }
+</script>
+
+<script>
+/* V0.54.6 — رفع ملف الطوارئ (Excel) وإضافة المباريات التي أُديرت يدويًا أثناء توقف المنصة — كأس منصور 2027 */
+(function(){
+  const M27='c983ee0c-4434-470d-b0a2-6e6efe1ad650';
+  let PLAN=[];
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+  const num=v=>{const n=parseInt(String(v??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),10);return Number.isFinite(n)&&n>0?n:0};
+  const val=(ws,ref)=>{const c=ws[ref];return c?(c.v??''):''};
+  const mins=t=>String(t??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).split(/[^0-9]+/).filter(Boolean).map(Number);
+  function parseSheet(ws){
+    const mid=String(val(ws,'S2')),h=String(val(ws,'S3')),a=String(val(ws,'S4')),no=val(ws,'S5');
+    const status=String(val(ws,'F8')).trim();
+    const sides=[['B','Q',h],['J','R',a]],ev=[],names={};
+    let goals={[h]:0,[a]:0};
+    for(const [c0,pc,tid] of sides){
+      const col=i=>String.fromCharCode(c0.charCodeAt(0)+i);
+      for(let r=11;r<=90;r++){
+        const name=String(val(ws,col(1)+r)).trim(),pid=String(val(ws,pc+r)).trim();
+        if(!name&&!pid)continue;
+        const g=num(val(ws,col(2)+r)),og=num(val(ws,col(3)+r)),y=num(val(ws,col(4)+r)),rd=num(val(ws,col(5)+r)),mm=mins(val(ws,col(6)+r));
+        if(pid)names[name]=pid;
+        const base={team_id:tid,player_id:pid||null,manual_player_name:pid?null:(name||null)};
+        for(let i=0;i<g;i++)ev.push({...base,event_type:'goal',event_subtype:null,minute:mm[i]??null});
+        for(let i=0;i<og;i++)ev.push({...base,event_type:'goal',event_subtype:'own_goal',minute:mm[g+i]??null});
+        for(let i=0;i<y;i++)ev.push({...base,event_type:'yellow_card',event_subtype:null,minute:null});
+        for(let i=0;i<rd;i++)ev.push({...base,event_type:'red_card',event_subtype:null,minute:null});
+        goals[tid]+=g; goals[tid===h?a:h]+=og;
+      }
+    }
+    const ph=val(ws,'C8'),pa=val(ws,'K8'),star=String(val(ws,'N8')).trim();
+    return {mid,h,a,no,status,events:ev,hs:goals[h],as:goals[a],ph:ph===''?null:Number(ph),pa:pa===''?null:Number(pa),star:names[star]||null,starName:star};
+  }
+  async function onFile(e){
+    const f=e.target.files[0],box=document.getElementById('emgPreview');if(!f)return;
+    if(TID!==M27){box.innerHTML='<div class="status warn">هذه الأداة لبطولة كأس منصور 2027 فقط.</div>';return;}
+    box.innerHTML='⏳ جاري قراءة الملف…';
+    try{
+      const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+      const sheets=wb.SheetNames.map(n=>wb.Sheets[n]).filter(ws=>val(ws,'S1')==='MZ27MATCH');
+      if(!sheets.length){box.innerHTML='<div class="status warn">لم أجد أوراق مباريات في هذا الملف. استخدم ملف النسخة الاحتياطية الصادر من المنصة.</div>';return;}
+      const parsed=sheets.map(parseSheet);
+      const ids=parsed.map(p=>p.mid);
+      const [{data:ms},{data:evs},{data:tm}]=await Promise.all([
+        sb.from('matches').select('id,match_no,status,home_team_id,away_team_id,home_score,away_score').in('id',ids),
+        sb.from('match_events').select('match_id').in('match_id',ids),
+        sb.from('teams').select('id,name,name_ar').eq('tournament_id',M27)]);
+      const MS={};(ms||[]).forEach(m=>MS[m.id]=m);const EC={};(evs||[]).forEach(x=>EC[x.match_id]=(EC[x.match_id]||0)+1);
+      const TN={};(tm||[]).forEach(t=>TN[t.id]=t.name_ar||t.name);
+      PLAN=[];let html='<table style="width:100%;border-collapse:collapse;font-size:14px"><tr><th>المباراة</th><th>النتيجة في الملف</th><th>الأحداث</th><th>القرار</th></tr>';
+      for(const p of parsed){
+        const m=MS[p.mid];let why='',ok=false;
+        if(!m)why='المباراة غير موجودة في المنصة';
+        else if(m.home_team_id!==p.h||m.away_team_id!==p.a)why='الفريقان في المنصة مختلفان عن الملف';
+        else if(p.status!=='انتهت')why='الحالة في الملف ليست «انتهت»';
+        else if(String(m.status)==='completed')why='منتهية في المنصة مسبقًا — تُتخطّى';
+        else if(EC[p.mid])why='لها أحداث في المنصة مسبقًا — تُتخطّى';
+        else ok=true;
+        if(ok)PLAN.push(p);
+        const g=p.events.filter(x=>x.event_type==='goal').length,c=p.events.length-g;
+        html+=`<tr style="border-top:1px solid rgba(255,255,255,.15)"><td>م${esc(p.no)} — ${esc(TN[p.h]||'')} × ${esc(TN[p.a]||'')}</td><td style="text-align:center"><b>${p.hs} - ${p.as}</b>${p.ph!=null||p.pa!=null?` (ترجيح ${p.ph??0}-${p.pa??0})`:''}</td><td style="text-align:center">${g} أهداف، ${c} بطاقات</td><td>${ok?'✅ ستُضاف':'⏭ '+esc(why)}</td></tr>`;
+      }
+      html+='</table>';
+      html+=PLAN.length?`<div class="actions" style="margin-top:10px"><button class="btn" id="emgGo" style="background:linear-gradient(135deg,#1f9d55,#137a3f);color:#fff">✅ إضافة ${PLAN.length} مباراة إلى المنصة</button></div>`:'<div class="status warn" style="margin-top:8px">لا توجد مباريات جديدة للإضافة.</div>';
+      box.innerHTML=html;
+      const go=document.getElementById('emgGo');if(go)go.onclick=apply;
+    }catch(err){box.innerHTML='<div class="status err">تعذر قراءة الملف: '+esc(err.message)+'</div>';}
+  }
+  async function apply(){
+    const box=document.getElementById('emgPreview'),go=document.getElementById('emgGo');if(go)go.disabled=true;
+    const out=[];
+    for(const p of PLAN){
+      try{
+        if(p.events.length){
+          const rows=p.events.map((x,i)=>({...x,tournament_id:M27,match_id:p.mid,event_order:i+1}));
+          const {error}=await sb.from('match_events').insert(rows);if(error)throw error;
+        }
+        const upd={home_score:p.hs,away_score:p.as,home_penalties:p.ph,away_penalties:p.pa,status:'completed',live_status:'none',current_period:'full_time',clock_running:false,is_paused:false,period_start_at:null};
+        if(p.star)upd.player_of_match_id=p.star;
+        const {error:e2}=await sb.from('matches').update(upd).eq('id',p.mid);if(e2)throw e2;
+        out.push('✅ م'+esc(p.no)+': أُضيفت ('+p.hs+'-'+p.as+'، '+p.events.length+' حدث)');
+      }catch(err){out.push('❌ م'+esc(p.no)+': '+esc(err.message));}
+    }
+    box.insertAdjacentHTML('beforeend','<div class="status ok" style="margin-top:10px;white-space:pre-line">'+out.join('\n')+'</div>');
+  }
+  document.addEventListener('DOMContentLoaded',()=>{const f=document.getElementById('emgFile');if(f)f.addEventListener('change',onFile);});
+  window.__mzEmergencyParse=parseSheet;
+})();
 </script>
 </body>
 </html>
