@@ -779,6 +779,7 @@ addEventListener('resize',fit);document.addEventListener('DOMContentLoaded',func
 <script>
 document.addEventListener('click',function(e){var b=e.target.closest('.tarrow:not(.darrow)');if(!b)return;var st=document.getElementById('teamStrip');if(!st)return;st.scrollBy({left:(+b.dataset.dir)*94*3,behavior:'smooth'})});
 </script>
+<link rel="stylesheet" href="assets/identity/mz27-identity.css?v=52.1">
 </head>
 <body>
 <!-- رمز الدخول للبطولات الخاصة -->
@@ -1022,6 +1023,8 @@ function applyIdentity(){
   const img=$('brandLogo');img.src=(transparent?logo:'')||HEADER_ICONS[TID]||logo||'icon-app.png';
   if(TID===M2027){ /* V0.50.1 — هوية 2027 المعتمدة (مؤقتًا من إعلان اللجنة حتى تصل الملفات الأصلية) */
     document.documentElement.dataset.ed='mz27';
+    /* V0.52.1: هوية 2027 — التنقل صف مستقل تحت العنوان (لبقية البطولات يبقى في مكانه) */
+    try{const nv=document.querySelector('.top .dnav'),tr=document.querySelector('.top .top-row');if(nv&&tr&&nv.parentNode!==tr.parentNode)tr.after(nv)}catch(_){}
     img.src='assets/brand/mz27-cup-white.png';img.style.filter='drop-shadow(0 4px 10px rgba(0,0,0,.35))';
     /* V0.50.8: شريط ديوان الرئاسة واللجنة أُخفي بطلب المالك (الملفات باقية في assets/brand) */
   }
