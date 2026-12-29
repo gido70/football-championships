@@ -700,6 +700,16 @@ document.addEventListener('DOMContentLoaded',function(){if(window.MutationObserv
  document.addEventListener('DOMContentLoaded',function(){var a=document.createElement('a');a.className='back27';a.href='tournament.html?id='+M27+'&standalone=1';a.innerHTML='<span>↩</span> العودة إلى كأس منصور 2027';
   a.addEventListener('click',function(){try{sessionStorage.removeItem('mz-back')}catch(_){}});document.body.appendChild(a)})})();
 </script>
+<style id="v0501-brand27">
+/* V0.50.1 — شريط الجهة المنظمة لكأس منصور 2027 (ألوان إعلان اللجنة: #0b2541 · #123053 · #164264 · ذهبي #baa353→#d4be8c→#f9eba4) */
+.idband{margin:22px 0 6px;display:flex;align-items:center;justify-content:center;gap:22px;padding:16px 18px;border-radius:20px;background:linear-gradient(160deg,#0b2541,#123053 55%,#164264);border:1px solid rgba(212,190,140,.55);box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 10px 24px rgba(5,15,30,.25)}
+.idband img{height:88px;width:auto;max-width:42%;object-fit:contain}
+.idband img:first-child{filter:brightness(1.35) saturate(1.1) drop-shadow(0 0 1px rgba(249,235,164,.4))}
+.idband img+.idsep+img{height:92px}
+.idsep{width:1px;align-self:stretch;background:linear-gradient(180deg,transparent,#d4be8c,transparent)}
+.idcap{text-align:center;margin:4px 0 18px;color:var(--muted);font-size:13px}
+@media(min-width:700px){.idband img{height:104px}.idband img+.idsep+img{height:110px}}
+</style>
 <style id="v04913-back27">
 .back27{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#f3dc97,#c9a84c);color:#0d1e35;font-weight:700;font-size:14px;text-decoration:none;border-radius:999px;padding:9px 16px;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 8px 18px rgba(5,15,30,.35);white-space:nowrap}
 .back27 span{font-size:16px}
@@ -839,6 +849,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('.tarrow:no
     <div id="miniScorers" style="margin-top:10px"></div>
   </div>
   </div>
+  <div id="idBand" hidden></div>
 </section>
 
 <div class="goal" id="goal" role="dialog" aria-label="هدف" onclick="this.classList.remove('on')"><div><h2>هدف!</h2><p id="goalLine"></p><div class="gs num" id="goalScore" dir="ltr"></div></div></div>
@@ -999,6 +1010,10 @@ function applyIdentity(){
   try{window.TournamentScope?.configureApp(T,TID)}catch(_){}
   const logo=T.cup_logo_url||T.logo_url||'';const transparent=/\.(png|svg|webp)(\?|$)/i.test(logo);
   const img=$('brandLogo');img.src=(transparent?logo:'')||HEADER_ICONS[TID]||logo||'icon-app.png';
+  if(TID===M2027){ /* V0.50.1 — هوية 2027 المعتمدة (مؤقتًا من إعلان اللجنة حتى تصل الملفات الأصلية) */
+    img.src='assets/brand/mz27-cup-white.png';img.style.filter='drop-shadow(0 4px 10px rgba(0,0,0,.35))';
+    const b=$('idBand');if(b){b.hidden=false;b.innerHTML='<div class="idband"><img src="assets/brand/mz27-court-gold.png" alt="ديوان الرئاسة"><span class="idsep"></span><img src="assets/brand/mz27-committee-white.png" alt="اللجنة الرياضية لديوان الرئاسة"></div><p class="idcap">تنظيم اللجنة الرياضية لديوان الرئاسة</p>'}
+  }
   if(transparent&&TID===EUROPE)img.style.filter='brightness(0) invert(1) drop-shadow(0 4px 10px rgba(0,0,0,.25))';
   $('awardsLink').href=scope('awards.html?id='+TID);$('videosLink').href=scope('videos.html?id='+TID);
 }
