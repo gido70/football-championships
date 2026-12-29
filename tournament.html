@@ -1281,8 +1281,8 @@ function drawMenu(){
   const G=[
    ['البطولة',[['teams','👥','الفرق واللاعبون',TEAM_LIST.length+' فريقًا'],['stats','📊','الإحصائيات','الهدافون والبطاقات'],['media','📺','البث والفيديوهات','البث وإعادة المباريات'],[scope('awards.html?id='+TID),'🏅','الجوائز','جوائز البطولة']]],
    ['شارك',[...([EUROPE,M2027].includes(TID)?[[challengeUrl(),'🎯','تحدي الترشيحات','الترتيب والمتصدرون']]:[]),...(PS?[[scope(`playstation.html?tid=${TID}&scope_tid=${TID}`),'🎮',PS.title||'بطولة البلايستيشن',PS.subtitle||'الفعالية المصاحبة']]:[])]],
-   ['الأخبار والوثائق',[[scope('tournament-classic.html?id='+TID),'📰','الأخبار والوسائط','الأخبار والصور والملفات'],[scope('documents.html?id='+TID),'📄','النشرات','النشرات الرسمية'],...([M2026,M2027].includes(TID)?[[scope('champions.html?id='+TID),'🏆','سجل الأبطال','كل النسخ منذ 2012']]:[])]]];
-  const tile=([h,ic,b,s])=>{const inner=`<span class="mi">${ic}</span><span class="mt"><b>${esc(b)}</b><small>${esc(s)}</small></span>`;const view=!/[.#]/.test(h);return view?`<button type="button" class="mtile" data-go="${h}" data-close="menuModal">${inner}</button>`:`<a class="mtile" href="${esc(h)}">${inner}</a>`};
+   ['الأخبار والوثائق',[[scope('tournament-classic.html?id='+TID),'📰','الأخبار والوسائط','الأخبار والصور والملفات'],[scope('documents.html?id='+TID),'📄','النشرات','النشرات الرسمية'],...([M2026,M2027].includes(TID)?[[scope('champions.html?id='+TID),'🏆','سجل الأبطال','كل النسخ منذ 2012']]:[]),...(TID===M2027?[['#m2026','🗂','نسخة 2026','نتائج البطولة السابقة']]:[])]]];
+  const tile=([h,ic,b,s])=>{const inner=`<span class="mi">${ic}</span><span class="mt"><b>${esc(b)}</b><small>${esc(s)}</small></span>`;const view=!/[.#]/.test(h);return view?`<button type="button" class="mtile" data-go="${h}" data-close="menuModal">${inner}</button>`:h[0]==='#'?`<button type="button" class="mtile" data-act="${h.slice(1)}" data-close="menuModal">${inner}</button>`:`<a class="mtile" href="${esc(h)}">${inner}</a>`};
   const foot=[['#share','🔗','مشاركة'],['#install','📲','تثبيت التطبيق'],...(!window.TournamentScope?.isIsolated?[['index.html','🏟','كل البطولات']]:[])];
   $('menuList').innerHTML=G.filter(g=>g[1].length).map(([t,it])=>`<div class="mgrp"><h4>${t}</h4><div class="mgrid">${it.map(tile).join('')}</div></div>`).join('')+
    `<div class="mfoot">${foot.map(([h,ic,b])=>h[0]==='#'?`<button type="button" data-act="${h.slice(1)}" data-close="menuModal">${ic} ${b}</button>`:`<a href="${esc(h)}">${ic} ${b}</a>`).join('')}</div>`}
@@ -1307,7 +1307,7 @@ document.addEventListener('click',e=>{
   const pl=e.target.closest('[data-player]');if(pl&&pl.dataset.player){e.preventDefault();openPlayer(pl.dataset.player);return}
   const tm=e.target.closest('[data-team]');if(tm&&!e.target.closest('a[href]:not([data-team])')){e.preventDefault();$('pModal').classList.remove('on');curTeam=tm.dataset.team;show('team');return}
   const sh=e.target.closest('[data-share],#shareBtn');if(sh){e.preventDefault();openShare();return}
-  const act=e.target.closest('[data-act]');if(act){if(act.dataset.act==='share')share();if(act.dataset.act==='install')install()}
+  const act=e.target.closest('[data-act]');if(act){if(act.dataset.act==='share')share();if(act.dataset.act==='m2026'){location.href='tournament.html?id='+M2026+'&standalone=1';return}if(act.dataset.act==='install')install()}
   const b=e.target.closest('[data-go],[data-day],[data-grp],[data-stab],[data-flt]');if(!b)return;
   if(b.dataset.go){e.preventDefault();show(b.dataset.go)}
   if(b.dataset.day){curDay=b.dataset.day;drawMatches()}
