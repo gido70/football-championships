@@ -5,6 +5,7 @@
   try{t=localStorage.getItem(K)||'light'}catch(_){}
   var h=document.documentElement;h.setAttribute('data-admin-theme',t);
   var l=document.createElement('link');l.rel='stylesheet';l.href='admin-light.css?v=48.0';document.head.appendChild(l);
+  var d=document.createElement('link');d.rel='stylesheet';d.href='admin-dark.css?v=54.4';document.head.appendChild(d); /* V0.54.4: ليلي أفتح */
   function btn(){
     if(document.getElementById('mzAdminTheme'))return;
     var b=document.createElement('button');b.type='button';b.id='mzAdminTheme';b.className='mz-at';

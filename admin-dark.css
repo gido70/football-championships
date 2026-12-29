@@ -1,0 +1,12 @@
+/* V0.54.4 — الوضع الليلي لصفحات الإدارة أفتح: كحلي البطولة بدل الأسود الداكن.
+   يعمل فقط عند html[data-admin-theme=dark]. ألوان فقط — لا يغيّر أي وظيفة. */
+html[data-admin-theme=dark]{
+  /* لوحة الأدمن الرئيسية */
+  --bg:#1c4058;--surface:#25506d;--surface-2:#2b5a79;--line:#4b7390;--brand:#1f4a66;--brand-2:#2a5f80;
+  --header:#183a56;--header-top:#28658d;--muted:#cbdae3;--danger-bg:#5a3442;--warn-bg:#4a432f;--success-bg:#1f4f4c;
+  /* admin-v37 */
+  --v-bg:#1c4560;--v-bg2:#28597a;--v-surface:#24506d;--v-surface2:#2b5a7a;--v-solid:#24506d;--v-solid2:#2c5b7a;--v-line:#4b7592;--v-muted:#cfdde6;
+  /* admin.css */
+  --panel:#29567a;--muted2:#cfdde6;
+}
+html[data-admin-theme=dark] body{background-color:#1c4058}
