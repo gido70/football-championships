@@ -700,6 +700,16 @@ document.addEventListener('DOMContentLoaded',function(){if(window.MutationObserv
  document.addEventListener('DOMContentLoaded',function(){var a=document.createElement('a');a.className='back27';a.href='tournament.html?id='+M27+'&standalone=1';a.innerHTML='<span>↩</span> العودة إلى كأس منصور 2027';
   a.addEventListener('click',function(){try{sessionStorage.removeItem('mz-back')}catch(_){}});document.body.appendChild(a)})})();
 </script>
+<style id="v0502-mz27-light-blues">
+/* V0.50.2 — 2027: الدرجات الزرقاء الأفتح من إعلان اللجنة (#123761 · #17496c · #285e80) بدل الكحلي الداكن */
+html[data-ed="mz27"]:not([data-theme="light"]){--brand:#164264;--brand-2:#285e80;--accent:#d4be8c;
+ --bg:#123761;--surface:#17496c;--surface-2:#1c5378;--line:#2f6a8c;--muted:#cfe0ea;
+ --page:radial-gradient(ellipse at 85% -5%,#3a7a9e 0,transparent 45%),radial-gradient(ellipse at 10% 35%,#285e80 0,transparent 42%),linear-gradient(160deg,#17496c,#123761 55%,#164264);
+ --shadow:0 1px 2px rgba(0,0,0,.25),0 12px 28px rgba(6,24,44,.38);--shadow-lift:0 2px 6px rgba(0,0,0,.3),0 20px 40px rgba(6,24,44,.42)}
+html[data-ed="mz27"][data-theme="light"]{--page:linear-gradient(180deg,#d3e4f2 0,#e7f0f8 420px,#f3f7fb 100%);--bg:#e3eef7}
+html[data-ed="mz27"] .top{background:linear-gradient(180deg,rgba(23,73,108,.97),rgba(18,55,97,.9))!important;border-bottom-color:rgba(212,190,140,.75)!important}
+html[data-ed="mz27"] .idband{background:linear-gradient(160deg,#164264,#1c5378 55%,#285e80)}
+</style>
 <style id="v0501-brand27">
 /* V0.50.1 — شريط الجهة المنظمة لكأس منصور 2027 (ألوان إعلان اللجنة: #0b2541 · #123053 · #164264 · ذهبي #baa353→#d4be8c→#f9eba4) */
 .idband{margin:22px 0 6px;display:flex;align-items:center;justify-content:center;gap:22px;padding:16px 18px;border-radius:20px;background:linear-gradient(160deg,#0b2541,#123053 55%,#164264);border:1px solid rgba(212,190,140,.55);box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 10px 24px rgba(5,15,30,.25)}
@@ -1011,6 +1021,7 @@ function applyIdentity(){
   const logo=T.cup_logo_url||T.logo_url||'';const transparent=/\.(png|svg|webp)(\?|$)/i.test(logo);
   const img=$('brandLogo');img.src=(transparent?logo:'')||HEADER_ICONS[TID]||logo||'icon-app.png';
   if(TID===M2027){ /* V0.50.1 — هوية 2027 المعتمدة (مؤقتًا من إعلان اللجنة حتى تصل الملفات الأصلية) */
+    document.documentElement.dataset.ed='mz27';
     img.src='assets/brand/mz27-cup-white.png';img.style.filter='drop-shadow(0 4px 10px rgba(0,0,0,.35))';
     const b=$('idBand');if(b){b.hidden=false;b.innerHTML='<div class="idband"><img src="assets/brand/mz27-court-gold.png" alt="ديوان الرئاسة"><span class="idsep"></span><img src="assets/brand/mz27-committee-white.png" alt="اللجنة الرياضية لديوان الرئاسة"></div><p class="idcap">تنظيم اللجنة الرياضية لديوان الرئاسة</p>'}
   }
