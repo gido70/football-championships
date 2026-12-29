@@ -52,7 +52,8 @@ tr.q td{background:#fbf3dc!important}
 .score .tm{text-align:center;font-size:17pt;font-weight:700;color:var(--navy)}
 .score .tm .lg{width:17mm;height:17mm;margin:0 auto 2mm;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--navy);color:#fff;font-size:14pt;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .score .tm .lg img{width:100%;height:100%;object-fit:contain;background:#fff}
-.score .res{font-size:34pt;font-weight:700;color:var(--ink);direction:ltr;white-space:nowrap}
+.score .res{font-size:34pt;font-weight:700;color:var(--ink);white-space:nowrap}
+.sc{display:inline-flex;direction:rtl;gap:.35em;align-items:center;white-space:nowrap}.sc i{font-style:normal;opacity:.6}
 .pens{text-align:center;font-size:13pt;font-weight:700;color:#8a6a12;margin:-2mm 0 4mm}
 .kv{display:grid;grid-template-columns:repeat(2,1fr);gap:2mm 6mm;font-size:12.5pt;margin-bottom:3mm}
 .kv div{border-bottom:1px dotted var(--line);padding:1mm 0}
@@ -61,7 +62,7 @@ tr.q td{background:#fbf3dc!important}
 .mblock .hd{display:flex;justify-content:space-between;font-size:11.5pt;color:#53657a;margin-bottom:1.5mm}
 .mblock .ln{display:grid;grid-template-columns:1fr auto 1fr;gap:4mm;align-items:center;font-size:15pt;font-weight:700}
 .mblock .ln .a{text-align:left}.mblock .ln .h{text-align:right}
-.mblock .ln .s{direction:ltr;font-size:18pt;color:var(--navy)}
+.mblock .ln .s{font-size:18pt;color:var(--navy)}
 .mblock .dt{display:grid;grid-template-columns:1fr 1fr;gap:4mm;font-size:11.5pt;margin-top:1.5mm;color:#2b3c50}
 .mblock .dt .a{text-align:left}
 .empty{text-align:center;color:#7a8a9b;padding:6mm;font-size:13pt}
@@ -132,6 +133,8 @@ const fmtDate=d=>{if(!d)return '—';try{return new Date(d+'T12:00:00').toLocale
 const fmtTime=t=>t?String(t).slice(0,5):'—';
 const issued=()=>new Date().toLocaleString('ar-u-nu-latn',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const isOwn=e=>e.event_subtype==='own_goal';
+/* النتيجة: رقم صاحب الأرض يمينًا بجانب اسمه (اتجاه عربي ثابت) */
+const sc=(h,a)=>`<span class="sc"><b>${h??0}</b><i>-</i><b>${a??0}</b></span>`;
 
 async function load(){
   $('sheet').innerHTML='<div class="empty">⏳ جاري تحميل بيانات البطولة…</div>';
@@ -172,7 +175,7 @@ function shell(title,sub,body){
 }
 const table=(heads,rows,cls)=>rows.length?`<table><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr${r.cls?` class="${r.cls}"`:''}>${r.c.map((c,i)=>`<td${cls&&cls[i]?` class="${cls[i]}"`:''}>${c}</td>`).join('')}</tr>`).join('')}</table>`:'<div class="empty">لا توجد بيانات</div>';
 const logo=id=>{const t=D.teams[id];return t?.logo_url?`<img src="${esc(t.logo_url)}" alt="">`:esc(String(tName(id)).trim().slice(0,1))};
-const pensLine=m=>(m.home_penalties!=null&&m.away_penalties!=null&&(m.home_penalties||m.away_penalties))?`ركلات الترجيح: ${esc(tName(m.home_team_id))} ${m.home_penalties} – ${m.away_penalties} ${esc(tName(m.away_team_id))} — الفائز: ${esc(tName(m.home_penalties>m.away_penalties?m.home_team_id:m.away_team_id))}`:'';
+const pensLine=m=>(m.home_penalties!=null&&m.away_penalties!=null&&(m.home_penalties||m.away_penalties))?`ركلات الترجيح: ${esc(tName(m.home_team_id))} ${sc(m.home_penalties,m.away_penalties)} ${esc(tName(m.away_team_id))} — الفائز: ${esc(tName(m.home_penalties>m.away_penalties?m.home_team_id:m.away_team_id))}`:'';
 const evOf=(mid,type)=>D.events.filter(e=>e.match_id===mid&&e.event_type===type);
 const min=e=>e.minute!=null?e.minute+"'":'—';
 
@@ -183,7 +186,7 @@ function rMatch(){
   let body=`<div class="kv"><div><b>المرحلة:</b> ${esc(roundName(m))}</div><div><b>رقم المباراة:</b> ${m.match_no??'—'}</div>
     <div><b>التاريخ:</b> ${esc(fmtDate(m.match_date))}</div><div><b>الوقت:</b> ${fmtTime(m.match_time)}</div>
     <div><b>الملعب:</b> ${esc(m.venue_name||m.venue||'—')}</div><div><b>الحالة:</b> ${esc(STATUS[m.status]||m.status||'—')}</div></div>
-  <div class="score"><div class="tm"><div class="lg">${logo(h)}</div>${esc(tName(h))}</div><div class="res">${done(m)||m.status==='live'?`${m.home_score??0} - ${m.away_score??0}`:'—'}</div><div class="tm"><div class="lg">${logo(a)}</div>${esc(tName(a))}</div></div>
+  <div class="score"><div class="tm"><div class="lg">${logo(h)}</div>${esc(tName(h))}</div><div class="res">${done(m)||m.status==='live'?sc(m.home_score,m.away_score):'—'}</div><div class="tm"><div class="lg">${logo(a)}</div>${esc(tName(a))}</div></div>
   ${pensLine(m)?`<div class="pens">${pensLine(m)}</div>`:''}
   <h2>⚽ الأهداف</h2>${table(['الدقيقة','اللاعب','الرقم','الفريق'],goals.map(e=>({c:[min(e),esc(pName(e))+(isOwn(e)?' (هدف عكسي)':''),pNum(e),esc(tName(e.team_id))]})),[0,'r',0,0])}
   <h2>🟨🟥 البطاقات</h2>${table(['الدقيقة','اللاعب','الرقم','الفريق','البطاقة'],cards.map(e=>({c:[min(e),esc(pName(e)),pNum(e),esc(tName(e.team_id)),e.event_type==='red_card'?'🟥 حمراء':'🟨 صفراء']})),[0,'r',0,0,0])}
@@ -197,7 +200,7 @@ function rDay(){
   const body=list.length?list.map(m=>{const h=m.home_team_id,a=m.away_team_id,cardsH=D.events.filter(e=>e.match_id===m.id&&e.team_id===h&&e.event_type!=='goal'),cardsA=D.events.filter(e=>e.match_id===m.id&&e.team_id===a&&e.event_type!=='goal');
     const cl=arr=>arr.map(e=>(e.event_type==='red_card'?'🟥 ':'🟨 ')+esc(pName(e))+' '+min(e)).join('، ');
     return `<div class="mblock"><div class="hd"><span>المباراة ${m.match_no??''} — ${esc(roundName(m))}</span><span>${fmtTime(m.match_time)} — ${esc(STATUS[m.status]||m.status||'')}</span></div>
-    <div class="ln"><span class="h">${esc(tName(h))}</span><span class="s">${done(m)?`${m.home_score??0} - ${m.away_score??0}`:'—'}</span><span class="a">${esc(tName(a))}</span></div>
+    <div class="ln"><span class="h">${esc(tName(h))}</span><span class="s">${done(m)?sc(m.home_score,m.away_score):'—'}</span><span class="a">${esc(tName(a))}</span></div>
     ${pensLine(m)?`<div class="pens" style="margin:1mm 0 0;font-size:11.5pt">${pensLine(m)}</div>`:''}
     <div class="dt"><div>${teamLine(m.id,h,'goal')?'⚽ '+teamLine(m.id,h,'goal'):''}${cl(cardsH)?'<br>'+cl(cardsH):''}</div><div class="a">${teamLine(m.id,a,'goal')?'⚽ '+teamLine(m.id,a,'goal'):''}${cl(cardsA)?'<br>'+cl(cardsA):''}</div></div></div>`}).join(''):'<div class="empty">لا توجد مباريات في هذا اليوم</div>';
   const g=D.events.filter(e=>e.event_type==='goal'&&list.some(m=>m.id===e.match_id)).length;
@@ -228,7 +231,7 @@ function rCards(){
 }
 function rSchedule(){
   const groups={};D.matches.forEach(m=>{const k=ROUND_ORDER.includes(rk(m))?rk(m):'league';(groups[k]=groups[k]||[]).push(m)});
-  const body=ROUND_ORDER.filter(k=>groups[k]).map(k=>`<h2>${ROUND[k]}</h2>${table(['م','التاريخ','الوقت','الفريق الأول','النتيجة','الفريق الثاني','ملاحظة'],groups[k].map(m=>({c:[m.match_no??'',esc(fmtDate(m.match_date)),fmtTime(m.match_time),esc(tName(m.home_team_id)),done(m)?`<b style="direction:ltr;display:inline-block">${m.home_score??0} - ${m.away_score??0}</b>`:'—',esc(tName(m.away_team_id)),(m.home_penalties||m.away_penalties)?`ترجيح ${m.home_penalties}-${m.away_penalties}`:esc(done(m)?'':STATUS[m.status]||'')]})),[0,0,0,'r',0,'r',0])}`).join('');
+  const body=ROUND_ORDER.filter(k=>groups[k]).map(k=>`<h2>${ROUND[k]}</h2>${table(['م','التاريخ','الوقت','الفريق الأول','النتيجة','الفريق الثاني','ملاحظة'],groups[k].map(m=>({c:[m.match_no??'',esc(fmtDate(m.match_date)),fmtTime(m.match_time),esc(tName(m.home_team_id)),done(m)?sc(m.home_score,m.away_score):'—',esc(tName(m.away_team_id)),(m.home_penalties||m.away_penalties)?'ترجيح '+sc(m.home_penalties,m.away_penalties):esc(done(m)?'':STATUS[m.status]||'')]})),[0,0,0,'r',0,'r',0])}`).join('');
   const dn=D.matches.filter(done).length;
   return shell('جدول المباريات والنتائج',`المباريات المنتهية: ${dn} من ${D.matches.length}`,body);
 }
