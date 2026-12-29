@@ -454,6 +454,7 @@ body.v37 .public-tournament .m-card .mt-badge{background:var(--v-surface)!import
 
 <div class="main" style="padding-bottom:0">
   <div id="streamWrap"></div>
+  <div id="replayStrip"></div>
 </div>
 
 <div id="matchNewsTicker"></div>
@@ -505,6 +506,7 @@ const qs=new URLSearchParams(location.search);
 const MID=qs.get('id');
 const scopeUrl=url=>window.TournamentScope?.scopedUrl(url)||url;
 let cur=null;
+let __vidKey=null; /* V0.51.1: لا يُعاد تحميل المشغّل مع كل تحديث (كان يرجع البث للبداية كل 30 ثانية) */
 const EL={goal:'هدف',yellow_card:'بطاقة صفراء',red_card:'بطاقة حمراء',substitution:'تبديل',injury:'إصابة',var_goal_confirmed:'تأكيد هدف بعد مراجعة VAR',var_goal_disallowed:'إلغاء هدف بعد مراجعة VAR',var_penalty_review:'مراجعة ركلة جزاء عبر VAR',var_red_card_review:'مراجعة بطاقة حمراء عبر VAR'};
 const EI={goal:'⚽',yellow_card:'🟨',red_card:'🟥',substitution:'🔄',injury:'🩹',var_goal_confirmed:'✅',var_goal_disallowed:'❌',var_penalty_review:'🎯',var_red_card_review:'🟥'};
 
@@ -1067,17 +1069,19 @@ async function init(){
     const LR='https://raw.githubusercontent.com/gido70/Championship-Mansour-Bin-Zaid-Cup--2026/main/assets/';
     if(String(url||'').startsWith(LR))url='https://cdn.jsdelivr.net/gh/gido70/Championship-Mansour-Bin-Zaid-Cup--2026@main/assets/'+url.slice(LR.length);
     const y=String(url||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([a-zA-Z0-9_-]{6,})/);
-    if(y)return `<iframe src="https://www.youtube.com/embed/${y[1]}?rel=0&playsinline=1" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+    if(y)return `<iframe id="ytFrame" src="https://www.youtube.com/embed/${y[1]}?rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
     if(/\.(mp4|webm|mov|m4v|ogv|ogg)(\?|#|$)/i.test(url)||/\/storage\/v1\/object\//.test(url))return `<video src="${url}" controls playsinline preload="metadata" style="position:absolute;inset:0;width:100%;height:100%;background:#000"></video>`;
     return `<iframe src="${youtubeEmbed(url)}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
   }
   const vidUrl=m.stream_url||m.highlight_video_url;
   if(vidUrl){
     if(m.stream_url&&document.getElementById('floatBack'))document.getElementById('floatBack').href=scopeUrl('tournament.html?id='+(m.tournament_id||''));
+    if(__vidKey!==vidUrl){__vidKey=vidUrl;
     document.getElementById('streamWrap').innerHTML=`<div class="video-embed-wrap" id="videoEmbedBox">
       ${videoInner(vidUrl)}
       <button class="video-fs-btn" onclick="toggleVideoFullscreen()" title="ملء الشاشة">⛶</button>
-    </div>`;
+    </div>`;}
+    loadReplayStrip(m,vidUrl);
   }
 
   let winnerHtml='';
@@ -1325,6 +1329,38 @@ async function loadLineups(m,ht,at,hColor,aColor){
     <div style="height:1px;background:#EDEAE0;margin:16px 0"></div>
     ${teamBlock(aAll,at?.name_ar||at?.name||'',aColor,aSt,true)}`;
   window.UefaPlayerImages?.hydrate(wrap);
+}
+/* V0.51.1 — شريط «إعادة اللقطات»: يعيد الهدف أو الطرد داخل مشغّل المنصة نفسه (لا خروج إلى يوتيوب) */
+async function loadReplayStrip(m,vidUrl){
+  const box=document.getElementById('replayStrip');if(!box)return;
+  if(!/youtu/.test(String(vidUrl||''))){box.innerHTML='';return}
+  try{
+    const [{data:mk},{data:ev}]=await Promise.all([
+      sb.from('match_replay_marks').select('kind,video_seconds,event_id,label,clock_minute,created_at').eq('match_id',m.id).eq('is_visible',true),
+      sb.from('match_events').select('id,event_type,event_subtype,minute,team_id,player_id,manual_player_name').eq('match_id',m.id).in('event_type',['goal','red_card','penalty_missed']).order('minute')
+    ]);
+    const marks=mk||[],latest=k=>marks.filter(x=>x.kind===k).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
+    const h1=latest('h1'),h2=latest('h2'),half=m.half_length_minutes||20;
+    const ids=[...new Set((ev||[]).map(e=>e.player_id).filter(Boolean))];
+    const names={};if(ids.length){const {data:pl}=await sb.from('players').select('id,full_name_ar,name,number').in('id',ids);(pl||[]).forEach(p=>names[p.id]=p.full_name_ar||p.name)}
+    const items=(ev||[]).map(e=>{
+      const link=marks.filter(x=>x.kind==='event'&&x.event_id===e.id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
+      let t=null;if(link)t=Number(link.video_seconds)-8;else if(e.minute<=half&&h1)t=Number(h1.video_seconds)+(e.minute-1)*60;else if(e.minute>half&&h2)t=Number(h2.video_seconds)+(e.minute-half-1)*60;
+      const ic=e.event_type==='goal'?(e.event_subtype==='own_goal'?'↩️':'⚽'):e.event_type==='red_card'?'🟥':'❌';
+      return t==null?null:{t:Math.max(0,t),txt:`${ic} ${e.minute}′ ${names[e.player_id]||e.manual_player_name||''}`};
+    }).filter(Boolean);
+    marks.filter(x=>x.kind==='mark'&&['فار','جزاء','طرد','هدف'].includes(x.label)).forEach(x=>items.push({t:Math.max(0,Number(x.video_seconds)-8),txt:`${x.label==='فار'?'📺':'🎬'} ${x.clock_minute?x.clock_minute+'′ ':''}${x.label}`}));
+    items.sort((a,b)=>a.t-b.t);
+    if(!items.length){box.innerHTML='';return}
+    const esc2=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    box.innerHTML=`<div style="margin:8px 0 4px;font-weight:800">🎬 إعادة اللقطات</div><div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px">${items.map(i=>`<button type="button" onclick="replayAt(${i.t})" style="flex:none;border:1px solid rgba(201,168,76,.6);background:rgba(201,168,76,.12);color:inherit;border-radius:99px;padding:7px 12px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap">${esc2(i.txt)}</button>`).join('')}</div>`;
+  }catch(_){box.innerHTML=''}
+}
+function replayAt(t){
+  const f=document.getElementById('ytFrame');if(!f)return;
+  const send=(func,args)=>f.contentWindow?.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*');
+  send('seekTo',[t,true]);send('playVideo');
+  document.getElementById('streamWrap')?.scrollIntoView({behavior:'smooth',block:'center'});
 }
 init();
 sb.channel('match-live-'+MID)
