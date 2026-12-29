@@ -154,7 +154,7 @@ async function init(){
   ].map(x=>'<div class="detail"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>').join('');
   const ids=[...new Set([...events.map(x=>x.match_id),...lineups.map(x=>x.match_id),...motmRows.map(x=>x.id)].filter(Boolean))];
   if(ids.length){
-    const matchRes=await sb.from('matches').select('id,status,match_date,match_time,round_name,home_team_id,away_team_id,home_score,away_score,ht:teams!matches_home_team_id_fkey(id,name,name_ar,logo_url),at:teams!matches_away_team_id_fkey(id,name,name_ar,logo_url)').in('id',ids);
+    const matchRes=await sb.from('matches').select('id,tournament_id,status,match_date,match_time,round_name,home_team_id,away_team_id,home_score,away_score,ht:teams!matches_home_team_id_fkey(id,name,name_ar,logo_url),at:teams!matches_away_team_id_fkey(id,name,name_ar,logo_url)').in('id',ids);
     const matches=(matchRes.data||[]).sort((a,b)=>String(b.match_date||'').localeCompare(String(a.match_date||'')));
     const eventMap={};events.forEach(e=>{(eventMap[e.match_id]||(eventMap[e.match_id]=[])).push(e);});
     document.getElementById('matchHistory').innerHTML=matches.map(m=>{
@@ -163,7 +163,7 @@ async function init(){
       const date=m.match_date?window.PublicDate.format(m.match_date,{year:true}):'';
       const badges=(eventMap[m.id]||[]).map(e=>'<span class="event">'+eventLabel(e)+(e.minute!=null?' · '+esc(e.minute)+"'":'')+'</span>').join('');
       const won=motmRows.some(x=>x.id===m.id)?'<span class="event">⭐ رجل المباراة</span>':'';
-      return '<a class="match" href="match-live.html?id='+encodeURIComponent(m.id)+'&scope_tid='+encodeURIComponent(m.tournament_id)+'"><div class="match-top"><span>'+esc(({group:'دور المجموعات',playoff:'الملحق',round_of_16:'دور الـ16',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'المركز الثالث',final:'النهائي'})[m.round_name]||m.round_name||'مباراة')+'</span><span>'+esc(date)+'</span></div><div class="match-main"><div class="opponent">'+(opp?.logo_url?'<img src="'+esc(opp.logo_url)+'" alt="">':'⚽')+'<span>أمام '+esc(opp?.name_ar||opp?.name||'المنافس')+'</span></div><div class="score">'+esc(score)+'</div></div><div class="events">'+badges+won+'</div></a>';
+      return '<a class="match" href="match-live.html?id='+encodeURIComponent(m.id)+'&scope_tid='+encodeURIComponent(m.tournament_id)+'"><div class="match-top"><span>'+esc(({group:m.tournament_id==='c983ee0c-4434-470d-b0a2-6e6efe1ad650'?'مرحلة الدوري':'دور المجموعات',playoff:'الملحق',round_of_16:'دور الـ16',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'المركز الثالث',final:'النهائي'})[m.round_name]||m.round_name||'مباراة')+'</span><span>'+esc(date)+'</span></div><div class="match-main"><div class="opponent">'+(opp?.logo_url?'<img src="'+esc(opp.logo_url)+'" alt="">':'⚽')+'<span>أمام '+esc(opp?.name_ar||opp?.name||'المنافس')+'</span></div><div class="score">'+esc(score)+'</div></div><div class="events">'+badges+won+'</div></a>';
     }).join('')||'<div class="empty">لا توجد مباريات مسجلة بعد</div>';
   }
   document.getElementById('loading').classList.add('hide');

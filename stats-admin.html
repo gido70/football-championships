@@ -1029,6 +1029,12 @@ async function getGroupReportData(){
     sb.from('teams').select('id,name,name_ar,group_code,primary_color').eq('tournament_id',TID),
     sb.from('match_events').select('team_id,event_type').eq('tournament_id',TID).in('event_type',['yellow_card','red_card'])
   ]);
+  if(TID==='c983ee0c-4434-470d-b0a2-6e6efe1ad650'){ /* V0.50.0: كأس منصور 2027 = مرحلة الدوري (جدول واحد بحساب اللائحة) */
+    const {data:L}=await sb.rpc('mz_league_standings',{p_tournament:TID});const TM={};(allTeams||[]).forEach(t=>TM[t.id]=t);
+    const fpY={};(cards||[]).forEach(e=>{fpY[e.team_id]=fpY[e.team_id]||{y:0,r:0};if(e.event_type==='yellow_card')fpY[e.team_id].y++;else fpY[e.team_id].r++});
+    const rows=(L||[]).map(r=>({id:r.team_id,name:(TM[r.team_id]?.name_ar||TM[r.team_id]?.name||''),p:r.played,w:r.w,d:r.pw+r.pl,l:r.l,gf:r.gf,ga:r.ga,pts:r.pts,yellow:fpY[r.team_id]?.y||0,red:fpY[r.team_id]?.r||0}));
+    return{matches,teams:allTeams||[],groups:{'مرحلة الدوري':rows}};
+  }
   const teams=(allTeams||[]).filter(t=>t.group_code);
   return{matches,teams,groups:computeGroupStandings(matches,teams,cards||[])};
 }

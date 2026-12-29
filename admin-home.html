@@ -448,7 +448,7 @@ drawGroups();
 
 const dubaiToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dubai'}).format(new Date());
 const RL={group:'دور المجموعات',playoff:'الملحق',round_of_16:'دور الـ16',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'المركز الثالث',final:'النهائي'};
-const slotLabel=s=>{if(!s)return 'يُحدد لاحقًا';let m;if((m=s.match(/^#(\d+)$/)))return 'المركز '+m[1];if((m=s.match(/^(\d+)([A-Z])$/)))return m[1]+' المجموعة '+m[2];if((m=s.match(/^([WL])(\d+)$/)))return (m[1]==='W'?'فائز م':'خاسر م')+m[2];return s};
+const slotLabel=s=>{if(!s)return 'يُحدد لاحقًا';let m;if((m=s.match(/^[#P](\d+)$/)))return 'المركز '+m[1];if((m=s.match(/^(\d+)([A-Z])$/)))return m[1]+' المجموعة '+m[2];if((m=s.match(/^([WL])(\d+)$/)))return (m[1]==='W'?'فائز م':'خاسر م')+m[2];return s};
 const tname=(t,slot)=>t?(t.name_ar||t.name):slotLabel(slot);
 const fmtDay=d=>new Intl.DateTimeFormat('ar-AE',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
 const t12=t=>{if(!t)return '—';const [h,m]=t.split(':').map(Number);return `${((h+11)%12)+1}:${String(m).padStart(2,'0')}`};

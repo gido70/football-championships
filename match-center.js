@@ -265,6 +265,9 @@ function autoTab(m){const s=String(m.status||'').toLowerCase();return s==='live'
 
 /* ===== حالة المباراة والزر الذكي ===== */
 const isKO=m=>!/^group/i.test(m.round_name||'group');
+/* V0.50.0 — كأس منصور 2027 حسب اللائحة: لا تعادل في مرحلة الدوري (ترجيح 3 ركلات)، وكل الإقصاء وقت إضافي 5+5 ثم ترجيح */
+const LP27=m=>m&&m.tournament_id==='c983ee0c-4434-470d-b0a2-6e6efe1ad650';
+const pensDecided=m=>m.home_penalties!=null&&m.away_penalties!=null&&m.home_penalties!==m.away_penalties;
 function plan(m){
   const s=String(m.status||'').toLowerCase(),h=m.current_half||1,p=!!m.is_paused,draw=(m.home_score??0)===(m.away_score??0),ko=isKO(m);
   const noTeams=!m.home_team_id||!m.away_team_id;
@@ -272,13 +275,14 @@ function plan(m){
   if(s==='completed')return{main:['✅ انتهت المباراة',null,''],alt:['🏁 الختام',()=>{userTab=true;show('end')}]};
   if(s!=='live')return{main:['—',null,'']};
   const END=['⏹ إنهاء المباراة',()=>setMatchStatus('completed'),'stop',false];
-  if(h===5)return{main:END,alt:['🥅 الترجيح',()=>$('mcSo').click()]};
+  if(h===5)return LP27(m)&&draw&&!pensDecided(m)?{main:['🥅 سجّل نتيجة الترجيح أولًا',()=>$('mcSo').click(),'go',false],alt:END}:{main:END,alt:['🥅 الترجيح',()=>$('mcSo').click()]};
   const names={1:'الشوط الأول',2:'الشوط الثاني',3:'الإضافي الأول',4:'الإضافي الثاني'};
   if(!p)return{main:['⏸ نهاية '+names[h],pauseHalf,'pause',true]};
   if(h===1)return{main:['▶ بدء الشوط الثاني',()=>setHalf(2),'go',true]};
+  if(h===2&&LP27(m)&&draw)return ko?{main:['▶ الوقت الإضافي الأول (5 د)',()=>setHalf(3),'go',true]}:{main:['🎯 ركلات الترجيح (3 لكل فريق)',()=>setHalf(5),'go',true]};
   if(h===2)return ko&&draw?{main:['▶ الوقت الإضافي الأول',()=>setHalf(3),'go',true],alt:['🎯 ترجيح مباشرة',()=>setHalf(5),'',true]}:{main:END};
   if(h===3)return{main:['▶ بدء الإضافي الثاني',()=>setHalf(4),'go',true]};
-  if(h===4)return draw?{main:['🎯 بدء ركلات الترجيح',()=>setHalf(5),'go',true],alt:['⏹ إنهاء',END[1],'',false]}:{main:END};
+  if(h===4)return draw?(LP27(m)?{main:['🎯 بدء ركلات الترجيح (5 لكل فريق)',()=>setHalf(5),'go',true]}:{main:['🎯 بدء ركلات الترجيح',()=>setHalf(5),'go',true],alt:['⏹ إنهاء',END[1],'',false]}):{main:END};
   return{main:END};
 }
 let armed=null,armT=0,P={};
@@ -327,8 +331,8 @@ function tick(){
   const an=$('mcAddedNow');if(an)an.textContent=m.added_minutes?('معلن: +'+m.added_minutes):'';
   document.querySelectorAll('.ev-add').forEach(b=>{b.classList.toggle('mc-live-hide',s==='live');b.textContent=s==='live'?'➕ إضافة حدث':'➕ إضافة حدث متأخر / تصحيح'});
   if(lastCrew!==m.id){lastCrew=m.id;markCrew()}
-  const soB=$('mcSo');if(soB)soB.hidden=!isKO(m);
-  const so=document.querySelector('.mc-pane .var-box');if(so)so.style.display=isKO(m)?'':'none';
+  const soB=$('mcSo');if(soB)soB.hidden=!(isKO(m)||LP27(m));
+  const so=document.querySelector('.mc-pane .var-box');if(so)so.style.display=(isKO(m)||LP27(m))?'':'none';
   // شارة «مباشر» على تبويب المباراة
   const lb=document.querySelector('#mcTabs [data-mc=live]');if(lb){const has=lb.querySelector('i');if(s==='live'&&!has)lb.insertAdjacentHTML('beforeend','<i>مباشر</i>');if(s!=='live'&&has)has.remove()}
   if(curTab==='media')loadNews(false);
