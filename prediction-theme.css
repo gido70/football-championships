@@ -138,3 +138,9 @@ html[data-theme=dark] ::placeholder{color:#8fa3bf}
 html[data-theme=dark] :is(.p1 .av,.prof .av){background:linear-gradient(160deg,#f3dc97,#c9a84c)!important}
 html[data-theme=dark] body :is(.field label,label,h1){color:#f2f5fb!important}
 html[data-theme=dark] body .pens label{color:#f2f5fb!important}
+
+/* V0.52.4 — صفحات الترشيحات بلوحة 2027 الموحّدة */
+html[data-ed="mz27"]:not([data-theme="light"]){background:#1b3a56!important}
+html[data-ed="mz27"]:not([data-theme="light"]) body{background:radial-gradient(ellipse at 12% 7%,#4394ad6b,transparent 43%),linear-gradient(160deg,#214b66,#1b3a56 70%,#244f6f) fixed!important;--surface:#234b66;--card:#234b66;--soft:#2b5976;--line:#47738b;--muted:#d0e2ec;--mut:#d0e2ec;--page:#1b3a56}
+html[data-ed="mz27"] .hero{background:radial-gradient(ellipse at 50% 12%,#458bb5 0%,transparent 56%),linear-gradient(120deg,#224c72,#28658d 51%,#163b61)!important;border-bottom:2px solid #d6b570!important}
+html[data-ed="mz27"] .hero h1{color:#f8e2a4!important}

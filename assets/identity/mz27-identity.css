@@ -104,3 +104,10 @@ html[data-ed="mz27"] .h-center{grid-template-columns:60px auto}
 /* V0.52.2: الجوال — الترويسة إطار مستقل تحت شريط الساعة والكاميرا، بهامش من الجانبين وفي الوسط */
 @media(max-width:800px){html[data-ed="mz27"] .top{margin:calc(env(safe-area-inset-top,0px) + 8px) max(10px,env(safe-area-inset-left,0px)) 0 max(10px,env(safe-area-inset-right,0px))!important;padding-top:4px!important;border:1px solid #d6b57099!important;border-bottom:2px solid #d6b570!important;border-radius:18px!important}}
 @media(min-width:801px){html[data-ed="mz27"] .top{padding-top:env(safe-area-inset-top,0px)!important}}
+/* V0.52.4: شريط الأخبار بالذهبي، وشريط الرعاة بالأبيض */
+html[data-ed="mz27"] .news{background:linear-gradient(135deg,#f6e3a6,#e2c27a 55%,#cfa95c)!important;border:1px solid #e8cb85!important}
+html[data-ed="mz27"] .news .roll p,html[data-ed="mz27"] .news .roll p *{color:#13324d!important}
+html[data-ed="mz27"] .news .tag{background:linear-gradient(135deg,#1d5379,#13324d)!important;color:#f8e2a4!important}
+html[data-ed="mz27"] .sp-tick{background:#fff!important;border:1px solid #d6b57099!important;border-radius:14px}
+html[data-ed="mz27"] .sp-tick,html[data-ed="mz27"] .sp-tick *{color:#13324d}
+html[data-ed="mz27"] .sp-tag{background:linear-gradient(135deg,#1d5379,#13324d)!important;color:#f8e2a4!important}

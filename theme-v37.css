@@ -428,3 +428,9 @@ body.v37 #hero{margin-top:18px}
 html[data-ed="mz27"]:not([data-theme="light"]) body.v37{
   --v-bg:#123761;--v-bg2:#17496c;--v-surface:#1a4f74;--v-surface2:#1f5a82;--v-line:#2f6a8c;--v-muted:#cfe0ea;--v-accent:#d4be8c;
   background:radial-gradient(ellipse at 85% -5%,#3a7a9e 0,transparent 45%),radial-gradient(ellipse at 10% 35%,#285e80 0,transparent 42%),linear-gradient(160deg,#17496c,#123761 55%,#164264) fixed!important}
+
+/* V0.52.4 — لوحة 2027 الموحّدة في كل الصفحات (نفس ألوان الصفحة الرئيسية المعتمدة) */
+html[data-ed="mz27"]:not([data-theme="light"]){background:#1b3a56}
+html[data-ed="mz27"]:not([data-theme="light"]) body.v37{--v-bg:#183a56;--v-bg2:#1d4766;--v-surface:#234b66;--v-surface2:#2b5976;--v-line:#47738b;--v-muted:#d0e2ec;--v-accent:#f2d28a;background:radial-gradient(ellipse at 12% 7%,#4394ad6b,transparent 43%),radial-gradient(ellipse at 92% 18%,#327e9855,transparent 40%),linear-gradient(160deg,#214b66,#1b3a56 70%,#244f6f) fixed!important}
+html[data-ed="mz27"] body.v37 .nav{background:linear-gradient(120deg,#224c72,#28658d 51%,#163b61)!important;border-bottom:2px solid #d6b570!important;color:#fff}
+html[data-ed="mz27"] body.v37 .nav strong,html[data-ed="mz27"] body.v37 .nav b{color:#f8e2a4}
