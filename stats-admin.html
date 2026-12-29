@@ -19,7 +19,7 @@
 <title>تصدير التقارير</title>
 <link rel="stylesheet" href="admin.css">
 
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="vendor/xlsx-js-style.bundle.js?v=1.2.0"></script><script src="excel-style.js?v=55.0"></script>
 <script src="emergency-excel.js?v=54.3"></script>
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <script src="supabase-config.js"></script>
@@ -46,7 +46,7 @@
   <section id="emergencyPanel" class="panel" style="display:none;margin-top:24px;border:2px solid #e3b93f;background:rgba(227,185,63,.08)">
     <h3 id="backup">🛟 النسخة الاحتياطية (Excel) — كأس منصور 2027</h3>
     <p class="note">ملف مستقل كامل: المباريات والنتائج، ترتيب المجموعات، الفرق واللاعبون والجنسيات، الأهداف والبطاقات، VAR، التشكيلات، الجوائز، وسجل الأحداث، مع ورقة جاهزة للإدخال اليدوي عند الطوارئ.</p>
-    <div class="actions" style="margin-bottom:8px"><a class="btn" id="autoBackupBtn" style="background:linear-gradient(135deg,#1f9d55,#137a3f);color:#fff;text-decoration:none" href="https://raw.githubusercontent.com/gido70/football-championships/backups/backups/mz2027-latest.xlsx" target="_blank" rel="noopener">💾 آخر نسخة احتياطية تلقائية (GitHub)</a><a class="btn secondary" style="text-decoration:none" href="https://github.com/gido70/football-championships/tree/backups/backups" target="_blank" rel="noopener">📁 كل النسخ المحفوظة</a></div>
+    <div class="actions" style="margin-bottom:8px"><a class="btn" id="autoBackupBtn" style="background:linear-gradient(135deg,#1f9d55,#137a3f);color:#fff;text-decoration:none" href="https://raw.githubusercontent.com/gido70/football-championships/backups/backups/mz2027-latest.xlsx" target="_blank" rel="noopener">📥 ملف إدارة المباريات — أحدث نسخة كاملة</a><a class="btn secondary" style="text-decoration:none" href="https://github.com/gido70/football-championships/tree/backups/backups" target="_blank" rel="noopener">📁 كل النسخ المحفوظة</a><a class="btn secondary" style="text-decoration:none" href="https://github.com/gido70/football-championships/actions/workflows/backup-mz2027.yml" target="_blank" rel="noopener">🔄 تحديث النسخة الآن (GitHub ← Run workflow)</a></div>
     <p class="note" style="margin-top:0">تُحفَظ تلقائيًا كل ليلة 11:45 مساءً و1:15 فجرًا (بتوقيت الإمارات) إذا تغيّرت البيانات، مع نسخة مؤرخة لكل يوم مباريات. إذا توقفت المنصة تُدار المباراة من الملف: الأحداث في ورقة «الأهداف والبطاقات» (قوائم اختيار للمباراة والفريق واللاعب)، ولوحة المباراة في ورقة «إدارة مباراة»، والترتيب ومجاميع اللاعبين تُحسب تلقائيًا.</p>
     <div style="margin:10px 0;padding:12px;border:1px dashed rgba(225,188,104,.6);border-radius:12px">
       <b>⬆️ رفع ملف الطوارئ بعد عودة المنصة</b>
@@ -54,7 +54,7 @@
       <input type="file" id="emgFile" accept=".xlsx,.xlsm" style="max-width:100%">
       <div id="emgPreview" style="margin-top:10px"></div>
     </div>
-    <div class="actions"><button class="btn" id="emergencyDownloadBtn" style="background:linear-gradient(135deg,#d7ad31,#a97c13);color:#071426" onclick="downloadMansourEmergency()">⬇️ تنزيل نسخة الآن من المنصة</button></div>
+    <div class="actions"><button class="btn" id="emergencyDownloadBtn" style="background:linear-gradient(135deg,#d7ad31,#a97c13);color:#071426" onclick="downloadMansourEmergency()">⬇️ نسخة سريعة مبسّطة من المنصة الآن</button></div>
     <div class="status" id="emergencyMsg"></div>
   </section>
 
@@ -335,6 +335,7 @@ function markReportReady(blob,filename,type){
   if(panel){panel.style.display='block';panel.scrollIntoView({behavior:'smooth',block:'nearest'});}
 }
 function dl(wb,filename){
+  window.mzStyleWorkbook?.(wb,(TID==='c983ee0c-4434-470d-b0a2-6e6efe1ad650'?'بطولة كأس منصور بن زايد لكرة القدم 2027':(TNAME||'')));
   const bytes=XLSX.write(wb,{bookType:'xlsx',type:'array'});
   const blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   markReportReady(blob,filename,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');

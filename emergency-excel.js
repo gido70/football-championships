@@ -51,6 +51,7 @@
   function append(wb,ws,name){XLSX.utils.book_append_sheet(wb,ws,name.slice(0,31))}
   function download(wb,filename){
     wb.Props={...(wb.Props||{}),Title:filename,Subject:'نسخة طوارئ مستقلة',Author:'منصة البطولات',CreatedDate:new Date()};
+    window.mzStyleWorkbook?.(wb,/بلايستيشن|playstation/i.test(filename)?'بطولة البلايستيشن — كأس منصور بن زايد 2027':'بطولة كأس منصور بن زايد لكرة القدم 2027');
     const bytes=XLSX.write(wb,{bookType:'xlsx',type:'array',compression:true});
     const blob=new Blob([bytes],{type:MIME}),url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
