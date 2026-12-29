@@ -1628,9 +1628,15 @@ function startLiveRealtime(){
   if(liveMatchesChannel||!TID)return;
   liveMatchesChannel=sb.channel('tournament-live-'+TID)
     .on('postgres_changes',{event:'*',schema:'public',table:'matches',filter:'tournament_id=eq.'+TID},()=>{
-      loadLiveMatch();
-      delete loadTabData.state.ma;
-      if(document.getElementById('tc-ma')?.classList.contains('active'))loadTabData('ma');
+      const run=()=>{
+        loadLiveMatch();
+        delete loadTabData.state.ma;
+        if(document.getElementById('tc-ma')?.classList.contains('active'))loadTabData('ma');
+      };
+      /* V0.53.6 (كأس منصور 2027 فقط): توزيع التحديث على 1–4 ثوانٍ وجمع التعديلات المتتالية */
+      if(TID!=='c983ee0c-4434-470d-b0a2-6e6efe1ad650'){run();return;}
+      if(window.__rtLiveTimer)return;
+      window.__rtLiveTimer=setTimeout(()=>{window.__rtLiveTimer=null;run();},800+Math.random()*3200);
     }).subscribe();
 }
 

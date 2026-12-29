@@ -859,20 +859,31 @@ async function loadReact(){
     if(reactChannel)reactChannel.unsubscribe();
     reactChannel=sb.channel('react-'+cur.id)
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'match_reactions',filter:'match_id=eq.'+cur.id},
-        ()=>renderReact())
-      .subscribe();
+        (pl)=>{ if(reactLocal()){const k=pl?.new?.reaction;if(k&&__reactCounts){__reactCounts[k]=(__reactCounts[k]||0)+1;drawReact();}else renderReact();} else renderReact(); })
+      .subscribe(st=>{__reactLive=(st==='SUBSCRIBED');});
+    /* V0.53.6: مطابقة العدّاد مع القاعدة كل 30 ثانية (2027 فقط، والصفحة ظاهرة) */
+    if(reactLocal()&&!__reactSync)__reactSync=setInterval(()=>{if(!document.hidden)renderReact().catch(()=>{})},30000);
   }
   try{await renderReact();}catch(e){console.error(e);reactLoaded=false;document.getElementById('reactWrap').innerHTML='<div class="react-wrap"><div class="react-title">⚡ تفاعل مع المباراة</div><div class="react-sub" style="color:#c9454d">تعذر تشغيل التفاعل — يجب تهيئة جدول التفاعلات في قاعدة البيانات</div></div>';}
 }
 
+/* V0.53.6 (كأس منصور 2027 فقط): ضغطة تفاعل لا تجعل كل الصفحات تعيد طلب كل التفاعلات؛
+   الإشعار نفسه يحمل نوع التفاعل فيُضاف للعدّاد مباشرة، والمطابقة مع القاعدة كل 30 ثانية. */
+let __reactCounts=null,__reactLive=false,__reactSync=null;
+function reactLocal(){return cur?.tournament_id==='c983ee0c-4434-470d-b0a2-6e6efe1ad650';}
 async function renderReact(){
   const MID=cur?.id;
   if(!MID)return;
   const {data,error}=await sb.from('match_reactions').select('reaction').eq('match_id',MID);
   if(error)throw error;
-  const total=(data||[]).length;
   const counts={fire:0,wow:0,clap:0,sad:0};
   (data||[]).forEach(r=>counts[r.reaction]=(counts[r.reaction]||0)+1);
+  __reactCounts=counts;
+  drawReact();
+}
+function drawReact(){
+  const counts=__reactCounts||{fire:0,wow:0,clap:0,sad:0};
+  const total=Object.values(counts).reduce((a,b)=>a+b,0);
   const max=Math.max(...Object.values(counts),1);
 
   document.getElementById('reactWrap').innerHTML=`
@@ -920,6 +931,8 @@ async function sendReact(type,btn){
     document.getElementById('reactWrap').insertAdjacentHTML('afterbegin','<div class="react-wrap"><div class="react-sub" style="color:#c9454d">تعذر حفظ التفاعل — راجع تهيئة قاعدة البيانات</div></div>');
     return;
   }
+  // V0.53.6: في 2027 يصل الإشعار اللحظي للمرسل أيضًا فيُحسب مرة واحدة؛ إن لم يكن متصلًا نحسبه هنا
+  if(reactLocal()){ if(!__reactLive&&__reactCounts){__reactCounts[type]=(__reactCounts[type]||0)+1;drawReact();} return; }
   // تحديث العداد فوراً بدون انتظار Realtime
   const cnt=btn.querySelector('.react-cnt');
   cnt.textContent=parseInt(cnt.textContent||0)+1;
@@ -1368,9 +1381,17 @@ function replayAt(t){
   try{const u=new URL(f.src);u.searchParams.set('start',String(Math.floor(t)));u.searchParams.set('autoplay','1');__ytReady=false;f.src=u.toString()}catch(_){}
 }
 init();
+/* V0.53.6 (كأس منصور 2027 فقط): عند أي تعديل لا تطلب كل الصفحات البيانات في الثانية نفسها؛
+   كل صفحة تنتظر 1–4 ثوانٍ عشوائيًا وتجمع التعديلات المتتالية في طلب واحد. البطولات الأخرى كما هي. */
+let __rtInitTimer=null;
+function rtInit(){
+  if(cur?.tournament_id!=='c983ee0c-4434-470d-b0a2-6e6efe1ad650'){init();return;}
+  if(__rtInitTimer)return;
+  __rtInitTimer=setTimeout(()=>{__rtInitTimer=null;init();},800+Math.random()*3200);
+}
 sb.channel('match-live-'+MID)
-  .on('postgres_changes',{event:'*',schema:'public',table:'matches',filter:'id=eq.'+MID},()=>init())
-  .on('postgres_changes',{event:'*',schema:'public',table:'match_events',filter:'match_id=eq.'+MID},()=>init())
+  .on('postgres_changes',{event:'*',schema:'public',table:'matches',filter:'id=eq.'+MID},()=>rtInit())
+  .on('postgres_changes',{event:'*',schema:'public',table:'match_events',filter:'match_id=eq.'+MID},()=>rtInit())
   .subscribe();
 // شبكة أمان احتياطية لو تعطّل الاتصال اللحظي لأي سبب
 setInterval(()=>{ if(MID) init(); }, 30000);
