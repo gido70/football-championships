@@ -367,7 +367,7 @@ img[src=""], img:not([src]) { display:none !important; }
 @media(max-width:620px){.notification-control{margin:9px 8px;align-items:stretch;flex-direction:column;text-align:center}.notification-control button{width:100%}}
 </style>
 <link rel="stylesheet" href="public-ui.css?v=20260912-6">
-<link rel="stylesheet" href="theme-v37.css?v=37.8">
+<link rel="stylesheet" href="theme-v37.css?v=50.4">
 <link rel="stylesheet" href="shapes-v38.css?v=49.8">
 <script>
 (()=>{
@@ -392,6 +392,23 @@ html.media-only #newsBanner,html.media-only #scopeNotice,html.media-only .v37-ho
 .mo-page{max-width:900px;margin:0 auto;padding:12px 0 calc(30px + env(safe-area-inset-bottom))}
 .mo-intro{margin:6px 16px 4px;font-size:13.5px;color:var(--muted,#8a94a6)}
 .mo-empty{margin:24px 16px;padding:26px 16px;text-align:center;border:1px dashed rgba(201,168,76,.5);border-radius:16px;color:var(--muted,#8a94a6)}
+</style>
+<style id="v0504-news">
+.nc{max-width:900px;margin:8px auto 14px;padding:0 14px}
+.nc-h{font-family:'Amiri','Traditional Arabic',serif;font-size:21px;margin:14px 2px 8px}
+.nc-day{margin:0 0 10px;border:1px solid rgba(212,190,140,.45);border-radius:16px;background:var(--v-surface,rgba(255,255,255,.05));overflow:hidden}
+.nc-day>summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.nc-day>summary::-webkit-details-marker{display:none}.nc-day>summary span{font-size:12px;font-weight:600;opacity:.75}
+.nc-card{margin:0 10px 10px;padding:12px;border-radius:14px;background:var(--v-surface2,rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.08)}
+.nc-ed{margin:0 0 10px}.nc-ed p{margin:6px 0 0;font-size:14px;opacity:.9;line-height:1.7}
+.nc-top{display:flex;justify-content:space-between;font-size:12px;opacity:.8}.nc-live{color:#ff5c64;font-weight:800}
+.nc-score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:8px 0 4px;text-align:center}
+.nc-score b{font-size:15px}.nc-score span{font-size:22px;font-weight:900;letter-spacing:1px;direction:ltr;color:var(--v-accent,#d4be8c)}
+.nc-pens{text-align:center;font-size:12.5px;color:var(--v-accent,#d4be8c);margin-bottom:4px}
+.nc-row{font-size:13.5px;margin-top:6px;line-height:1.7}.nc-row .nm{opacity:.75;font-size:12px}
+.nc-more{margin-top:8px}.nc-more summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--v-accent,#d4be8c)}.nc-more p{margin:6px 0 0;font-size:13px;opacity:.9;border-inline-start:2px solid rgba(212,190,140,.5);padding-inline-start:8px}
+.nc-link{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--v-accent,#d4be8c);text-decoration:none}
+html[data-theme=light] .nc-day{background:#fff}html[data-theme=light] .nc-card{background:#f4f7fc;border-color:rgba(13,30,53,.08)}
 </style>
 </head>
 <body class="public-tournament v37">
@@ -541,7 +558,7 @@ html.media-only #newsBanner,html.media-only #scopeNotice,html.media-only .v37-ho
 </nav>
 
 <script src="supabase-config.js"></script>
-<script src="tournament-scope.js?v=20260922-1"></script>
+<script src="tournament-scope.js?v=50.4"></script>
 <script src="public-navigation.js?v=20260911-1"></script>
 <script src="public-date.js?v=20260910-1"></script>
 <script src="push-config.js?v=20260912-1"></script>
@@ -847,12 +864,44 @@ async function loadInfoHub(){
   bindMediaAccordions(sec);
 }
 async function loadNewsHub(){
+  /* V0.50.4 — أخبار البطولة منظمة: أخبار تحريرية أولًا، ثم ملخص لكل مباراة مجمّع حسب اليوم (النتيجة، الأهداف بالدقيقة، البطاقات، نجم المباراة، والأخبار المباشرة المكتوبة) بدل سيل الأحداث */
   const sec=document.getElementById('newsHubSection');
   if(CONTENT_VIS.news_center===false){sec.innerHTML='';return;}
-  const {count}=await sb.from('news_items').select('id',{count:'exact',head:true}).eq('tournament_id',TID).eq('is_visible',true).eq('is_active',true);
-  const total=Number(count)||0;
-  sec.innerHTML=`<details class="media-section media-accordion media-section--news"><summary class="media-section-head"><span class="media-section-title"><span>📰</span>مركز أخبار البطولة</span><span class="media-section-tools"><span class="media-section-count">${total}</span><span class="media-section-arrow" aria-hidden="true">⌄</span></span></summary><div class="media-section-body"><a class="section-launch" href="${scopeUrl('news-center-preview.html?id='+TID)}"><span>🗞️</span><b>فتح الأخبار والنتائج السابقة</b><small>ملخصات رياضية قصيرة وموثقة</small></a></div></details>`;
-  bindMediaAccordions(sec);
+  const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let teams=[],matches=[],events=[],news=[],players=[];
+  try{
+    [{data:teams},{data:matches},{data:events},{data:news}]=await Promise.all([
+      sb.from('teams').select('id,name,name_ar').eq('tournament_id',TID),
+      sb.from('matches').select('id,match_no,match_date,match_time,status,round_name,home_team_id,away_team_id,home_score,away_score,home_penalties,away_penalties,player_of_match_id').eq('tournament_id',TID).in('status',['completed','live']).order('match_date',{ascending:false}).order('match_time',{ascending:false}),
+      sb.from('match_events').select('match_id,team_id,player_id,minute,event_type,event_subtype,manual_player_name').eq('tournament_id',TID).in('event_type',['goal','yellow_card','red_card']),
+      sb.from('news_items').select('id,match_id,title,content,summary,source_type,created_at').eq('tournament_id',TID).eq('is_visible',true).order('created_at',{ascending:false}).limit(400)]);
+    const ids=[...new Set([...(events||[]).map(e=>e.player_id),...(matches||[]).map(m=>m.player_of_match_id)].filter(Boolean))];
+    if(ids.length){const r=await sb.from('players').select('id,name,full_name_ar').in('id',ids.slice(0,300));players=r.data||[]}
+  }catch(_){sec.innerHTML='';return;}
+  const T={};(teams||[]).forEach(t=>T[t.id]=t.name_ar||t.name||'');const P={};players.forEach(p=>P[p.id]=p.full_name_ar||p.name||'');
+  const RN={group:TID==='c983ee0c-4434-470d-b0a2-6e6efe1ad650'?'مرحلة الدوري':'دور المجموعات',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'المركز الثالث',final:'النهائي',round_of_16:'دور الـ16',playoff:'الملحق'};
+  const MECH=/^(🟢|1️⃣|2️⃣|🏁|⏸|▶|⏱|🔔)|بداية الشوط|بدأت مباراة|انتهت المباراة|استراحة|نهاية الشوط/;
+  const byMatch={};(news||[]).forEach(n=>{if(!n.match_id)return;const txt=(n.content||n.title||'').trim();if(!txt||MECH.test(txt))return;(byMatch[n.match_id]=byMatch[n.match_id]||[]).push(txt)});
+  const editorial=(news||[]).filter(n=>!n.match_id&&['automatic','manual'].includes(n.source_type)).slice(0,6);
+  const ev={};(events||[]).forEach(e=>{(ev[e.match_id]=ev[e.match_id]||[]).push(e)});
+  const dayLbl=d=>{try{return new Date(d+'T12:00:00+04:00').toLocaleDateString('ar-AE',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Dubai'})}catch(_){return d}};
+  const card=m=>{const L=(ev[m.id]||[]).slice().sort((a,b)=>(a.minute||0)-(b.minute||0));
+    const goals=L.filter(e=>e.event_type==='goal'),side=t=>goals.filter(e=>e.team_id===t).map(e=>`${E(P[e.player_id]||e.manual_player_name||'—')}${e.event_subtype==='own_goal'?' (عكسي)':e.event_subtype==='penalty'?' (جزاء)':''} <span class="nm">${e.minute?e.minute+'′':''}</span>`).join('، ');
+    const y=L.filter(e=>e.event_type==='yellow_card').length,r=L.filter(e=>e.event_type==='red_card').length;
+    const pens=m.home_score===m.away_score&&m.home_penalties!=null&&m.away_penalties!=null?`<div class="nc-pens">ركلات الترجيح ${m.home_penalties}–${m.away_penalties}</div>`:'';
+    const live=byMatch[m.id]||[];
+    return `<article class="nc-card"><div class="nc-top"><span>${E(RN[m.round_name]||m.round_name||'')}${m.match_no?' · مباراة '+m.match_no:''}</span>${m.status==='live'?'<span class="nc-live">● مباشر</span>':''}</div>
+      <div class="nc-score"><b>${E(T[m.home_team_id]||'')}</b><span>${m.home_score??0} – ${m.away_score??0}</span><b>${E(T[m.away_team_id]||'')}</b></div>${pens}
+      ${goals.length?`<div class="nc-row">⚽ ${[side(m.home_team_id),side(m.away_team_id)].filter(Boolean).join(' · ')}</div>`:''}
+      ${y||r?`<div class="nc-row">${y?`🟨 ${y}`:''} ${r?`🟥 ${r}`:''}</div>`:''}
+      ${m.player_of_match_id&&P[m.player_of_match_id]?`<div class="nc-row">⭐ نجم المباراة: ${E(P[m.player_of_match_id])}</div>`:''}
+      ${live.length?`<details class="nc-more"><summary>📝 من الملعب (${live.length})</summary>${live.slice(0,12).map(t=>`<p>${E(t)}</p>`).join('')}</details>`:''}
+      <a class="nc-link" href="${scopeUrl('match-live.html?id='+m.id)}">تفاصيل المباراة ←</a></article>`};
+  const days={};(matches||[]).forEach(m=>{const d=m.match_date||'—';(days[d]=days[d]||[]).push(m)});
+  const dk=Object.keys(days).sort().reverse();
+  const html=(editorial.length?`<h3 class="nc-h">📰 أخبار البطولة</h3>${editorial.map(n=>`<article class="nc-card nc-ed"><b>${E(n.title||'')}</b>${n.summary||n.content?`<p>${E((n.summary||n.content||'').slice(0,220))}</p>`:''}</article>`).join('')}`:'')+
+    (dk.length?`<h3 class="nc-h">⚽ أخبار المباريات</h3>${dk.map((d,i)=>`<details class="nc-day"${i<2?' open':''}><summary>${E(d==='—'?'بدون موعد':dayLbl(d))} <span>${days[d].length} ${days[d].length>1?'مباريات':'مباراة'}</span></summary>${days[d].map(card).join('')}</details>`).join('')}`:'');
+  sec.innerHTML=html?`<section class="nc">${html}</section>`:'';
 }
 const LEGACY_MEDIA_ROOT='https://raw.githubusercontent.com/gido70/Championship-Mansour-Bin-Zaid-Cup--2026/main/assets/';
 function localLegacyMedia(value){

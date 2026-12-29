@@ -21,7 +21,7 @@ body{font-family:"Tajawal",sans-serif;background:#0d1117;color:#e6edf3;direction
 </style>
 <link rel="stylesheet" href="tournament-theme.css?v=20261105-1"><link rel="stylesheet" href="public-navigation.css?v=20260911-1">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme-v37.css?v=37.8">
+<link rel="stylesheet" href="theme-v37.css?v=50.4">
 <link rel="stylesheet" href="shapes-v38.css?v=49.8">
 <style id="v37-auto">
 /* V0.37: تحويل آلي لألوان هذه الصفحة إلى الهوية الجديدة */
@@ -53,8 +53,8 @@ body.v37 .player-mini-photo,body.v37 .player-mini-ph{border-color:var(--v-line)!
 <body class="v37 v37-page">
 <nav class="nav"><strong>📰 النشرات الرسمية</strong><a href="index.html" id="backLink">← البطولة</a></nav>
 <main class="wrap"><h1 class="page-title" id="tourName">نشرات البطولة</h1><p class="page-sub">الأعداد مرتبة من الأحدث إلى الأقدم</p><div id="app"><div class="loading">⏳ جاري تحميل الأعداد...</div></div></main>
-<section class="viewer" id="viewer" aria-hidden="true"><div class="viewer-top"><div class="viewer-row"><button class="tool-btn gold" id="closeBtn">✕ إغلاق</button><div class="viewer-title" id="viewerTitle"></div><button class="tool-btn" id="zoomOut" aria-label="تصغير">−</button><button class="tool-btn" id="zoomIn" aria-label="تكبير">＋</button><a class="tool-link" id="directLink" target="_blank" rel="noopener">PDF ↗</a></div><div class="viewer-nav"><button class="tool-btn" id="newerBtn">الأحدث ↑</button><span id="issuePosition"></span><button class="tool-btn" id="olderBtn">الأقدم ↓</button></div></div><div class="pdf-scroll" id="pdfScroll"><div class="pdf-pages" id="pdfPages"></div></div></section>
-<script src="vendor/supabase.min.js?v=20260910-1"></script><script src="supabase-config.js"></script><script src="tournament-scope.js?v=20260914-2"></script><script src="public-navigation.js?v=20260911-1"></script><script src="public-date.js?v=20260910-1"></script>
+<section class="viewer" id="viewer" aria-hidden="true"><div class="viewer-top"><div class="viewer-row"><button class="tool-btn gold" id="closeBtn">→ رجوع للقائمة</button><a class="vhome" id="viewerHome" href="tournament.html">🏠 البطولة</a><div class="viewer-title" id="viewerTitle"></div><button class="tool-btn" id="zoomOut" aria-label="تصغير">−</button><button class="tool-btn" id="zoomIn" aria-label="تكبير">＋</button><a class="tool-link" id="directLink" target="_blank" rel="noopener">PDF ↗</a></div><div class="viewer-nav"><button class="tool-btn" id="newerBtn">الأحدث ↑</button><span id="issuePosition"></span><button class="tool-btn" id="olderBtn">الأقدم ↓</button></div></div><div class="pdf-scroll" id="pdfScroll"><div class="pdf-pages" id="pdfPages"></div></div></section>
+<script src="vendor/supabase.min.js?v=20260910-1"></script><script src="supabase-config.js"></script><script src="tournament-scope.js?v=50.4"></script><script src="public-navigation.js?v=20260911-1"></script><script src="public-date.js?v=20260910-1"></script>
 <script type="module">
 import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@5.7.284/build/pdf.min.mjs';
 pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.7.284/build/pdf.worker.min.mjs';
@@ -69,5 +69,7 @@ async function renderActive(){const d=docs[activeIndex],url=mediaUrl(d.pdf_url),
 function closeViewer(fromPop=false){renderToken++;$('viewer').classList.remove('open');$('viewer').setAttribute('aria-hidden','true');document.body.classList.remove('viewer-open');$('pdfPages').innerHTML='';if(!fromPop&&history.state?.newsletter)history.back();}
 $('closeBtn').onclick=()=>closeViewer();$('newerBtn').onclick=()=>{if(activeIndex>0){activeIndex--;history.replaceState({newsletter:true},'',scopeUrl(`documents.html?id=${TID}&open=${docs[activeIndex].id}`));renderActive();}};$('olderBtn').onclick=()=>{if(activeIndex<docs.length-1){activeIndex++;history.replaceState({newsletter:true},'',scopeUrl(`documents.html?id=${TID}&open=${docs[activeIndex].id}`));renderActive();}};$('zoomIn').onclick=()=>{zoom=Math.min(2,zoom+.2);renderActive();};$('zoomOut').onclick=()=>{zoom=Math.max(.8,zoom-.2);renderActive();};window.addEventListener('popstate',()=>{if($('viewer').classList.contains('open'))closeViewer(true);});window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('viewer').classList.contains('open'))closeViewer();});load();
 </script>
+<script>/* V0.50.4 — زر «البطولة» داخل عارض الملفات */(function(){const q=new URLSearchParams(location.search),id=q.get('id')||q.get('tid')||'';if(!/^[0-9a-f-]{36}$/.test(id))return;const h=window.TournamentScope?.scopedUrl('tournament.html?id='+id)||('tournament.html?id='+id);const a=document.getElementById('viewerHome');if(a)a.href=h})();</script>
+<style>.vhome{display:inline-flex;align-items:center;gap:4px;padding:8px 12px;border-radius:12px;border:1px solid rgba(212,190,140,.7);color:inherit;text-decoration:none;font-weight:700;font-size:13.5px;background:rgba(255,255,255,.08);white-space:nowrap;margin-inline-start:6px}</style>
 </body>
 </html>

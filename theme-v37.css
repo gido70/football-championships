@@ -423,3 +423,8 @@ body.v37 .v37-news-top .ticker-line{height:46px;border-radius:14px}
 .v37-mcard .k.live{color:var(--v-live);font-weight:700}
 /* «بالأرقام» بعد مباريات اليوم */
 body.v37 #hero{margin-top:18px}
+
+/* V0.50.4 — كأس منصور 2027: ألوان الهوية (إعلان اللجنة) بالدرجات الزرقاء الأفتح في الوضع الليلي؛ النهاري كما هو */
+html[data-ed="mz27"]:not([data-theme="light"]) body.v37{
+  --v-bg:#123761;--v-bg2:#17496c;--v-surface:#1a4f74;--v-surface2:#1f5a82;--v-line:#2f6a8c;--v-muted:#cfe0ea;--v-accent:#d4be8c;
+  background:radial-gradient(ellipse at 85% -5%,#3a7a9e 0,transparent 45%),radial-gradient(ellipse at 10% 35%,#285e80 0,transparent 42%),linear-gradient(160deg,#17496c,#123761 55%,#164264) fixed!important}

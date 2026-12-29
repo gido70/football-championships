@@ -99,6 +99,8 @@
     document.documentElement.style.setProperty('--theme-on-primary',palette.onPrimary);
     document.documentElement.style.setProperty('--theme-on-secondary',palette.onAccent);
     document.body?.classList.add('tournament-themed');
+    /* V0.50.4 — هوية كأس منصور 2027 (درجات الإعلان الزرقاء الأفتح) في كل الصفحات العامة */
+    try{const tid=t.id||rootTournamentId||'';if(tid==='c983ee0c-4434-470d-b0a2-6e6efe1ad650')document.documentElement.dataset.ed='mz27'}catch(_){}
     const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=primary;
     decorateTournamentNav(t);
   }
