@@ -3,6 +3,6 @@
 html[data-ed="mz27"] .top .top-row{position:relative}
 html[data-ed="mz27"] .top .top-row::before{content:"";position:absolute;z-index:0;pointer-events:none;
   left:50%;top:4px;width:182px;height:158px;transform:translateX(-58%);
-  background:url(../brand/mz27-ball-flame-full.png) center/contain no-repeat;opacity:.24}
+  background:url(../brand/mz27-ball-flame-full.png?v=53.3) center/contain no-repeat;opacity:.3}
 html[data-ed="mz27"] .top .top-row>*{position:relative;z-index:1}
-@media(max-width:800px){html[data-ed="mz27"] .top .top-row::before{width:150px;height:130px;top:2px;transform:translateX(-52%);opacity:.2}}
+@media(max-width:800px){html[data-ed="mz27"] .top .top-row::before{width:205px;height:178px;left:calc(45% - 146px);top:54%;transform:translateY(-50%) rotate(-10deg);opacity:.32}}
