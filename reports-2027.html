@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#183a56">
+<title>التقارير الرسمية — كأس منصور بن زايد 2027</title>
+<script src="vendor/supabase.min.js?v=20260910-1"></script>
+<script src="supabase-config.js"></script>
+<script src="auth-guard.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* V0.54.0 — التقارير الرسمية لبطولة كأس منصور 2027: خط الأميري، ترويسة الهوية، مقاس A4 */
+:root{--navy:#183a56;--navy2:#28658d;--gold:#c9a84c;--gold2:#f3cf6e;--ink:#14212f;--line:#cfd8e2;--soft:#f4f7fa}
+*{box-sizing:border-box;font-family:"Amiri",serif}
+html,body{margin:0;background:#e9eef3;color:var(--ink)}
+/* شريط الأدوات (لا يُطبع) */
+.bar{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#224c72,#28658d);color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 10px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.bar .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:1000px;margin:auto}
+.bar .nav{justify-content:space-between;margin-bottom:8px}
+.bar a.btn,.bar button,.bar select,.bar input{font-size:16px;border-radius:10px;border:1px solid rgba(255,255,255,.35);padding:7px 12px;min-height:40px}
+.bar a.btn{color:#fff;text-decoration:none;background:rgba(255,255,255,.12);display:inline-flex;align-items:center;gap:6px}
+.bar h1{margin:0;font-size:20px;color:var(--gold2)}
+.bar select,.bar input{background:#fff;color:var(--ink);flex:1 1 200px}
+.bar button{background:linear-gradient(135deg,#f3cf6e,#c9a84c);color:#1d1a10;font-weight:700;border:0;cursor:pointer}
+.bar button.ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.bar .hint{font-size:14px;opacity:.85;width:100%;text-align:center}
+#note{flex:1 1 100%}
+/* الورقة */
+.sheet{width:210mm;min-height:297mm;margin:16px auto 40px;background:#fff;box-shadow:0 6px 28px rgba(16,40,70,.18);padding:0 0 16mm;position:relative}
+.lh{background:linear-gradient(120deg,#183a56 0%,#234b66 55%,#28658d 100%);color:#fff;padding:9mm 12mm 7mm;display:grid;grid-template-columns:26mm 1fr 26mm;align-items:center;border-bottom:3px solid var(--gold);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.lh img{width:24mm;height:30mm;object-fit:contain}
+.lh .t{text-align:center}
+.lh .t b{display:block;font-size:25pt;color:var(--gold2);line-height:1.25;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000}
+.lh .t span{display:block;font-size:15pt;font-weight:700;margin-top:1mm}
+.lh .t small{display:block;font-size:12pt;color:var(--gold2);font-weight:700;margin-top:1mm}
+.lh .side{font-size:10.5pt;text-align:left;line-height:1.6;opacity:.95}
+.doc{padding:7mm 12mm 0}
+.title{text-align:center;margin:0 0 2mm;font-size:21pt;color:var(--navy);font-weight:700}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4mm;font-size:11.5pt;color:#40536a;border-bottom:1.5px solid var(--gold);padding-bottom:2.5mm;margin-bottom:5mm}
+h2{font-size:15.5pt;color:var(--navy);margin:6mm 0 2.5mm;padding-right:3mm;border-right:4px solid var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:12.5pt;margin-bottom:4mm;page-break-inside:auto}
+th{background:var(--navy);color:#fff;font-weight:700;padding:2.2mm 2mm;border:1px solid #0f2a40;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+td{padding:1.9mm 2mm;border:1px solid var(--line);text-align:center}
+tr:nth-child(even) td{background:var(--soft);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+tr{page-break-inside:avoid}
+td.r{text-align:right}
+tr.q td{background:#fbf3dc!important}
+.legend{font-size:11pt;color:#53657a;margin:-1mm 0 4mm}
+.legend i{display:inline-block;width:10px;height:10px;background:#fbf3dc;border:1px solid var(--gold);margin-left:5px;vertical-align:middle}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6mm;border:1.5px solid var(--line);border-radius:4mm;padding:5mm;margin:2mm 0 4mm;background:linear-gradient(180deg,#fff,#f6f9fc)}
+.score .tm{text-align:center;font-size:17pt;font-weight:700;color:var(--navy)}
+.score .tm .lg{width:17mm;height:17mm;margin:0 auto 2mm;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--navy);color:#fff;font-size:14pt;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.score .tm .lg img{width:100%;height:100%;object-fit:contain;background:#fff}
+.score .res{font-size:34pt;font-weight:700;color:var(--ink);direction:ltr;white-space:nowrap}
+.pens{text-align:center;font-size:13pt;font-weight:700;color:#8a6a12;margin:-2mm 0 4mm}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:2mm 6mm;font-size:12.5pt;margin-bottom:3mm}
+.kv div{border-bottom:1px dotted var(--line);padding:1mm 0}
+.kv b{color:var(--navy)}
+.mblock{border:1px solid var(--line);border-radius:3mm;padding:3mm 4mm;margin-bottom:4mm;page-break-inside:avoid}
+.mblock .hd{display:flex;justify-content:space-between;font-size:11.5pt;color:#53657a;margin-bottom:1.5mm}
+.mblock .ln{display:grid;grid-template-columns:1fr auto 1fr;gap:4mm;align-items:center;font-size:15pt;font-weight:700}
+.mblock .ln .a{text-align:left}.mblock .ln .h{text-align:right}
+.mblock .ln .s{direction:ltr;font-size:18pt;color:var(--navy)}
+.mblock .dt{display:grid;grid-template-columns:1fr 1fr;gap:4mm;font-size:11.5pt;margin-top:1.5mm;color:#2b3c50}
+.mblock .dt .a{text-align:left}
+.empty{text-align:center;color:#7a8a9b;padding:6mm;font-size:13pt}
+.note{border:1.5px solid var(--gold);background:#fffaf0;border-radius:3mm;padding:3mm 4mm;font-size:13pt;margin:5mm 0;white-space:pre-wrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sign{margin-top:9mm;display:flex;justify-content:flex-start}
+.sign div{text-align:center;font-size:13pt;color:var(--navy);font-weight:700;min-width:62mm;border-top:1px solid var(--navy);padding-top:2mm}
+.foot{position:absolute;bottom:6mm;left:12mm;right:12mm;display:flex;justify-content:space-between;font-size:10pt;color:#5d6f83;border-top:1px solid var(--line);padding-top:2mm}
+@page{size:A4;margin:10mm 0 14mm}
+@page{@bottom-center{content:"صفحة " counter(page) " من " counter(pages);font-family:"Amiri",serif;font-size:10pt;color:#5d6f83}}
+@media print{
+  html,body{background:#fff}
+  .bar{display:none!important}
+  .sheet{margin:0;box-shadow:none;width:auto;min-height:0;padding-bottom:0}
+  .lh{margin-top:-10mm}
+  .foot{position:fixed;bottom:-9mm}
+}
+@media screen and (max-width:820px){
+  .sheet{width:100%;min-height:0;margin:8px 0 30px;zoom:.5}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="row nav">
+    <a class="btn" id="back" href="admin-home.html">→ لوحة الأدمن</a>
+    <h1>📄 التقارير الرسمية — 2027</h1>
+    <a class="btn" href="tournament.html?id=c983ee0c-4434-470d-b0a2-6e6efe1ad650">🏠 البطولة</a>
+  </div>
+  <div class="row">
+    <select id="type" aria-label="نوع التقرير">
+      <option value="match">📋 تقرير مباراة</option>
+      <option value="day">📅 نتائج يوم (جولة)</option>
+      <option value="standings">🏆 الترتيب الرسمي — مرحلة الدوري</option>
+      <option value="scorers">⚽ الهدافون</option>
+      <option value="cards">🟨🟥 البطاقات الصفراء والحمراء</option>
+      <option value="schedule">🗓 جدول المباريات والنتائج</option>
+    </select>
+    <select id="match" aria-label="المباراة"></select>
+    <select id="day" aria-label="اليوم" hidden></select>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <input id="note" placeholder="ملاحظة اللجنة المنظمة (اختياري) — تظهر داخل التقرير">
+  </div>
+  <div class="row" style="margin-top:8px;justify-content:center">
+    <button id="pdf">🖨️ حفظ PDF / طباعة</button>
+    <button class="ghost" id="reload">↻ تحديث البيانات</button>
+    <div class="hint">للحفظ PDF: اضغط «حفظ PDF» ثم اختر «حفظ بتنسيق PDF». في الجوال: مشاركة ← طباعة ← مشاركة PDF.</div>
+  </div>
+</div>
+<article class="sheet" id="sheet"><div class="empty">⏳ جاري تحميل بيانات البطولة…</div></article>
+
+<script>
+const TID='c983ee0c-4434-470d-b0a2-6e6efe1ad650';
+const sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+const ROUND={group:'مرحلة الدوري',league:'مرحلة الدوري',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مباراة المركز الثالث',final:'المباراة النهائية'};
+const ROUND_ORDER=['league','quarter_final','semi_final','third_place','final'];
+const STATUS={completed:'انتهت',finished:'انتهت',ended:'انتهت',live:'جارية',scheduled:'لم تُلعب بعد'};
+const D={matches:[],teams:{},players:{},events:[],standings:[]};
+const done=m=>['completed','finished','ended'].includes(m.status);
+const rk=m=>m.stage_code||m.round_name||'league';
+const roundName=m=>ROUND[m.stage_code]||ROUND[m.round_name]||'مرحلة الدوري';
+const tName=id=>D.teams[id]?.name_ar||D.teams[id]?.name||'—';
+const pName=e=>{const p=D.players[e.player_id];return p?.full_name_ar||p?.name||e.manual_player_name||'—'};
+const pNum=e=>D.players[e.player_id]?.number??'';
+const fmtDate=d=>{if(!d)return '—';try{return new Date(d+'T12:00:00').toLocaleDateString('ar-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(_){return d}};
+const fmtTime=t=>t?String(t).slice(0,5):'—';
+const issued=()=>new Date().toLocaleString('ar-u-nu-latn',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const isOwn=e=>e.event_subtype==='own_goal';
+
+async function load(){
+  $('sheet').innerHTML='<div class="empty">⏳ جاري تحميل بيانات البطولة…</div>';
+  const [m,t,e,s]=await Promise.all([
+    sb.from('matches').select('id,match_no,round_name,stage_code,match_date,match_time,venue,venue_name,status,home_team_id,away_team_id,home_score,away_score,home_penalties,away_penalties,referee_1,referee_2,player_of_match_id').eq('tournament_id',TID).order('match_no'),
+    sb.from('teams').select('id,name,name_ar,logo_url').eq('tournament_id',TID),
+    sb.from('match_events').select('id,match_id,team_id,player_id,event_type,event_subtype,minute,event_order,manual_player_name,created_at').eq('tournament_id',TID).in('event_type',['goal','yellow_card','red_card']).order('minute').order('created_at'),
+    sb.rpc('mz_league_standings',{p_tournament:TID})
+  ]);
+  if(m.error||t.error||e.error){$('sheet').innerHTML='<div class="empty">تعذر تحميل البيانات. تأكد من تسجيل الدخول بحساب الأدمن.</div>';return}
+  D.matches=m.data||[];D.teams={};(t.data||[]).forEach(x=>D.teams[x.id]=x);D.events=e.data||[];D.standings=s.data||[];
+  const pids=[...new Set(D.events.map(x=>x.player_id).concat(D.matches.map(x=>x.player_of_match_id)).filter(Boolean))];
+  D.players={};
+  for(let i=0;i<pids.length;i+=150){const {data}=await sb.from('players').select('id,name,full_name_ar,number,team_id').in('id',pids.slice(i,i+150));(data||[]).forEach(p=>D.players[p.id]=p)}
+  fillPickers();render();
+}
+function fillPickers(){
+  const keepM=$('match').value,keepD=$('day').value;
+  $('match').innerHTML=D.matches.map(m=>`<option value="${m.id}">م${m.match_no} — ${esc(tName(m.home_team_id))} × ${esc(tName(m.away_team_id))}${done(m)?` (${m.home_score??0}-${m.away_score??0})`:''} — ${esc(roundName(m))}</option>`).join('');
+  const lastDone=[...D.matches].reverse().find(done);
+  $('match').value=keepM&&D.matches.some(m=>m.id===keepM)?keepM:(lastDone?.id||D.matches[0]?.id||'');
+  const days=[...new Set(D.matches.map(m=>m.match_date).filter(Boolean))].sort();
+  $('day').innerHTML=days.map(d=>`<option value="${d}">${esc(fmtDate(d))}</option>`).join('');
+  const lastDay=lastDone?.match_date;
+  $('day').value=keepD&&days.includes(keepD)?keepD:(lastDay||days[0]||'');
+}
+function shell(title,sub,body){
+  const note=$('note').value.trim();
+  return `<header class="lh"><img src="assets/brand/mz27-cup-gold.png" alt="">
+    <div class="t"><b>بطولة كأس منصور بن زايد</b><span>لكرة القدم — النسخة 2027</span><small>${esc(title)}</small></div>
+    <div class="side">الأرشيف الرسمي<br>للبطولة</div></header>
+  <div class="doc"><h1 class="title">${esc(title)}</h1>
+  <div class="meta"><span>${sub||''}</span><span>تاريخ الإصدار: ${esc(issued())}</span></div>
+  ${body}
+  ${note?`<div class="note"><b>ملاحظة اللجنة المنظمة:</b>\n${esc(note)}</div>`:''}
+  <div class="sign"><div>اللجنة المنظمة<br>بطولة كأس منصور بن زايد 2027</div></div></div>
+  <div class="foot"><span>صادر عن اللجنة المنظمة — بطولة كأس منصور بن زايد لكرة القدم 2027</span><span>وثيقة رسمية</span></div>`;
+}
+const table=(heads,rows,cls)=>rows.length?`<table><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr${r.cls?` class="${r.cls}"`:''}>${r.c.map((c,i)=>`<td${cls&&cls[i]?` class="${cls[i]}"`:''}>${c}</td>`).join('')}</tr>`).join('')}</table>`:'<div class="empty">لا توجد بيانات</div>';
+const logo=id=>{const t=D.teams[id];return t?.logo_url?`<img src="${esc(t.logo_url)}" alt="">`:esc(String(tName(id)).trim().slice(0,1))};
+const pensLine=m=>(m.home_penalties!=null&&m.away_penalties!=null&&(m.home_penalties||m.away_penalties))?`ركلات الترجيح: ${esc(tName(m.home_team_id))} ${m.home_penalties} – ${m.away_penalties} ${esc(tName(m.away_team_id))} — الفائز: ${esc(tName(m.home_penalties>m.away_penalties?m.home_team_id:m.away_team_id))}`:'';
+const evOf=(mid,type)=>D.events.filter(e=>e.match_id===mid&&e.event_type===type);
+const min=e=>e.minute!=null?e.minute+"'":'—';
+
+function rMatch(){
+  const m=D.matches.find(x=>x.id===$('match').value);if(!m)return shell('تقرير مباراة','','<div class="empty">اختر مباراة</div>');
+  const h=m.home_team_id,a=m.away_team_id,goals=evOf(m.id,'goal'),cards=D.events.filter(e=>e.match_id===m.id&&e.event_type!=='goal');
+  const pom=m.player_of_match_id?D.players[m.player_of_match_id]:null;
+  let body=`<div class="kv"><div><b>المرحلة:</b> ${esc(roundName(m))}</div><div><b>رقم المباراة:</b> ${m.match_no??'—'}</div>
+    <div><b>التاريخ:</b> ${esc(fmtDate(m.match_date))}</div><div><b>الوقت:</b> ${fmtTime(m.match_time)}</div>
+    <div><b>الملعب:</b> ${esc(m.venue_name||m.venue||'—')}</div><div><b>الحالة:</b> ${esc(STATUS[m.status]||m.status||'—')}</div></div>
+  <div class="score"><div class="tm"><div class="lg">${logo(h)}</div>${esc(tName(h))}</div><div class="res">${done(m)||m.status==='live'?`${m.home_score??0} - ${m.away_score??0}`:'—'}</div><div class="tm"><div class="lg">${logo(a)}</div>${esc(tName(a))}</div></div>
+  ${pensLine(m)?`<div class="pens">${pensLine(m)}</div>`:''}
+  <h2>⚽ الأهداف</h2>${table(['الدقيقة','اللاعب','الرقم','الفريق'],goals.map(e=>({c:[min(e),esc(pName(e))+(isOwn(e)?' (هدف عكسي)':''),pNum(e),esc(tName(e.team_id))]})),[0,'r',0,0])}
+  <h2>🟨🟥 البطاقات</h2>${table(['الدقيقة','اللاعب','الرقم','الفريق','البطاقة'],cards.map(e=>({c:[min(e),esc(pName(e)),pNum(e),esc(tName(e.team_id)),e.event_type==='red_card'?'🟥 حمراء':'🟨 صفراء']})),[0,'r',0,0,0])}
+  <h2>⭐ نجم المباراة</h2><div class="kv" style="grid-template-columns:1fr"><div>${pom?`<b>${esc(pom.full_name_ar||pom.name)}</b>${pom.number!=null?' — رقم '+pom.number:''} — ${esc(tName(pom.team_id))}`:'لم يُحدَّد'}</div></div>
+  <h2>👨‍⚖️ طاقم التحكيم</h2><div class="kv"><div><b>الحكم الأول:</b> ${esc(m.referee_1||'—')}</div><div><b>الحكم الثاني:</b> ${esc(m.referee_2||'—')}</div></div>`;
+  return shell('تقرير مباراة',`${esc(tName(h))} × ${esc(tName(a))} — ${esc(roundName(m))}`,body);
+}
+function teamLine(mid,tid,type){return evOf(mid,type).filter(e=>e.team_id===tid).map(e=>`${esc(pName(e))} ${min(e)}`).join('، ')}
+function rDay(){
+  const d=$('day').value,list=D.matches.filter(m=>m.match_date===d);
+  const body=list.length?list.map(m=>{const h=m.home_team_id,a=m.away_team_id,cardsH=D.events.filter(e=>e.match_id===m.id&&e.team_id===h&&e.event_type!=='goal'),cardsA=D.events.filter(e=>e.match_id===m.id&&e.team_id===a&&e.event_type!=='goal');
+    const cl=arr=>arr.map(e=>(e.event_type==='red_card'?'🟥 ':'🟨 ')+esc(pName(e))+' '+min(e)).join('، ');
+    return `<div class="mblock"><div class="hd"><span>المباراة ${m.match_no??''} — ${esc(roundName(m))}</span><span>${fmtTime(m.match_time)} — ${esc(STATUS[m.status]||m.status||'')}</span></div>
+    <div class="ln"><span class="h">${esc(tName(h))}</span><span class="s">${done(m)?`${m.home_score??0} - ${m.away_score??0}`:'—'}</span><span class="a">${esc(tName(a))}</span></div>
+    ${pensLine(m)?`<div class="pens" style="margin:1mm 0 0;font-size:11.5pt">${pensLine(m)}</div>`:''}
+    <div class="dt"><div>${teamLine(m.id,h,'goal')?'⚽ '+teamLine(m.id,h,'goal'):''}${cl(cardsH)?'<br>'+cl(cardsH):''}</div><div class="a">${teamLine(m.id,a,'goal')?'⚽ '+teamLine(m.id,a,'goal'):''}${cl(cardsA)?'<br>'+cl(cardsA):''}</div></div></div>`}).join(''):'<div class="empty">لا توجد مباريات في هذا اليوم</div>';
+  const g=D.events.filter(e=>e.event_type==='goal'&&list.some(m=>m.id===e.match_id)).length;
+  return shell('نتائج مباريات اليوم',`${esc(fmtDate(d))} — ${list.length} مباريات — ${g} أهداف`,body);
+}
+function rStandings(){
+  const rows=D.standings.map(r=>({cls:r.pos<=8?'q':'',c:[r.pos,esc(tName(r.team_id)),r.played,r.w,r.pw,r.pl,r.l,r.gf,r.ga,(r.gd>0?'+':'')+r.gd,`<b>${r.pts}</b>`]}));
+  const body=`<div class="legend"><i></i>المراكز الثمانية الأولى: المتأهلون إلى ربع النهائي. تُحتسب النقاط ومعايير التساوي وفق لائحة البطولة.</div>
+  ${table(['المركز','الفريق','لعب','فوز','فوز بالترجيح','خسارة بالترجيح','خسارة','له','عليه','الفارق','النقاط'],rows,[0,'r'])}`;
+  const played=D.matches.filter(m=>rk(m)==='league'||m.round_name==='group').filter(done).length,total=D.matches.filter(m=>rk(m)==='league'||m.round_name==='group').length;
+  return shell('الترتيب الرسمي — مرحلة الدوري',`المباريات المنتهية: ${played} من ${total}`,body);
+}
+function rScorers(){
+  const by={};D.events.filter(e=>e.event_type==='goal'&&!isOwn(e)).forEach(e=>{const k=e.player_id||('m:'+e.manual_player_name+e.team_id);by[k]=by[k]||{e,n:0};by[k].n++});
+  const arr=Object.values(by).sort((x,y)=>y.n-x.n||pName(x.e).localeCompare(pName(y.e),'ar'));
+  let rank=0,prev=null;const rows=arr.map((x,i)=>{if(x.n!==prev){rank=i+1;prev=x.n}return {c:[rank,esc(pName(x.e)),pNum(x.e),esc(tName(x.e.team_id)),`<b>${x.n}</b>`]}});
+  const own=D.events.filter(e=>e.event_type==='goal'&&isOwn(e)).length,total=D.events.filter(e=>e.event_type==='goal').length;
+  return shell('قائمة الهدافين',`إجمالي الأهداف: ${total}${own?` (منها ${own} عكسية)`:''}`,table(['الترتيب','اللاعب','الرقم','الفريق','الأهداف'],rows,[0,'r']));
+}
+function rCards(){
+  const by={};D.events.filter(e=>e.event_type!=='goal').forEach(e=>{const k=e.player_id||('m:'+e.manual_player_name+e.team_id);by[k]=by[k]||{e,y:0,r:0};e.event_type==='red_card'?by[k].r++:by[k].y++});
+  const arr=Object.values(by).sort((a,b)=>b.r-a.r||b.y-a.y||pName(a.e).localeCompare(pName(b.e),'ar'));
+  const rows=arr.map((x,i)=>({c:[i+1,esc(pName(x.e)),pNum(x.e),esc(tName(x.e.team_id)),x.y||'—',x.r||'—']}));
+  const tm={};D.events.filter(e=>e.event_type!=='goal').forEach(e=>{tm[e.team_id]=tm[e.team_id]||{y:0,r:0};e.event_type==='red_card'?tm[e.team_id].r++:tm[e.team_id].y++});
+  const trows=Object.entries(tm).sort((a,b)=>(b[1].r*3+b[1].y)-(a[1].r*3+a[1].y)).map(([id,v])=>({c:[esc(tName(id)),v.y,v.r]}));
+  const Y=D.events.filter(e=>e.event_type==='yellow_card').length,R=D.events.filter(e=>e.event_type==='red_card').length;
+  return shell('البطاقات الصفراء والحمراء',`الصفراء: ${Y} — الحمراء: ${R}`,`<h2>حسب اللاعب</h2>${table(['#','اللاعب','الرقم','الفريق','🟨 صفراء','🟥 حمراء'],rows,[0,'r'])}<h2>حسب الفريق</h2>${table(['الفريق','🟨 صفراء','🟥 حمراء'],trows,['r'])}`);
+}
+function rSchedule(){
+  const groups={};D.matches.forEach(m=>{const k=ROUND_ORDER.includes(rk(m))?rk(m):'league';(groups[k]=groups[k]||[]).push(m)});
+  const body=ROUND_ORDER.filter(k=>groups[k]).map(k=>`<h2>${ROUND[k]}</h2>${table(['م','التاريخ','الوقت','الفريق الأول','النتيجة','الفريق الثاني','ملاحظة'],groups[k].map(m=>({c:[m.match_no??'',esc(fmtDate(m.match_date)),fmtTime(m.match_time),esc(tName(m.home_team_id)),done(m)?`<b style="direction:ltr;display:inline-block">${m.home_score??0} - ${m.away_score??0}</b>`:'—',esc(tName(m.away_team_id)),(m.home_penalties||m.away_penalties)?`ترجيح ${m.home_penalties}-${m.away_penalties}`:esc(done(m)?'':STATUS[m.status]||'')]})),[0,0,0,'r',0,'r',0])}`).join('');
+  const dn=D.matches.filter(done).length;
+  return shell('جدول المباريات والنتائج',`المباريات المنتهية: ${dn} من ${D.matches.length}`,body);
+}
+function render(){
+  const t=$('type').value;$('match').hidden=t!=='match';$('day').hidden=t!=='day';
+  const f={match:rMatch,day:rDay,standings:rStandings,scorers:rScorers,cards:rCards,schedule:rSchedule}[t];
+  $('sheet').innerHTML=f();
+  const titles={match:'تقرير مباراة',day:'نتائج يوم',standings:'الترتيب الرسمي',scorers:'الهدافون',cards:'البطاقات',schedule:'جدول المباريات'};
+  document.title=titles[t]+' — كأس منصور بن زايد 2027';
+}
+['type','match','day'].forEach(id=>$(id).addEventListener('change',render));
+$('note').addEventListener('input',render);
+$('pdf').addEventListener('click',()=>window.print());
+$('reload').addEventListener('click',load);
+try{const r=document.referrer;if(r&&new URL(r).origin===location.origin&&/admin/.test(r))$('back').href=r;}catch(_){}
+$('back').href=$('back').href.includes('?')?$('back').href:'admin-home.html?tid='+TID;
+load();
+</script>
+</body>
+</html>
