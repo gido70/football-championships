@@ -169,7 +169,7 @@ function build(){
   const mv=(el,pane)=>{if(el)panes[pane].appendChild(el)};
 
   /* المباراة */
-  const tools=card('<div class="mc-tools"><button type="button" class="var" id="mcVar">📺 فار</button><button type="button" class="inj" id="mcInj">🩹 إصابة</button><button type="button" class="news" id="mcNewsGo2">📰 خبر</button><button type="button" id="mcSo" hidden>🥅 الترجيح</button></div><div class="mc-added"><span>⏱ بدل ضائع:</span>'+[1,2,3,4,5].map(n=>`<button type="button" data-add="${n}">+${n}</button>`).join('')+'<span id="mcAddedNow" style="color:#ffd166;font-weight:800"></span></div>');
+  const tools=card('<div class="mc-tools"><button type="button" class="var" id="mcVar">📺 فار</button><button type="button" class="inj" id="mcInj">🩹 إصابة</button><button type="button" class="news" id="mcNewsGo2">📰 خبر</button><button type="button" id="mcSo" hidden>🥅 الترجيح</button><button type="button" id="mcReplay" title="يفتح غرفة الإعادة لهذه المباراة في تبويب جديد">🎬 إعادة</button></div><div class="mc-added"><span>⏱ بدل ضائع:</span>'+[1,2,3,4,5].map(n=>`<button type="button" data-add="${n}">+${n}</button>`).join('')+'<span id="mcAddedNow" style="color:#ffd166;font-weight:800"></span></div>');
   const grid=document.querySelector('#matchPanel .evt-grid');
   mv(grid,'live');panes.live.appendChild(tools);
   mv(document.querySelector('#matchPanel .evts-log'),'live');
@@ -210,6 +210,7 @@ function build(){
   $('mcMotmSave').onclick=async()=>{const m=$('mcMotmMsg');m.textContent='⏳';try{await saveMeta();m.style.color='#34d399';m.textContent='✅ حُفظ'}catch(e){m.style.color='#ff6b6b';m.textContent='⚠️ تعذّر الحفظ'}setTimeout(()=>m.textContent='',3000)};
   $('mcToMedia').onclick=()=>{userTab=true;show('media');$('hlUrlIn')?.focus()};
   $('mcVar').onclick=()=>{try{openVar()}catch(e){console.error(e)}};
+  $('mcReplay').onclick=()=>{try{const id=(typeof cur!=='undefined'&&cur)?cur.id:'';window.open('replay-room.html'+(id?'?id='+id:''),'mzReplay')}catch(e){console.error(e)}};
   $('mcInj').onclick=()=>{const b=$('injuryBody');if(b&&!b.classList.contains('open'))toggleSection('injuryBody');$('injuryPanel')?.scrollIntoView({behavior:'smooth',block:'start'})};
   $('mcNewsGo2').onclick=()=>{userTab=true;show('media');setTimeout(()=>$('mcNewsTxt')?.focus(),250)};
   $('mcSo').onclick=()=>{const s=$('shootoutPanel');if(s&&!s.classList.contains('open'))toggleSection('shootoutPanel');so?.scrollIntoView({behavior:'smooth',block:'start'})};
