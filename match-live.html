@@ -1356,11 +1356,15 @@ async function loadReplayStrip(m,vidUrl){
     box.innerHTML=`<div style="margin:8px 0 4px;font-weight:800">🎬 إعادة اللقطات</div><div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px">${items.map(i=>`<button type="button" onclick="replayAt(${i.t})" style="flex:none;border:1px solid rgba(201,168,76,.6);background:rgba(201,168,76,.12);color:inherit;border-radius:99px;padding:7px 12px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap">${esc2(i.txt)}</button>`).join('')}</div>`;
   }catch(_){box.innerHTML=''}
 }
+let __ytReady=false;
+window.addEventListener('message',e=>{if(!/youtube/.test(e.origin))return;try{const d=typeof e.data==='string'?JSON.parse(e.data):e.data;if(d&&(d.event==='onReady'||d.event==='infoDelivery'||d.event==='initialDelivery'))__ytReady=true}catch(_){}});
+setInterval(()=>{const f=document.getElementById('ytFrame');if(f&&!__ytReady)f.contentWindow?.postMessage(JSON.stringify({event:'listening',id:'mz',channel:'widget'}),'*')},1000);
 function replayAt(t){
   const f=document.getElementById('ytFrame');if(!f)return;
-  const send=(func,args)=>f.contentWindow?.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*');
-  send('seekTo',[t,true]);send('playVideo');
   document.getElementById('streamWrap')?.scrollIntoView({behavior:'smooth',block:'center'});
+  if(__ytReady){const send=(func,args)=>f.contentWindow?.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*');send('seekTo',[t,true]);send('playVideo');return}
+  /* المشغّل لم يجهز بعد: نعيد فتحه من موضع اللقطة مباشرة */
+  try{const u=new URL(f.src);u.searchParams.set('start',String(Math.floor(t)));u.searchParams.set('autoplay','1');__ytReady=false;f.src=u.toString()}catch(_){}
 }
 init();
 sb.channel('match-live-'+MID)
