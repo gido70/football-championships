@@ -1126,7 +1126,8 @@ async function init(){
   const predictionCard=`<div class="predict-hero${allowed?'':' closed'}"><div><strong>🎯 ترشيحات نتائج البطولة</strong><span>${allowed?'سجّل بالاسم العربي ورقم الهاتف ونافس في الترتيب':closedPredictionText}</span></div><a href="${allowed?predictionUrl:'#'}">${allowed?'رشّح الآن':'الترشيح مغلق'}</a></div>`;
   document.getElementById('engagementWrap').innerHTML=voteCard+predictionCard;
 
-  { const rs=document.getElementById('p-react'); if(rs){ rs.hidden=m.status!=='live'; if(m.status==='live') loadReact(); } }
+  /* V0.53.7: أُوقفت التفاعلات في كأس منصور 2027 بقرار المالك (يبقى التصويت لأفضل لاعب والترشيحات). البيانات القديمة لم تُحذف. */
+  { const rs=document.getElementById('p-react'); const off=m.tournament_id==='c983ee0c-4434-470d-b0a2-6e6efe1ad650'; if(rs){ rs.hidden=off||m.status!=='live'; if(!off&&m.status==='live') loadReact(); } }
   loadEvents(m,ht,at);
   loadVarLog(m,ht,at);
   await loadPlayerRatings(m.id);
