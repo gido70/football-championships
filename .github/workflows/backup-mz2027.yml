@@ -1,0 +1,46 @@
+# النسخة الاحتياطية التلقائية لكأس منصور 2027 (Excel) — تُحفظ في الفرع backups
+# تعمل يوميًا 11:45 مساءً و1:15 فجرًا بتوقيت الإمارات، ويمكن تشغيلها يدويًا من صفحة Actions.
+name: backup-mz2027
+on:
+  schedule:
+    - cron: '45 19 * * *'
+    - cron: '15 21 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: backup-mz2027
+  cancel-in-progress: false
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install openpyxl==3.1.5
+      - name: build workbook
+        run: python tools/backup_mz2027.py "$RUNNER_TEMP/bk"
+      - name: publish to backups branch
+        run: |
+          set -e
+          git config user.name "mz2027-backup"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin backups >/dev/null 2>&1; then
+            git fetch --depth=1 origin backups
+            git checkout -B backups FETCH_HEAD
+          else
+            git checkout --orphan backups
+            git rm -rf -q .
+          fi
+          mkdir -p backups
+          cp "$RUNNER_TEMP"/bk/* backups/
+          git add backups
+          if git diff --cached --quiet -- backups/mz2027-latest.hash; then
+            echo "no data change — nothing to save"; exit 0
+          fi
+          git commit -q -m "backup mz2027 $(TZ=Asia/Dubai date '+%Y-%m-%d %H:%M')"
+          git push origin backups

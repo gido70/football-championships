@@ -8,7 +8,7 @@
 <script src="assets/identity/mz27-report.js?v=54.2"></script>
 <script src="public-date.js?v=20260910-1"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="emergency-excel.js?v=49.0"></script>
+<script src="emergency-excel.js?v=54.3"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#071426">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -703,7 +703,7 @@ body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!impor
       <div class="actions">
         <button class="btn" style="background:#c9a84c;color:#071426" onclick="printRefereeReport('pdf')">⚖️ طباعة تقرير الحكم</button>
         <button class="btn" style="background:#4ea1ff;color:#071426" onclick="printCommentatorReport('pdf')">🎙️ طباعة قائمتي المعلّق</button>
-        <button class="btn secondary" onclick="printFullMatchReport()">📰 محضر المباراة (Word)</button>
+        <button class="btn secondary" id="fullReportWordBtn" onclick="printFullMatchReport()">📰 محضر المباراة (Word)</button>
         <button class="btn secondary" onclick="printFullMatchReport('pdf')">🖨️ محضر المباراة (PDF)</button>
       </div>
       <div class="status" id="reportMsg"></div>
@@ -866,6 +866,7 @@ async function onMatchChange(){
   const {data:m,error}=await sb.from('matches').select('id,tournament_id,home_team_id,away_team_id,home_score,away_score,status,match_date,match_time,match_no,round_name,referee_1,referee_2,commentator,current_half,half_length_minutes,extra_time_minutes,is_paused,phase_started_at,added_minutes,live_status,player_of_match_id,var_team_id,venue,venue_name,highlight_video_url,stream_url,home_penalties,away_penalties,ht:teams!matches_home_team_id_fkey(id,name,name_ar,primary_color),at:teams!matches_away_team_id_fkey(id,name,name_ar,primary_color)').eq('id',mid).single();
   if(error||!m){setMsg('تعذر تحميل المباراة: '+(error?.message||''),'err');return;}
   cur=m;
+  { const wb=document.getElementById('fullReportWordBtn'); if(wb) wb.style.display=(m.tournament_id==='c983ee0c-4434-470d-b0a2-6e6efe1ad650')?'none':''; } /* V0.54.3: 2027 PDF فقط */
   {const e=document.getElementById('etLenInput');if(e)e.value=m.extra_time_minutes||5;const hl=document.getElementById('halfLenInput');if(hl&&m.half_length_minutes)hl.value=m.half_length_minutes;}
   document.getElementById('emergencyExcelBtn').style.display=m.tournament_id===window.EmergencyExcel?.MANSOUR_2027?'inline-flex':'none';
   document.getElementById('evtsList').innerHTML='<div class="no-evts">⏳ جاري تحميل الأحداث...</div>';

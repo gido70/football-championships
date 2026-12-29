@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="admin.css">
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="emergency-excel.js?v=49.0"></script>
+<script src="emergency-excel.js?v=54.3"></script>
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <script src="supabase-config.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -43,9 +43,11 @@
   </section>
 
   <section id="emergencyPanel" class="panel" style="display:none;margin-top:24px;border:2px solid #e3b93f;background:rgba(227,185,63,.08)">
-    <h3>🛟 نسخة Excel للطوارئ — كأس منصور 2027</h3>
+    <h3 id="backup">🛟 النسخة الاحتياطية (Excel) — كأس منصور 2027</h3>
     <p class="note">ملف مستقل كامل: المباريات والنتائج، ترتيب المجموعات، الفرق واللاعبون والجنسيات، الأهداف والبطاقات، VAR، التشكيلات، الجوائز، وسجل الأحداث، مع ورقة جاهزة للإدخال اليدوي عند الطوارئ.</p>
-    <div class="actions"><button class="btn" id="emergencyDownloadBtn" style="background:linear-gradient(135deg,#d7ad31,#a97c13);color:#071426" onclick="downloadMansourEmergency()">⬇️ تنزيل أحدث نسخة كاملة</button></div>
+    <div class="actions" style="margin-bottom:8px"><a class="btn" id="autoBackupBtn" style="background:linear-gradient(135deg,#1f9d55,#137a3f);color:#fff;text-decoration:none" href="https://raw.githubusercontent.com/gido70/football-championships/backups/backups/mz2027-latest.xlsx" target="_blank" rel="noopener">💾 آخر نسخة احتياطية تلقائية (GitHub)</a><a class="btn secondary" style="text-decoration:none" href="https://github.com/gido70/football-championships/tree/backups/backups" target="_blank" rel="noopener">📁 كل النسخ المحفوظة</a></div>
+    <p class="note" style="margin-top:0">تُحفَظ تلقائيًا كل ليلة 11:45 مساءً و1:15 فجرًا (بتوقيت الإمارات) إذا تغيّرت البيانات، مع نسخة مؤرخة لكل يوم مباريات. الملف يمكن مواصلة البطولة به يدويًا: النتائج في ورقة «المباريات» والأهداف والبطاقات في ورقة «اللاعبون»، والترتيب يُحسب تلقائيًا.</p>
+    <div class="actions"><button class="btn" id="emergencyDownloadBtn" style="background:linear-gradient(135deg,#d7ad31,#a97c13);color:#071426" onclick="downloadMansourEmergency()">⬇️ تنزيل نسخة الآن من المنصة</button></div>
     <div class="status" id="emergencyMsg"></div>
   </section>
 
@@ -117,7 +119,7 @@
       <button class="btn" id="fullReportWordBtn" style="background:linear-gradient(135deg,#1d4e89,#153a66)" onclick="exportFullReportWord()">📄 التقرير الشامل — وورد</button>
       <button class="btn" style="background:linear-gradient(135deg,#8b5a2b,#5a3a1c)" onclick="runAsPDF(exportFullReportWord)">🖨️ التقرير الشامل — PDF</button>
     </div>
-    <div style="font-size:11px;color:#8b949e;margin-top:6px">💡 وورد مناسب للعربية بالكامل بلا مشاكل ترميز (بدلاً من PDF)</div>
+    <div class="word-hint" style="font-size:11px;color:#8b949e;margin-top:6px">💡 وورد مناسب للعربية بالكامل بلا مشاكل ترميز (بدلاً من PDF)</div>
   </section>
 
   <section id="shareReadyPanel" class="panel" style="display:none;margin-top:24px;border:2px solid #25a968;background:rgba(37,169,104,.1)">
@@ -150,6 +152,10 @@ async function initTournaments(){
 function refreshEmergencyVisibility(){
   const panel=document.getElementById('emergencyPanel');
   if(panel)panel.style.display=TID===window.EmergencyExcel?.MANSOUR_2027?'block':'none';
+  /* V0.54.3: كأس منصور 2027 — PDF فقط، لا Word */
+  const m27=TID==='c983ee0c-4434-470d-b0a2-6e6efe1ad650';
+  document.querySelectorAll('button[onclick]').forEach(b=>{const o=b.getAttribute('onclick')||'';if(/^(export\w+Word|printOfficialStandings)\(\)$/.test(o.trim()))b.style.display=m27?'none':''});
+  document.querySelectorAll('.word-hint').forEach(e=>e.style.display=m27?'none':'');
 }
 async function downloadMansourEmergency(){
   const out=document.getElementById('emergencyMsg'),btn=document.getElementById('emergencyDownloadBtn');
