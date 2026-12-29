@@ -101,3 +101,6 @@ html[data-ed="mz27"] .mtile{font-family:Amiri,serif}html[data-ed="mz27"] .mt b{f
 html[data-ed="mz27"] .h-title,html[data-ed="mz27"] .sec-h h2,html[data-ed="mz27"] .dnav button,html[data-ed="mz27"] .tabbar button,html[data-ed="mz27"] .team b,html[data-ed="mz27"] .m-card .t b,html[data-ed="mz27"] .btn-gold{font-family:var(--display)}
 html[data-ed="mz27"] .committee-logo{display:none}
 html[data-ed="mz27"] .h-center{grid-template-columns:60px auto}
+/* V0.52.2: الجوال — الترويسة إطار مستقل تحت شريط الساعة والكاميرا، بهامش من الجانبين وفي الوسط */
+@media(max-width:800px){html[data-ed="mz27"] .top{margin:calc(env(safe-area-inset-top,0px) + 8px) max(10px,env(safe-area-inset-left,0px)) 0 max(10px,env(safe-area-inset-right,0px))!important;padding-top:4px!important;border:1px solid #d6b57099!important;border-bottom:2px solid #d6b570!important;border-radius:18px!important}}
+@media(min-width:801px){html[data-ed="mz27"] .top{padding-top:env(safe-area-inset-top,0px)!important}}
