@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem('mz-theme3');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(_){document.documentElement.dataset.theme='light'}</script>
+<script>/* V0.52.5 هوية 2027 */try{var q=new URLSearchParams(location.search),id=q.get('id')||q.get('scope_tid')||sessionStorage.getItem('mz-last-tid');if(id==='c983ee0c-4434-470d-b0a2-6e6efe1ad650')document.documentElement.dataset.ed='mz27'}catch(_){}</script>
 <style>
 :root{--navy:#0d1e35;--gold:#c9a84c;--gold2:#f3dc97;--bg:#eef3f9;--surface:#fff;--ink:#14233a;--muted:#5c6b80;--line:rgba(201,168,76,.45);--display:'Amiri','Traditional Arabic',serif;--sans:'IBM Plex Sans Arabic',system-ui,sans-serif}
 html[data-theme=dark]{--bg:#0a1626;--surface:#122338;--ink:#eef3f9;--muted:#9fb0c6;--line:rgba(201,168,76,.35)}
@@ -34,11 +35,20 @@ main{max-width:640px;margin:0 auto;padding:14px 14px calc(28px + env(safe-area-i
 .ed .ru b{color:var(--ink);font-weight:600}
 .gap{text-align:center;color:var(--muted);font-size:13px;margin:-2px 0 14px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px}
+
+/* V0.52.5 — سجل الأبطال بلوحة 2027 الموحّدة */
+html[data-ed="mz27"]:not([data-theme="light"]){--bg:#1b3a56;--surface:#234b66;--ink:#f6fbff;--muted:#d0e2ec;--line:rgba(214,181,112,.45)}
+html[data-ed="mz27"]:not([data-theme="light"]) body{background:radial-gradient(ellipse at 12% 7%,#4394ad6b,transparent 43%),linear-gradient(160deg,#214b66,#1b3a56 70%,#244f6f) fixed}
+html[data-ed="mz27"] header{background:radial-gradient(ellipse at 50% 12%,#458bb5 0%,transparent 56%),linear-gradient(120deg,#224c72,#28658d 51%,#163b61);border-bottom:2px solid #d6b570}
+html[data-ed="mz27"] header h1{color:#f8e2a4}
+html[data-ed="mz27"],html[data-ed="mz27"] body{font-family:var(--display)}
+header .navbtns{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline-start:12px;display:flex;gap:6px}
+header .navbtns a{color:#fff;text-decoration:none;font-size:14px;font-weight:600;border:1px solid rgba(214,181,112,.7);border-radius:12px;padding:6px 12px;background:rgba(255,255,255,.08)}
 </style>
 </head>
 <body>
 <header>
-  <a class="back" id="back" href="tournament.html">→ البطولة</a>
+  <div class="navbtns"><a id="prevBtn" href="javascript:history.back()">→ رجوع</a><a id="back" href="tournament.html">🏠 البطولة</a></div>
   <div class="cup">🏆</div>
   <h1>سجل أبطال كأس منصور بن زايد</h1>
   <p>كل نسخ البطولة منذ انطلاقها عام 2012</p>
@@ -69,6 +79,7 @@ const rank=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
 document.getElementById('kpis').innerHTML=`<div><b>${ED.length}</b><span>نسخة</span></div><div><b>${rank.length}</b><span>فريقًا بطلًا</span></div><div><b>${rank[0][1]}</b><span>أكثر الألقاب</span></div>`;
 document.getElementById('list').innerHTML=ED.map(([y,n,c,r])=>`<article class="ed"><div class="ph"><img src="${IMG}${y}.jpg" alt="تتويج ${esc(c)} بكأس منصور بن زايد ${y}" loading="lazy" onerror="this.remove()"><span class="yr">${y}</span><span class="no">النسخة ${ORD[n]}</span></div><div class="bd"><div class="ch"><i>🏆</i>${esc(c)}${cnt[c]>1?` <small style="font-family:var(--sans);font-size:12px;color:var(--gold);font-weight:600">(${cnt[c]===2?'لقبان':cnt[c]+' ألقاب'})</small>`:''}</div>${r?`<div class="ru">🥈 الوصيف: <b>${esc(r)}</b></div>`:''}</div></article>${y===2022?'<div class="gap">لم تُقم البطولة عامي 2020 و2021</div>':''}`).join('');
 try{const q=new URLSearchParams(location.search),id=q.get('id'),o=new URLSearchParams();if(id&&/^[0-9a-f-]{36}$/.test(id)){o.set('id',id);['standalone','scope_tid'].forEach(k=>{const v=q.get(k);if(v&&/^[0-9a-f-]{1,36}$/.test(v))o.set(k,v)});document.getElementById('back').href='tournament.html?'+o}}catch(_){}
+try{if(history.length<2||!document.referrer)document.getElementById('prevBtn').remove()}catch(_){}
 </script>
 </body>
 </html>

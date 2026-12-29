@@ -75,3 +75,7 @@ body.tournament-themed .player-mini-ph{border-radius:50%!important;border:2px so
 @media(max-width:760px){body.public-tournament .media-section{padding-inline:8px;margin-top:17px}body.public-tournament .media-section-head{min-height:74px;padding:14px 16px;border-radius:18px}body.public-tournament .media-section-title{font-size:15.5px;gap:10px}body.public-tournament .media-section-count{min-width:34px;padding:6px 10px;font-size:12px;text-align:center}body.public-tournament .media-section-arrow{width:34px;height:34px;font-size:17px}}
 @media(max-width:520px){body.tournament-themed .player-photo,body.tournament-themed .player-ph{width:78px!important;height:78px!important}body.tournament-themed .photo,body.tournament-themed .photo-fallback{width:104px!important;height:104px!important}}
 @media(prefers-reduced-motion:reduce){body.tournament-themed *,body.tournament-themed *::before,body.tournament-themed *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+/* V0.52.5 — لوحة 2027 الموحّدة لصفحات مصدر الوسائط وتقرير المباراة */
+html[data-ed="mz27"]:not([data-theme="light"]) body:not(.report-print){background:radial-gradient(ellipse at 12% 7%,#4394ad6b,transparent 43%),linear-gradient(160deg,#214b66,#1b3a56 70%,#244f6f) fixed!important}
+html[data-ed="mz27"] header.top,html[data-ed="mz27"] nav.top{background:linear-gradient(120deg,#224c72,#28658d 51%,#163b61)!important;border-bottom:2px solid #d6b570!important}
