@@ -1220,6 +1220,7 @@ if('serviceWorker' in navigator){
         else if(String(m.status)==='completed')why='منتهية في المنصة مسبقًا — تُتخطّى';
         else if(EC[p.mid])why='لها أحداث في المنصة مسبقًا — تُتخطّى';
         else ok=true;
+        p.hn=TN[p.h]||'الفريق الأول';p.an=TN[p.a]||'الفريق الثاني';
         if(ok)PLAN.push(p);
         const g=p.events.filter(x=>x.event_type==='goal').length,c=p.events.length-g;
         html+=`<tr style="border-top:1px solid rgba(255,255,255,.15)"><td>م${esc(p.no)} — ${esc(TN[p.h]||'')} × ${esc(TN[p.a]||'')}</td><td style="text-align:center"><b>${p.hs} - ${p.as}</b>${p.ph!=null||p.pa!=null?` (ترجيح ${p.ph??0}-${p.pa??0})`:''}</td><td style="text-align:center">${g} أهداف، ${c} بطاقات</td><td>${ok?'✅ ستُضاف':'⏭ '+esc(why)}</td></tr>`;
@@ -1242,6 +1243,10 @@ if('serviceWorker' in navigator){
         const upd={home_score:p.hs,away_score:p.as,home_penalties:p.ph,away_penalties:p.pa,status:'completed',live_status:'none',current_period:'full_time',clock_running:false,is_paused:false,period_start_at:null};
         if(p.star)upd.player_of_match_id=p.star;
         const {error:e2}=await sb.from('matches').update(upd).eq('id',p.mid);if(e2)throw e2;
+        /* خبر نهاية المباراة كما يفعل زر الإنهاء في المنصة */
+        const pens=(p.ph!=null&&p.pa!=null&&(p.ph||p.pa))?(' — ركلات الترجيح '+p.ph+' - '+p.pa):'';
+        const txt='🏁 انتهت المباراة: '+p.hn+' '+p.hs+' - '+p.as+' '+p.an+pens;
+        await sb.from('news_items').insert({tournament_id:M27,match_id:p.mid,title:txt.slice(0,80),content:txt});
         out.push('✅ م'+esc(p.no)+': أُضيفت ('+p.hs+'-'+p.as+'، '+p.events.length+' حدث)');
       }catch(err){out.push('❌ م'+esc(p.no)+': '+esc(err.message));}
     }
