@@ -1,21 +1,8 @@
-/* V0.53.1 — شعار الكرة المشتعلة (الكرة مع شعلتها من إعلان اللجنة). لاستبدالها بالملف الأصلي: ضع الصورة الجديدة باسم assets/brand/mz27-ball-flame.png فقط */
-:root{--mz27-ball:url(../brand/mz27-ball-flame.png)}
-/* 1) ظل خفيف في ترويسة البطولة: كرة بذيل ضوء ذهبي وسماوي */
+/* V0.53.2 — شعار الكرة المشتعلة علامةً مائية خفيفة خلف عنوان الترويسة فقط (كأس منصور 2027).
+   لاستبدالها بالملف الأصلي: ضع الصورة الجديدة باسم assets/brand/mz27-ball-flame-full.png فقط */
 html[data-ed="mz27"] .top .top-row{position:relative}
-html[data-ed="mz27"] .top .top-row::before{content:"";position:absolute;z-index:0;pointer-events:none;inset-inline-end:2%;bottom:-6px;width:130px;height:112px;opacity:.36;
-  background:var(--mz27-ball) no-repeat right center/contain;filter:drop-shadow(0 0 10px #7fdbe844)}
+html[data-ed="mz27"] .top .top-row::before{content:"";position:absolute;z-index:0;pointer-events:none;
+  left:50%;top:4px;width:182px;height:158px;transform:translateX(-58%);
+  background:url(../brand/mz27-ball-flame-full.png) center/contain no-repeat;opacity:.24}
 html[data-ed="mz27"] .top .top-row>*{position:relative;z-index:1}
-@media(max-width:800px){html[data-ed="mz27"] .top .top-row::before{inset-inline-end:auto;left:6px;top:6px;bottom:auto;width:74px;height:64px;opacity:.42}}
-/* الصفحات الداخلية: كرة صغيرة باهتة في الشريط العلوي */
-html[data-ed="mz27"] body.v37 .nav{position:relative;overflow:hidden}
-html[data-ed="mz27"] body.v37 .nav::after{content:"";position:absolute;pointer-events:none;left:38%;top:50%;width:62px;height:54px;margin-top:-27px;opacity:.18;background:var(--mz27-ball) center/contain no-repeat}
-/* 2) احتفال الهدف: الكرة تنطلق بذيلها خلف كلمة «هدف!» */
-html[data-ed="mz27"] .goal.on::before,html[data-ed="mz27"] .goal-fx.on::before{content:"";position:absolute;z-index:0;pointer-events:none;width:210px;height:180px;left:-230px;top:56%;
-  background:var(--mz27-ball) center/contain no-repeat;animation:mz27fly 1.3s cubic-bezier(.2,.7,.25,1) forwards}
-html[data-ed="mz27"] .goal>div,html[data-ed="mz27"] .goal-fx>div{position:relative;z-index:1}
-@keyframes mz27fly{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:1}70%{transform:translate(calc(50vw + 120px),-24vh) scale(1.15);opacity:1}100%{transform:translate(calc(50vw + 120px),-24vh) scale(1);opacity:.4}}
-/* 3) التحميل: كرة تدور بدل الساعة الرملية */
-html[data-ed="mz27"] .loading{display:flex;flex-direction:column;align-items:center;gap:10px}
-html[data-ed="mz27"] .loading::before{content:"";width:84px;height:72px;background:var(--mz27-ball) center/contain no-repeat;animation:mz27float 1.2s ease-in-out infinite}
-@keyframes mz27float{0%,100%{transform:translate(6px,0)}50%{transform:translate(-10px,-6px)}}
-@media(prefers-reduced-motion:reduce){html[data-ed="mz27"] .loading::before,html[data-ed="mz27"] .goal.on::before,html[data-ed="mz27"] .goal-fx.on::before{animation:none}}
+@media(max-width:800px){html[data-ed="mz27"] .top .top-row::before{width:150px;height:130px;top:2px;transform:translateX(-52%);opacity:.2}}
