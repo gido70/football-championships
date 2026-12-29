@@ -382,6 +382,17 @@ img[src=""], img:not([src]) { display:none !important; }
 })();
 </script>
 <link rel="stylesheet" href="theme-light.css?v=46.0">
+<script>/* V0.50.3 — وضع «الأخبار والوسائط» من قائمة «المزيد»: الأخبار والوسائط فقط بلا تكرار لصفحة البطولة */
+try{if(new URLSearchParams(location.search).get('view')==='media')document.documentElement.classList.add('media-only')}catch(_){}</script>
+<style id="v0503-media-only">
+html.media-only #newsBanner,html.media-only #scopeNotice,html.media-only .v37-home-top,html.media-only #v37Quick,html.media-only #v37Promo,html.media-only #v37Today,html.media-only #hero,html.media-only #sponsorsTicker,html.media-only .qlinks-wrap,html.media-only .notification-control,html.media-only #mainContent,html.media-only .v37-tabbar,html.media-only .playstation-entry,html.media-only #installBanner,html.media-only .install-banner{display:none!important}
+.mo-bar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(180deg,#123761,#17496c);color:#fff;border-bottom:2px solid rgba(212,190,140,.7);box-shadow:0 6px 16px rgba(5,15,30,.25)}
+.mo-bar a{color:#fff;text-decoration:none;font-weight:700;font-size:14px;border:1px solid rgba(212,190,140,.7);border-radius:12px;padding:7px 12px;background:rgba(255,255,255,.08);white-space:nowrap}
+.mo-bar b{font-family:'Amiri','Traditional Arabic',serif;font-size:21px;flex:1;text-align:center;margin-inline-end:70px}
+.mo-page{max-width:900px;margin:0 auto;padding:12px 0 calc(30px + env(safe-area-inset-bottom))}
+.mo-intro{margin:6px 16px 4px;font-size:13.5px;color:var(--muted,#8a94a6)}
+.mo-empty{margin:24px 16px;padding:26px 16px;text-align:center;border:1px dashed rgba(201,168,76,.5);border-radius:16px;color:var(--muted,#8a94a6)}
+</style>
 </head>
 <body class="public-tournament v37">
 <div id="accessGateOverlay" style="display:none;position:fixed;inset:0;background:#0F2A4A;z-index:9999;align-items:center;justify-content:center;padding:20px">
@@ -1780,5 +1791,17 @@ if('serviceWorker' in navigator){
 }
 </script>
 </div>
+<script>/* V0.50.3 */
+(function(){if(!document.documentElement.classList.contains('media-only'))return;
+ const q=new URLSearchParams(location.search),id=q.get('id')||q.get('tid')||'',ok=/^[0-9a-f-]{36}$/.test(id);
+ const back=ok?(window.TournamentScope?.scopedUrl('tournament.html?id='+id)||('tournament.html?id='+id)):'tournament.html';
+ const bar=document.createElement('div');bar.className='mo-bar';bar.innerHTML='<a href="'+back.replace(/"/g,'&quot;')+'">→ البطولة</a><b>الأخبار والوسائط</b>';
+ const page=document.createElement('main');page.className='mo-page';page.innerHTML='<p class="mo-intro">أخبار البطولة، والصور والفيديوهات، ونجوم المباريات، واللوائح والمواد الرسمية.</p>';
+ ['newsHubSection','feedSection','motdSection','infoHubSection','followSection'].forEach(k=>{const e=document.getElementById(k);if(e)page.appendChild(e)});
+ const empty=document.createElement('div');empty.className='mo-empty';empty.hidden=true;empty.textContent='لا توجد أخبار أو وسائط منشورة بعد.';page.appendChild(empty);
+ const nav=document.querySelector('nav');const anchor=nav&&nav.parentNode===document.body?nav:document.body.firstChild;document.body.insertBefore(bar,anchor);document.body.insertBefore(page,anchor);if(nav)nav.style.display='none';
+ setTimeout(function chk(){const any=['newsHubSection','feedSection','motdSection','infoHubSection','followSection'].some(k=>{const e=document.getElementById(k);return e&&e.offsetHeight>8});empty.hidden=any},3500);
+})();
+</script>
 </body>
 </html>
