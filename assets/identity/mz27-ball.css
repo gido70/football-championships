@@ -3,7 +3,7 @@
 html[data-ed="mz27"] .top .top-row{position:relative}
 html[data-ed="mz27"] .top .top-row::before{content:"";position:absolute;z-index:0;pointer-events:none;
   left:50%;top:4px;width:182px;height:158px;transform:translateX(-58%);
-  background:url(../brand/mz27-ball-flame-full.png?v=53.4) center/contain no-repeat;opacity:.3}
+  background:url(../brand/mz27-ball-flame-full.png?v=53.5) center/contain no-repeat;opacity:.3}
 html[data-ed="mz27"] .top .top-row>*{position:relative;z-index:1}
 @media(max-width:800px){html[data-ed="mz27"] .top .top-row::before{width:205px;height:178px;left:calc(45% - 146px);top:54%;transform:translateY(-50%) rotate(-10deg);opacity:.32}}
 /* V0.53.4 — الجوال: 2027 في وسط الترويسة بالأبيض، و«بطولة كرة القدم» ذهبية بحدّ أسود */
@@ -13,5 +13,13 @@ html[data-ed="mz27"] .top .top-row>*{position:relative;z-index:1}
     font-size:23px;line-height:1.2;font-weight:700;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.55)}
   html[data-ed="mz27"] .top .h-title small #brandSub{color:#fff!important}
   html[data-ed="mz27"] .top .top-row:after{color:#f3cf6e!important;font-size:16.5px!important;font-weight:700;
+    text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 4px rgba(0,0,0,.5)}
+}
+/* V0.53.5 — حدّ أسود لعنوان البطولة (الكمبيوتر والجوال)، و«بطولة كرة القدم» على الكمبيوتر أيضًا */
+html[data-ed="mz27"] .top .h-title b{text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 5px rgba(0,0,0,.5)!important}
+@media(min-width:801px){
+  html[data-ed="mz27"] .top .h-title{display:flex;flex-direction:column;align-items:center;text-align:center}
+  html[data-ed="mz27"] .top .h-title small{justify-content:center;text-align:center;color:#fff!important;font-size:21px;font-weight:700}
+  html[data-ed="mz27"] .top .h-title::after{content:"بطولة كرة القدم";display:block;margin-top:2px;color:#f3cf6e;font-size:17px;font-weight:700;white-space:nowrap;
     text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 4px rgba(0,0,0,.5)}
 }
