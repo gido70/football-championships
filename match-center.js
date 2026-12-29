@@ -355,7 +355,7 @@ async function loadChips(){
   const opt=$('selT').selectedOptions[0];$('mcPickT').textContent=opt?opt.text:'';
   box.innerHTML=list.length?list.map(m=>{const s=String(m.status).toLowerCase();const k=kickoff(m);
     const tag=s==='live'?'<span class="lv">🔴 مباشر الآن</span>':s==='completed'?'✅ منتهية':('⏳ '+(k?k.toLocaleDateString('ar-AE',{weekday:'short',day:'numeric',month:'short',timeZone:'Asia/Dubai'})+' · '+hm(k):''));
-    return `<button type="button" class="mc-mchip" data-mid="${m.id}"><b>${esc(m.ht?.name_ar||m.ht?.name||'؟')} × ${esc(m.at?.name_ar||m.at?.name||'؟')}</b><small>${tag}</small></button>`}).join(''):'<small style="color:#8fa3c0">لا مباريات</small>';
+    return `<button type="button" class="mc-mchip" data-mid="${m.id}"><b>${esc(m.ht?.name_ar||m.ht?.name||'؟')} × ${esc(m.at?.name_ar||m.at?.name||'؟')}</b><small>${m.match_no?'مباراة '+m.match_no+' · ':''}${tag}</small></button>`}).join(''):'<small style="color:#8fa3c0">لا مباريات</small>';
   const c2=G();if(c2)markChip(c2.id);
 }
 function markChip(id){document.querySelectorAll('.mc-mchip').forEach(b=>b.classList.toggle('on',b.dataset.mid===id))}
