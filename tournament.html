@@ -692,6 +692,9 @@ html[data-theme=light] .hero,html[data-theme=light] .champ,html[data-theme=light
 function sched(){if(!t)t=setTimeout(run,250)}
 document.addEventListener('DOMContentLoaded',function(){if(window.MutationObserver)new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});sched()})})();
 </script>
+<style id="v04911-grpcols">
+@media(min-width:900px){.grp-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-items:start}.grp-cols .tgrid{grid-template-columns:1fr}}
+</style>
 <style id="v0499-menu">
 /* V0.49.9 — «المزيد»: لا يتجاوز الشاشة، مجموعات ومربعات مضغوطة */
 .msheet{max-height:calc(100dvh - 18px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;padding-top:0!important}
@@ -1223,7 +1226,9 @@ function drawStats(){const K=kpis();$('kpisFull').innerHTML=K.map(k=>`<div class
 /* ---------- الفرق ← الفريق ← اللاعب ---------- */
 function drawTeams(){const g=standings(),keys=Object.keys(g).sort();$('teamsCount').textContent=TEAM_LIST.length+' فريقًا';
   const card=r=>`<button type="button" class="card tcard press" data-team="${r.t.id}">${mb(r.t)}<span><b>${esc(teamName(r.t))}</b><small>${r.p?`المركز ${g[r.t.group_code||'—'].indexOf(r)+1} · ${r.w*3+r.d} نقطة`:'لم يلعب بعد'}</small></span></button>`;
-  $('teamsBody').innerHTML=keys.map(k=>`${keys.length>1?`<div class="grp-h">المجموعة ${esc(k)} <span>${g[k].length} فرق</span></div>`:''}<div class="tgrid">${g[k].map(card).join('')}</div>`).join('')||'<div class="card empty-c">تظهر الفرق بعد إضافتها</div>'}
+  /* V0.49.11 — كل مجموعة في عمود مستقل بعنوانها؛ على الشاشة العريضة تتجاور المجموعات */
+  const body=keys.map(k=>`<section class="grp-col">${keys.length>1?`<div class="grp-h">المجموعة ${esc(k)} <span>${g[k].length} فرق</span></div>`:''}<div class="tgrid">${g[k].map(card).join('')}</div></section>`).join('');
+  $('teamsBody').innerHTML=body?`<div class="${keys.length>1?'grp-cols':''}">${body}</div>`:'<div class="card empty-c">تظهر الفرق بعد إضافتها</div>'}
 let curTeam=null;
 async function loadPlayers(teamId){if(PLAYERS[teamId])return PLAYERS[teamId];
   const {data}=await sb.from('players').select('id,team_id,name,full_name_ar,shirt_number,number,photo_url,image,jersey_photo_url,position,nationality,is_goalkeeper,is_injured,injury_note,is_active,role,submission_status').eq('team_id',teamId);
