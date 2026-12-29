@@ -105,6 +105,7 @@ const sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_K
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const qs=new URLSearchParams(location.search);
+const VAR_MODE=qs.get('var')==='1';
 let MATCH=null,MATCHES=[],EVENTS=[],MARKS=[],PL={},TM={},player=null,ready=false,zoom=1,panX=0,panY=0;
 const KIND={goal:'⚽ هدف',yellow_card:'🟨 إنذار',red_card:'🟥 طرد',penalty_missed:'❌ جزاء ضائع',var:'📺 فار'};
 const LABELS=['هدف','إنذار','طرد','فار','جزاء','خطأ','أخرى'];
@@ -129,19 +130,25 @@ async function loadMatches(){
 async function openMatch(id){
   MATCH=MATCHES.find(m=>m.id===id);if(!MATCH)return;
   $('urlIn').value=MATCH.stream_url||'';
+  await reloadData(id);
+  mountPlayer();renderAll();
+}
+async function reloadData(id){
   const [{data:ev},{data:mk},{data:pl}]=await Promise.all([
     sb.from('match_events').select('id,event_type,event_subtype,minute,team_id,player_id,manual_player_name,event_order').eq('match_id',id).order('minute').order('event_order'),
     sb.from('match_replay_marks').select('*').eq('match_id',id).eq('is_visible',true).order('video_seconds'),
     sb.from('players').select('id,name,full_name_ar,number').in('team_id',[MATCH.home_team_id,MATCH.away_team_id].filter(Boolean))
   ]);
+  if(!MATCH||MATCH.id!==id)return;
   EVENTS=(ev||[]).filter(e=>KIND[e.event_type]);MARKS=mk||[];PL={};(pl||[]).forEach(p=>PL[p.id]=p);
-  mountPlayer();renderAll();
 }
+/* تحديث الأحداث والعلامات كل 15 ثانية دون لمس المشغّل */
+setInterval(async()=>{if(!MATCH||document.hidden)return;const n=EVENTS.length+MARKS.length;await reloadData(MATCH.id);if(EVENTS.length+MARKS.length!==n)renderAll()},15000);
 function mountPlayer(){
   const vid=ytId(MATCH?.stream_url);
   if(!vid){$('zoomBox').innerHTML='<div class="empty" style="display:grid;place-items:center;height:100%">لا يوجد رابط بث يوتيوب لهذه المباراة — أضفه في الأسفل.</div>';player=null;ready=false;return}
   $('zoomBox').innerHTML='<div id="player"></div>';ready=false;
-  const make=()=>{player=new YT.Player('player',{videoId:vid,playerVars:{rel:0,modestbranding:1,playsinline:1,fs:0,iv_load_policy:3},events:{onReady:()=>{ready=true;tick()},onStateChange:tick}})};
+  const make=()=>{player=new YT.Player('player',{videoId:vid,playerVars:{rel:0,modestbranding:1,playsinline:1,fs:0,iv_load_policy:3},events:{onReady:()=>{ready=true;tick();if(VAR_MODE)varStart()},onStateChange:tick}})};
   if(window.YT&&YT.Player)make();else{window.onYouTubeIframeAPIReady=make;if(!document.getElementById('ytapi')){const s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)}}
 }
 
@@ -189,7 +196,7 @@ async function addMark(kind,extra={}){
   if(error){toast('تعذّر الحفظ: '+error.message);return null}
   MARKS.push(data);renderAll();return data;
 }
-$('markBtn').onclick=async()=>{const r=await addMark('mark');if(r)toast('📌 حُفظت اللقطة عند '+fmt(r.video_seconds))};
+$('markBtn').onclick=async()=>{const r=await addMark('mark',VAR_MODE?{label:'فار'}:{});if(r)toast('📌 حُفظت اللقطة عند '+fmt(r.video_seconds))};
 $('h1Btn').onclick=async()=>{const r=await addMark('h1');if(r)toast('⏱ بداية الشوط الأول عند '+fmt(r.video_seconds))};
 $('h2Btn').onclick=async()=>{const r=await addMark('h2');if(r)toast('⏱ بداية الشوط الثاني عند '+fmt(r.video_seconds))};
 async function linkEvent(id){const e=EVENTS.find(x=>x.id===id);const r=await addMark('event',{event_id:id,clock_minute:e?.minute,label:KIND[e?.event_type]||null});if(r)toast('📍 رُبط الحدث باللقطة '+fmt(r.video_seconds))}
@@ -215,6 +222,12 @@ document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].include
   else if(e.key===' '){e.preventDefault();$('playBtn').click()}else if(e.key==='m'||e.key==='M'||e.key==='ة'){$('markBtn').click()}
   else if(e.key==='s'||e.key==='S'||e.key==='س'){const r=player?.getPlaybackRate?.()||1;setRate(r===1?0.5:r===0.5?0.25:1)}
   else if(e.key==='z'||e.key==='Z'||e.key==='ئ'){setZoom(zoom===1?2:zoom===2?3:1)}});
+function varStart(){
+  const b=document.createElement('div');b.id='varBanner';b.style.cssText='margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(229,72,77,.18);border:1px solid #e5484d;font-weight:800';
+  b.innerHTML='📺 مراجعة فار: الفيديو رجع 30 ثانية بالحركة البطيئة. اضغط ⏸ عند اللقطة، ثم 🔍 للتكبير، ثم 📌 لحفظها «فار». <button type="button" style="margin-inline-start:8px" onclick="this.parentNode.remove()">إخفاء</button>';
+  document.querySelector('main section .card').prepend(b);
+  try{const live=player.getVideoData?.().isLive;const d=player.getDuration();const t=live||d-cur()<40?d-30:cur()-30;seekTo(t);setRate(0.5)}catch(_){}
+}
 loadMatches();
 </script>
 </body>

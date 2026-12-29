@@ -745,6 +745,7 @@ body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!impor
 <div class="ev-sheet" id="vrSheet" hidden>
   <div class="ev-card vr-card" role="dialog" aria-modal="true" aria-labelledby="vrTitle">
     <div class="ev-head"><b id="vrTitle">📺 مراجعة الفار</b><button type="button" class="ev-x" onclick="closeVar()" aria-label="إغلاق">✕</button></div>
+    <button type="button" onclick="openVarReplay()" style="width:100%;margin:4px 0 10px;padding:12px;border-radius:12px;border:1px solid #d4be8c;background:rgba(212,190,140,.15);color:inherit;font:inherit;font-weight:800;cursor:pointer">🎬 شاهد اللقطة: آخر 30 ثانية بالحركة البطيئة</button>
     <div id="vrBody"></div>
   </div>
 </div>
@@ -2604,6 +2605,8 @@ function vrDoneHtml(){
 }
 async function vrRemoveEvt(id){armedEventDeletes.set(id,0);await delEvt(id,'','','',null);const f=document.querySelector('.vr-follow');if(f)f.innerHTML='✅ حُذف من السجل والنتيجة تعدّلت'}
 function closeVar(){document.getElementById('vrSheet').hidden=true;vr=null}
+/* V0.51.5: الفار مع الإعادة — يفتح غرفة الإعادة على آخر 30 ثانية بالبطيء، وعلامة 📌 تُحفظ «فار» */
+function openVarReplay(){if(!cur)return;window.open('replay-room.html?id='+cur.id+'&var=1','mzReplay')}
 const vrArm=new Map();
 async function vrDel(id,btn){
   if(!vrArm.has(id)){vrArm.set(id,setTimeout(()=>{vrArm.delete(id);btn.textContent='🗑'},5000));btn.textContent='⚠️ تأكيد';return}
