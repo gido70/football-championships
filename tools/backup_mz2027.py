@@ -80,8 +80,7 @@ PLY = "'اللاعبون'"
 
 # مباريات تُجهَّز لها أوراق إدارة كاملة (أقرب 3 أيام مباريات لم تُلعب وفريقاها معروفان)
 _pending = [m for m in matches if not done(m) and m.get('home_team_id') and m.get('away_team_id')]
-_days = sorted({m.get('match_date') for m in _pending if m.get('match_date')})[:3]
-EMG = [m for m in _pending if m.get('match_date') in _days]
+EMG = sorted(_pending, key=lambda m: (m.get('match_no') or 0))   # كل مباراة لم تُلعب وفريقاها معروفان
 EMG_SHEET = {m['id']: f"مباراة {m.get('match_no')}" for m in EMG}
 qn = lambda name: "'" + name + "'"
 
@@ -137,7 +136,7 @@ info = [
     ('البطاقات', f"{sum(1 for e in events if e['event_type'] == 'yellow_card')} صفراء — {sum(1 for e in events if e['event_type'] == 'red_card')} حمراء"),
     ('', ''),
     ('إذا توقفت المنصة يوم مباراة', ''),
-    ('1) افتح ورقة المباراة', 'لكل مباراة قادمة ورقة جاهزة باسم «مباراة + رقمها» (مثل: مباراة 31) فيها الفريقان وكل اللاعبين.'),
+    ('1) اختر المباراة', 'ورقة «إدارة المباريات»: اختر رقم المباراة من القائمة ثم اضغط «افتح المباراة» — تفتح ورقتها وفيها الفريقان وكل اللاعبين.'),
     ('2) سجّل بالأرقام فقط', 'اكتب 1 أو 2 أمام اسم اللاعب في خانة الأهداف أو الصفراء أو الحمراء. «عكسي» للهدف في مرماه. دقائق الأهداف اختيارية (مثال: 12، 55).'),
     ('3) نهاية المباراة', 'اختر «انتهت» في خانة الحالة، واكتب الترجيح إن وُجد. النتيجة والترتيب ومجاميع اللاعبين تتحدّث وحدها.'),
     ('4) عند عودة المنصة', 'لوحة الأدمن ← النسخة الاحتياطية ← «رفع ملف الطوارئ»: تُضاف المباريات المنتهية في الملف إلى المنصة بأهدافها وبطاقاتها بعد مراجعتك.'),
@@ -260,7 +259,7 @@ for p in sorted(players, key=lambda p: (pnum(p) if pnum(p) is not None else 999)
 STATUS_DV = '"انتهت,لم تُلعب"'
 for idx, m in enumerate(EMG):
     name = EMG_SHEET[m['id']]
-    sh = wb.create_sheet(index=1 + idx); sh.title = name; sh.sheet_view.rightToLeft = True; sh.sheet_view.zoomScale = 110
+    sh = wb.create_sheet(); sh.title = name; sh.sheet_view.rightToLeft = True; sh.sheet_view.zoomScale = 110
     sh.sheet_properties.tabColor = 'B23A3A'
     widths = {'A': 2, 'B': 7, 'C': 26, 'D': 8, 'E': 8, 'F': 8, 'G': 8, 'H': 13, 'I': 3, 'J': 7, 'K': 26, 'L': 8, 'M': 8, 'N': 8, 'O': 8, 'P': 13}
     for k, v in widths.items(): sh.column_dimensions[k].width = v
@@ -274,6 +273,7 @@ for idx, m in enumerate(EMG):
     sh['S1'] = 'MZ27MATCH'; sh['S2'] = m['id']; sh['S3'] = h; sh['S4'] = a; sh['S5'] = m.get('match_no')
     sh.merge_cells('B1:P1'); c_('B1', f'{TITLE} — المباراة {m.get("match_no")}', 18, True, GOLD, FILL_T); sh.row_dimensions[1].height = 44
     sh.merge_cells('B2:P2'); c_('B2', 'اكتب 1 أو 2 أمام اسم اللاعب (أهداف، عكسي في مرماه، صفراء، حمراء). عند النهاية اختر «انتهت» في خانة الحالة.', 12.5, color='4A5D72', align=RIGHT)
+    sh.merge_cells('B3:P3'); lk = c_('B3', '=HYPERLINK("#\'إدارة المباريات\'!A1","→ رجوع إلى «إدارة المباريات» لاختيار مباراة أخرى")', 12, True, '1F5F99', align=RIGHT)
     sh.merge_cells('B4:P4'); c_('B4', f'{stage(m)}   —   {m.get("match_date") or ""}   —   الساعة {(m.get("match_time") or "")[:5]}   —   {m.get("venue_name") or m.get("venue") or ""}', 14, True, NAVY)
     sh.row_dimensions[4].height = 30
     rows = max(len(roster[h]), len(roster[a])) + 3
@@ -324,6 +324,51 @@ for idx, m in enumerate(EMG):
     sh.print_area = f'A1:P{tr}'
     sh.freeze_panes = 'A11'
     sh.page_setup.orientation = 'landscape'
+# ---------- إدارة المباريات: اختيار المباراة برقمها ----------
+wsel = wb.create_sheet(index=1); wsel.title = 'إدارة المباريات'; wsel.sheet_view.rightToLeft = True; wsel.sheet_view.zoomScale = 115
+wsel.sheet_properties.tabColor = 'B23A3A'
+for col, w in zip('ABCDEFGH', (2, 10, 14, 9, 24, 6, 24, 30)): wsel.column_dimensions[col].width = w
+def cs(ref, v, size=14, bold=False, color=None, fill=None, align=CEN, box=False):
+    x = wsel[ref]; x.value = v; x.font = Font(name=FONT, size=size, bold=bold, color=color); x.alignment = align
+    if fill: x.fill = fill
+    if box: x.border = BOX
+    return x
+wsel.merge_cells('B1:H1'); cs('B1', TITLE + ' — إدارة المباريات', 18, True, GOLD, FILL_T); wsel.row_dimensions[1].height = 44
+wsel.merge_cells('B2:H2'); cs('B2', 'اختر رقم المباراة في الخانة الصفراء ثم اضغط «افتح المباراة»؛ أو اضغط على أي مباراة في القائمة.', 13, color='4A5D72', align=RIGHT)
+cs('B4', 'رقم المباراة', 15, True, NAVY, align=RIGHT); wsel.merge_cells('B4:C4')
+first = EMG[0].get('match_no') if EMG else None
+cs('D4', first, 22, True, NAVY, FILL_IN, box=True)
+wsel['D4'].border = Border(left=Side('medium', color='C9A84C'), right=Side('medium', color='C9A84C'), top=Side('medium', color='C9A84C'), bottom=Side('medium', color='C9A84C'))
+wsel.row_dimensions[4].height = 40
+NL = len(EMG) + 8
+if EMG:
+    dvs = DataValidation(type='list', formula1=f'=$B$9:$B${NL}', allow_blank=False); wsel.add_data_validation(dvs); dvs.add('D4')
+lkp = lambda col: f'IFERROR(INDEX(${col}$9:${col}${NL},MATCH($D$4,$B$9:$B${NL},0)),"")'
+wsel.merge_cells('E4:H4')
+cs('E4', f'={lkp("E")}&"  ×  "&{lkp("G")}', 17, True, 'FFFFFF', FILL_H)
+wsel.merge_cells('B5:D5'); cs('B5', f'={lkp("C")}&"   "&{lkp("D")}', 13, True, NAVY)
+wsel.merge_cells('E5:H5')
+cs('E5', '=IF($D$4="","",HYPERLINK("#\'مباراة "&$D$4&"\'!A1","افتح المباراة ←"))', 17, True, 'FFFFFF', PatternFill('solid', fgColor='1F9D55'))
+wsel.row_dimensions[5].height = 38
+heads = ('م', 'التاريخ', 'الوقت', 'الفريق الأول', '', 'الفريق الثاني', 'المرحلة')
+for i, hd in enumerate(heads):
+    cs(f'{chr(66 + i)}8', hd, 13, True, 'FFFFFF', FILL_H, box=True)
+wsel.row_dimensions[8].height = 30
+for k, m in enumerate(EMG):
+    r = 9 + k
+    nm = EMG_SHEET[m['id']]
+    vals = [m.get('match_no'), m.get('match_date'), (m.get('match_time') or '')[:5], tname(m.get('home_team_id')), '×', tname(m.get('away_team_id')), stage(m)]
+    for i, v in enumerate(vals):
+        x = cs(f'{chr(66 + i)}{r}', v, 13, i in (0, 3, 5), box=True, align=RIGHT if i in (3, 5, 6) else CEN)
+        if k % 2: x.fill = FILL_ALT
+    wsel[f'B{r}'].value = m.get('match_no')
+    wsel[f'H{r}'].value = f'=HYPERLINK("#\'{nm}\'!A1","{stage(m)} — افتح ←")'
+    wsel[f'H{r}'].font = Font(name=FONT, size=13, bold=True, color='1F5F99', underline='single')
+    wsel.row_dimensions[r].height = 26
+if not EMG:
+    wsel.merge_cells('B9:H9'); cs('B9', 'لا توجد مباريات قادمة فريقاها معروفان.', 14, color='7A8A9B')
+wsel.freeze_panes = 'A9'
+
 # ---------- 7) الهدافون (حتى تاريخ النسخة) ----------
 gc = defaultdict(int)
 for e in events:
@@ -358,6 +403,7 @@ for i, tid in enumerate(order, 4):
     for c, v in enumerate([i - 3, tname(tid), t.get('team_code') or t.get('group_code') or '', t.get('coach_name') or '', t.get('submitted_by_name') or t.get('manager_name') or '', npl[tid]], 1):
         put(wtm, i, c, v)
 
+wb._sheets = [w for w in wb._sheets if not w.title.startswith('مباراة ')] + [w for w in wb._sheets if w.title.startswith('مباراة ')]  # أوراق المباريات في الآخر
 for w in wb.worksheets:
     w.page_setup.orientation = 'landscape'; w.page_setup.fitToWidth = 1; w.sheet_properties.pageSetUpPr.fitToPage = True; w.page_setup.fitToHeight = 0
 
@@ -366,7 +412,7 @@ latest = os.path.join(OUT, 'mz2027-latest.xlsx')
 wb.save(latest)
 # بصمة البيانات: لا تُسجَّل نسخة جديدة إلا إذا تغيّرت البيانات فعلًا
 import hashlib
-digest = hashlib.sha256(json.dumps(['layout-4', teams, players, matches, events, standings], ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()
+digest = hashlib.sha256(json.dumps(['layout-5', teams, players, matches, events, standings], ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()
 open(os.path.join(OUT, 'mz2027-latest.hash'), 'w').write(digest + '\n')
 # نسخة مؤرخة لكل يوم لُعبت فيه مباريات (اليوم أو الأمس بتوقيت الإمارات)
 days = {now.strftime('%Y-%m-%d'), (now - datetime.timedelta(days=1)).strftime('%Y-%m-%d')}
