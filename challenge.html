@@ -101,7 +101,7 @@ const TID=qs.get('tid')||qs.get('id')||'c983ee0c-4434-470d-b0a2-6e6efe1ad650';
 const sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY,{auth:{storageKey:'tournament-participant-auth'}});
 const PRIZES={'c983ee0c-4434-470d-b0a2-6e6efe1ad650':true};
 const LOGOS={'aaaaaaaa-0000-0000-0000-000000000001':'logo-cup-trophy.png?v=37','c983ee0c-4434-470d-b0a2-6e6efe1ad650':'logo-cup-trophy.png?v=37','eee33333-5d2a-4f3b-a981-d4b8f5f86143':'uefa-champions-app-192.png?v=20260914-2'};
-const PHASES=[['group','دور المجموعات'],['round_of_16','دور الـ16'],['quarterfinal','ربع النهائي'],['semifinal','نصف النهائي'],['third_place','المركز الثالث'],['final','النهائي']];
+const PHASES=[['league','مرحلة الدوري'],['group','دور المجموعات'],['round_of_16','دور الـ16'],['quarterfinal','ربع النهائي'],['semifinal','نصف النهائي'],['third_place','المركز الثالث'],['final','النهائي']];
 let T=null,B=null,CROWD=[],ME=null,tab='all',shown=30,q='';
 const scope=u=>window.TournamentScope?.scopedUrl?window.TournamentScope.scopedUrl(u):u;
 

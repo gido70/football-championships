@@ -42,7 +42,7 @@ function pointsHtml(r){
   const w=Number(r?.winner_points??2);
   if(!allowsPens(r))return `<div class="points" style="grid-template-columns:1fr 20px 1fr"><div><strong>+${w}</strong><small>${stageKey(r)==='groups'?'الفائز أو التعادل الصحيح':'النتيجة الصحيحة (فوز أو تعادل)'}</small></div><span>=</span><div><strong>${w}</strong><small>الحد الأقصى للمباراة</small></div></div>`;
   const b=Number(r?.exact_bonus??2);
-  return `<div class="points"><div><strong>+${w}</strong><small>المتأهل الصحيح</small></div><span>+</span><div><strong>+${b}</strong><small>توقّع الترجيح</small></div><span>+</span><div><strong>+2</strong><small>نتيجة الترجيح الدقيقة</small></div></div>`;
+  return `<div class="points"><div><strong>+${w}</strong><small>${stageCode(r)==='league'?'الفائز الصحيح':'المتأهل الصحيح'}</small></div><span>+</span><div><strong>+${b}</strong><small>توقّع الترجيح</small></div><span>+</span><div><strong>+2</strong><small>نتيجة الترجيح الدقيقة</small></div></div>`;
 }
 
 function matchHtml(r,f){
@@ -61,7 +61,7 @@ function journeyHtml(f){
 const stageCode=r=>String(r?.stage_code||'').toLowerCase();
 const stageKey=r=>stageCode(r).startsWith('group')?'groups':'knockout';
 // ركلات الترجيح لا تُعرض إلا في الأدوار التي يُحسم فيها التأهل بمباراة واحدة: ربع النهائي ونصفه والمركز الثالث والنهائي
-const PENS_STAGES=['quarterfinal','quarter_final','quarter-final','quarterfinals','qf','semifinal','semi_final','semi-final','semifinals','sf','third_place','third-place','3rd_place','final'];
+const PENS_STAGES=['league','quarterfinal','quarter_final','quarter-final','quarterfinals','qf','semifinal','semi_final','semi-final','semifinals','sf','third_place','third-place','3rd_place','final'];
 const allowsPens=r=>PENS_STAGES.includes(stageCode(r));
 function rankingRows(rows){return rows.map((x,i)=>`<div class="rank ${i<3?'podium p'+(i+1):''} ${x.participant_id===user.id?'mine':''}"><span class="rank-medal">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span>${esc(x.display_name)}<small style="display:block;opacity:.8">${x.correct_winners} اختيار صحيح · ${x.exact_scores} نتيجة دقيقة</small></span><b>${x.points} نقطة</b></div>`).join('')||'<div class="empty">بانتظار اعتماد أول نتيجة.</div>'}
 function groupRanking(){
@@ -106,7 +106,7 @@ async function savePrediction(r,f,button){
   const qualifier=predictsPens?document.querySelector(`[data-qualifier="${f.id}"]`)?.value:scoreWinner(f,h,a);
   const hp=predictsPens?Number(document.querySelector(`[data-home-pens="${f.id}"]`)?.value):null,ap=predictsPens?Number(document.querySelector(`[data-away-pens="${f.id}"]`)?.value):null;
   if(predictsPens&&(h!==a||!qualifier||!Number.isInteger(hp)||!Number.isInteger(ap)||hp===ap)){note.className='notice error';note.style.display='block';note.textContent='للترجيح: اجعل نتيجة المباراة متعادلة، واختر المتأهل وأدخل نتيجة ترجيح صحيحة غير متعادلة.';return;}
-  if(allowsPens(r)&&h===a&&!predictsPens){note.className='notice error';note.style.display='block';note.textContent='المباراة الإقصائية لا تنتهي بالتعادل: اختر فائزًا، أو فعّل خيار ركلات الترجيح.';return;}
+  if(allowsPens(r)&&h===a&&!predictsPens){note.className='notice error';note.style.display='block';note.textContent=(stageCode(r)==='league'?'لا تعادل في مرحلة الدوري (اللائحة): اختر فائزًا، أو فعّل خيار ركلات الترجيح.':'المباراة الإقصائية لا تنتهي بالتعادل: اختر فائزًا، أو فعّل خيار ركلات الترجيح.');return;}
   button.disabled=true;
   const payload={participant_id:user.id,fixture_id:f.id,predicted_home:h,predicted_away:a,predicted_winner_team_id:qualifier||null,predicts_penalties:predictsPens,predicted_home_penalties:hp,predicted_away_penalties:ap,updated_at:new Date().toISOString()};
   const old=predictions[f.id];

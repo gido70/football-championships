@@ -85,8 +85,8 @@ const qs=new URLSearchParams(location.search);
 const TID=qs.get('tid');
 const scopeUrl=url=>window.TournamentScope?.scopedUrl(url)||url;
 
-const ROUND_LABEL={group:'دور المجموعات',round_of_16:'دور الـ16',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مركز ثالث',final:'النهائي'};
-const ROUND_WEIGHT={group:1,round_of_16:2,quarter_final:3,semi_final:4,third_place:3,final:6};
+const ROUND_LABEL={league:'مرحلة الدوري',group:'دور المجموعات',round_of_16:'دور الـ16',quarter_final:'ربع النهائي',semi_final:'نصف النهائي',third_place:'مركز ثالث',final:'النهائي'};
+const ROUND_WEIGHT={league:1,group:1,round_of_16:2,quarter_final:3,semi_final:4,third_place:3,final:6};
 const EXACT_BONUS=2;
 const HOF_ROUNDS=['group','round_of_16','quarter_final','semi_final','final'];
 

@@ -146,7 +146,7 @@ async function buildForm(){
   document.getElementById('app').innerHTML=`
     <div class="hd">
       <h1>📋 إدخال بيانات ${TEAM.name_ar||TEAM.name}</h1>
-      <p>يمكنك التعديل أو إضافة لاعبين في أي وقت قبل بداية البطولة</p>
+      <p>يمكنك التعديل أو إضافة لاعبين في أي وقت قبل بداية البطولة</p>${TEAM&&TEAM.tournament_id==='c983ee0c-4434-470d-b0a2-6e6efe1ad650'?'<p style="font-weight:800;color:#d4be8c">📋 حسب اللائحة: 13 لاعبًا كحد أقصى + إداري ومدرب</p>':''}
     </div>
 
     <div class="card">
@@ -583,6 +583,11 @@ async function submitAll(){
 
   const playerCards=[...document.querySelectorAll('.player-card')];
   if(!playerCards.length){msg.innerHTML='<div class="msg err">⚠️ أضف لاعبًا واحدًا على الأقل</div>';return;}
+  // V0.50.6: اللائحة 2027 — 13 لاعبًا كحد أقصى
+  if(TEAM&&TEAM.tournament_id==='c983ee0c-4434-470d-b0a2-6e6efe1ad650'){
+    const named=playerCards.filter(c=>(document.getElementById('p'+c.id.split('_')[1]+'_name')?.value||'').trim()).length;
+    if(named>13){msg.innerHTML=`<div class="msg err">⚠️ اللائحة تسمح بـ13 لاعبًا كحد أقصى، والقائمة فيها ${named}. استبعد ${named-13} ثم احفظ.</div>`;return;}
+  }
 
   btn.disabled=true;
   const prefix='team-'+TEAM.id;
