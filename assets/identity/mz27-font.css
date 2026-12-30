@@ -1,0 +1,17 @@
+/* V0.57.0 خط كأس منصور 2027 المعتمد: Alexandria لكل الصفحات العامة، والأميري لاسم البطولة ولقب البطل فقط
+   يُحمَّل من site-theme.js عند هوية 2027 فقط (html[data-ed="mz27"]). لا يمس البطولات الأخرى. */
+html[data-ed="mz27"],html[data-ed="mz27"] body,html[data-ed="mz27"] body.v37,html[data-ed="mz27"] .v37{--display:'Alexandria',Tahoma,sans-serif;--ui:'Alexandria',Tahoma,sans-serif;--numf:'Alexandria',Tahoma,sans-serif;--v-display:'Alexandria',Tahoma,sans-serif;--v-ui:'Alexandria',Tahoma,sans-serif}
+html[data-ed="mz27"] body,html[data-ed="mz27"] body :where(h1,h2,h3,h4,h5,h6,p,span,b,strong,a,button,input,select,textarea,option,div,td,th,li,label,small,em,i,section,article,header,nav,footer,aside,summary,figcaption,caption,dt,dd,time,output){font-family:'Alexandria',Tahoma,sans-serif!important}
+html[data-ed="mz27"] .num{font-variant-numeric:tabular-nums;letter-spacing:0}
+/* الأميري للهوية فقط */
+html[data-ed="mz27"] .h-title b,html[data-ed="mz27"] .champ .ch-t b,html[data-ed="mz27"] .mz-amiri,html[data-ed="mz27"] body #tName,html[data-ed="mz27"] body #navName,html[data-ed="mz27"] body.v37 #navName{font-family:Amiri,serif!important}
+html[data-ed="mz27"] .h-title b,html[data-ed="mz27"] .champ .ch-t b{font-weight:700;font-size:23px}
+/* الرئيسية (tournament.html) كما في المعاينة المعتمدة */
+html[data-ed="mz27"] body.mz-home,html[data-ed="mz27"] body:has(#heroSlot){font-size:15.5px;line-height:1.75}
+html[data-ed="mz27"] .sh-head,html[data-ed="mz27"] .vp-head b,html[data-ed="mz27"] .sr-t b,html[data-ed="mz27"] .ps-t b{font-size:.92em;font-weight:700}
+html[data-ed="mz27"] .sec-h h2{font-weight:800;letter-spacing:0}
+html[data-ed="mz27"] .team b,html[data-ed="mz27"] .m-card .t b{font-weight:700}
+html[data-ed="mz27"] .score{font-weight:800}
+html[data-ed="mz27"] .dnav button,html[data-ed="mz27"] .tabbar button{font-weight:600}
+html[data-ed="mz27"]:not([data-theme="light"]) .sec-h h2{color:var(--gold-hi,#e4ba63)}
+html[data-ed="mz27"][data-theme="light"] .sec-h h2{color:var(--brand,#164264)}

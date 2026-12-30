@@ -1,9 +1,10 @@
-/* V0.52.4 — هوية 2027 من أول رسم للصفحة (كان اللون الداكن القديم يظهر لحظة ثم تتبدل الألوان) */
+/* V0.57.0 خط Alexandria لهوية 2027 (mz27Font) · V0.52.4 — هوية 2027 من أول رسم للصفحة (كان اللون الداكن القديم يظهر لحظة ثم تتبدل الألوان) */
 (function(){try{var M='c983ee0c-4434-470d-b0a2-6e6efe1ad650',r=document.documentElement,q=new URLSearchParams(location.search),pg=(location.pathname.split('/').pop()||'').toLowerCase();
   var ent={'team.html':1,'player.html':1,'match-live.html':1,'match-report.html':1};
   var t=q.get('scope_tid')||q.get('tid')||(ent[pg]?'':q.get('id'))||'';
   if(!t&&pg!=='index.html'&&pg!=='tournament.html'){try{t=sessionStorage.getItem('mz-last-tid')||''}catch(e){}}
-  if(t===M)r.dataset.ed='mz27';}catch(e){}})();
+  window.mz27Font=function(){try{if(document.getElementById('mz27FontCss'))return;var h=document.head||document.documentElement,a=document.createElement('link');a.rel='stylesheet';a.href='https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap';h.appendChild(a);var c=document.createElement('link');c.id='mz27FontCss';c.rel='stylesheet';c.href='assets/identity/mz27-font.css?v=57.0';h.appendChild(c)}catch(e){}};
+  if(t===M){r.dataset.ed='mz27';window.mz27Font()}}catch(e){}})();
 /* V0.42.0 — سمة موحّدة لكل الصفحات العامة: تقرأ اختيار الزائر (ليلي/نهاري) من الرئيسية
    المفتاح نفسه الذي تحفظه tournament.html: mz-theme3 = 'dark' | 'light' (الافتراضي ليلي) */
 (function(){

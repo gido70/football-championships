@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script src="site-theme.js?v=53.5"></script>
+<script src="site-theme.js?v=57.0"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#071b35">
@@ -935,7 +935,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('.tarrow:no
   <button class="btn btn-brand" type="button" data-close="iosModal" style="width:100%">فهمت</button>
 </div></div>
 <script src="supabase-config.js"></script>
-<script src="tournament-scope.js?v=52.4"></script>
+<script src="tournament-scope.js?v=57.0"></script>
 <script src="public-navigation.js?v=52.3"></script>
 <script src="push-config.js?v=20260912-1"></script>
 <script src="push-notifications.js?v=20260912-1"></script>
@@ -1023,7 +1023,7 @@ function applyIdentity(){
   const logo=T.cup_logo_url||T.logo_url||'';const transparent=/\.(png|svg|webp)(\?|$)/i.test(logo);
   const img=$('brandLogo');img.src=(transparent?logo:'')||HEADER_ICONS[TID]||logo||'icon-app.png';
   if(TID===M2027){ /* V0.50.1 — هوية 2027 المعتمدة (مؤقتًا من إعلان اللجنة حتى تصل الملفات الأصلية) */
-    document.documentElement.dataset.ed='mz27';
+    document.documentElement.dataset.ed='mz27';if(window.mz27Font)window.mz27Font();
     /* V0.52.1: هوية 2027 — التنقل صف مستقل تحت العنوان (لبقية البطولات يبقى في مكانه) */
     try{const nv=document.querySelector('.top .dnav'),tr=document.querySelector('.top .top-row');if(nv&&tr&&nv.parentNode!==tr.parentNode)tr.after(nv)}catch(_){}
     img.src='assets/brand/mz27-cup-white.png';img.style.filter='drop-shadow(0 4px 10px rgba(0,0,0,.35))';
