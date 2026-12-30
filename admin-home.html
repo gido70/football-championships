@@ -415,34 +415,39 @@ const GROUPS=[
   ['live-desk.html','live','مركز المباريات الحية','كل مباريات اليوم معًا: نتائج وأهداف وبطاقات'],
   ['match-admin.html','ball','إدارة مباراة واحدة','تشغيل الساعة، الأهداف، البطاقات، الفار، رجل المباراة، التقارير'],
   ['replay-room.html','video','🎬 غرفة الإعادة','إعادة فورية للأهداف والبطاقات: رجوع، بطيء، تكبير، وعلامة «حدث الآن»'],
-  ['notification-admin.html','bell','تنبيهات البطولة','اختبار تنبيهات البداية والأهداف والنهاية'],
-  ['admin-guide.html','map','🧭 دليل الأدمن والخريطة الذهنية','أين تضيف كل شيء وأين يظهر — قابل للتنزيل PDF']]},
+  ['notification-admin.html','bell','تنبيهات البطولة','إرسال تنبيه تجريبي — البداية والأهداف والنهاية تُرسل وحدها']]},
+ {id:'teams',title:'الفرق والإداريون',sub:'روابط الإداريين، قوائم اللاعبين، Word',color:'#0e7490',icon:'users',tools:[
+  ['team-submissions-review.html','users','🔑 روابط ورموز إداريي الفرق','إصدار رابط ورمز لكل فريق وإرسالهما بواتساب، ومراجعة واعتماد ما يعبّئه الإداري'],
+  ['team-roster-word-template-2027-v6.docx','upload','⬇️ نموذج Word لقائمة الفريق','يُرسل للإداري ليعبّئه إن لم يستخدم الرابط (13 لاعبًا)'],
+  ['word-roster-import.html','upload','📥 استيراد قائمة من Word','رفع ملف Word المعبّأ فتُضاف القائمة للفريق'],
+  ['roster-admin.html','users','الفرق واللاعبون','تعديل القوائم والصور والشعارات']]},
+ {id:'setup',title:'إعداد البطولة',sub:'قبل الانطلاق: الإعدادات والجدول',color:'#1b3a63',icon:'gear',tools:[
+  ['admin-setup.html','gear','إعدادات البطولة','الاسم والنظام والشعارات ووضع التجربة والظهور للجمهور'],
+  ['tournament-import.html','upload','استيراد من Excel','الفرق واللاعبون والجدول دفعة واحدة'],
+  ['groups-admin.html','grid','المجموعات','توزيع الفرق على المجموعات'],
+  ['schedule-admin.html','cal','الجدول والمباريات','إنشاء المباريات وتعديل المواعيد']]},
  {id:'fans',title:'الجمهور والمحتوى',sub:'الأخبار والتوقعات والنشر',color:'#7c3aed',icon:'target',tools:[
   ['media-admin.html','news','مركز الأخبار والإعلام','الأخبار والصور والفيديو واللوائح'],
   ['predictions-admin.html','target','إدارة التوقعات','اعتماد النتائج وحساب نقاط المشاركين'],
   ['qr-generator.html','qr','باركود المنصة (QR)','باركود جاهز للطباعة والتوزيع']]},
- {id:'setup',title:'إعداد البطولة',sub:'قبل الانطلاق: الفرق والجدول',color:'#1b3a63',icon:'gear',tools:[
-  ['admin-setup.html','gear','إعدادات البطولة','الاسم والنظام والشعارات والظهور للجمهور'],
-  ['tournament-import.html','upload','استيراد من Excel','الفرق واللاعبون والجدول ووضع التجربة'],
-  ['roster-admin.html','users','الفرق واللاعبون','تعديل القوائم والصور واستيراد Word'],
-  ['groups-admin.html','grid','المجموعات','توزيع الفرق على المجموعات'],
-  ['schedule-admin.html','cal','الجدول والمباريات','إنشاء المباريات وتعديل المواعيد']]},
- {id:'reports',title:'التقارير',sub:'تصدير وطباعة',color:'#1f9d55',icon:'chart',tools:[
-  ['stats-admin.html','chart','التقارير والإحصائيات','الهدافون والبطاقات والمباريات وترتيب المجموعات (Excel وWord وPDF)'],
+ {id:'reports',title:'التقارير والنسخ الاحتياطية',sub:'PDF للإرسال · Excel للطوارئ',color:'#1f9d55',icon:'chart',tools:[
   ['reports-2027.html','chart','📄 التقارير الرسمية (PDF)','تقرير مباراة، نتائج يوم، الترتيب، الهدافون، البطاقات — بهوية البطولة'],
-  ['stats-admin.html#backup','upload','💾 النسخة الاحتياطية (Excel)','نسخة تلقائية كل ليلة في GitHub — للمواصلة يدويًا إن توقفت المنصة']]},
- {id:'more',title:'أدوات أخرى',sub:'استخدام نادر',color:'#5d6676',icon:'wrench',tools:[
-  ['playstation-admin.html','game','بطولة البلايستيشن للناشئين','المشاركون والمباريات بصلاحية مستقلة'],
-  
+  ['stats-admin.html','chart','التقارير والإحصائيات','نجوم المباريات، الحكام، الفار، الجنسيات، التقرير الشامل (PDF وExcel)'],
+  ['stats-admin.html#backup','upload','💾 النسخة الاحتياطية (Excel)','ملف إدارة المباريات يتجدد كل ليلة — ورفعه بعد عودة المنصة']]},
+ {id:'ps',title:'بطولة البلايستيشن',sub:'الإدارة وصفحة مدير الصالة',color:'#5b21b6',icon:'game',tools:[
+  ['playstation-admin.html','game','إدارة بطولة البلايستيشن','المشاركون والمجموعات والمواعيد والنتائج، ورابط مدير الصالة'],
+  ['playstation-operator.html','game','🎮 صفحة مدير الصالة','ما يراه مدير الصالة: تسجيل النتيجة ووقت البداية فقط']]},
+ {id:'more',title:'الدليل وأدوات أخرى',sub:'الشرح والاستخدام النادر',color:'#5d6676',icon:'wrench',tools:[
+  ['admin-guide.html','map','🧭 دليل الأدمن والخريطة الذهنية','أين تضيف كل شيء وأين يظهر — قابل للتنزيل PDF'],
   ['repair-matches-admin.html','wrench','أدوات الإصلاح القديمة','للحالات الاستثنائية فقط'],
   ['index.html','globe','الموقع العام','ما يراه الجمهور']]}];
-const KW={"replay-room.html": "إعادة فيديو بطيء تكبير لقطة هدف بطاقة فار بث يوتيوب","live-desk.html": "مباشر مباريات اليوم نتائج", "match-admin.html": "مباراة هدف أهداف بطاقة بطاقات كرت كروت فار رجل المباراة تقرير الحكم تقرير المعلق محضر ساعة", "notification-admin.html": "تنبيه إشعار", "media-admin.html": "خبر أخبار صور فيديو إعلام نشر", "predictions-admin.html": "توقع توقعات ترشيح ترشيحات نقاط مشاركين", "qr-generator.html": "باركود رابط طباعة", "admin-setup.html": "إعداد إعدادات نظام شعار ظهور عامة خاصة", "tournament-import.html": "استيراد إكسل excel ملف تجربة وضع التجربة", "roster-admin.html": "فريق فرق لاعب لاعبين قائمة قوائم وورد word صور", "groups-admin.html": "مجموعة مجموعات توزيع", "schedule-admin.html": "جدول مباريات موعد مواعيد", "reports-2027.html": "تقرير تقارير رسمية pdf طباعة مباراة يوم ترتيب هدافين بطاقات", "stats-admin.html#backup": "نسخة احتياطية باك اب backup إكسل excel طوارئ github", "stats-admin.html": "تقرير تقارير إحصائيات إحصاء هدافين بطاقات pdf وورد إكسل excel word طباعة تصدير", "playstation-admin.html": "بلايستيشن ناشئين صغار أطفال", "help.html": "دليل مساعدة شرح خريطة","admin-guide.html": "دليل مساعدة شرح خريطة ذهنية فهرس أين أجد خبر فيديو تقرير نشرات", "repair-matches-admin.html": "إصلاح", "index.html": "موقع جمهور"};
+const KW={"replay-room.html": "إعادة فيديو بطيء تكبير لقطة هدف بطاقة فار بث يوتيوب","live-desk.html": "مباشر مباريات اليوم نتائج", "match-admin.html": "مباراة هدف أهداف بطاقة بطاقات كرت كروت فار رجل المباراة تقرير الحكم تقرير المعلق محضر ساعة", "notification-admin.html": "تنبيه إشعار", "media-admin.html": "خبر أخبار صور فيديو إعلام نشر", "predictions-admin.html": "توقع توقعات ترشيح ترشيحات نقاط مشاركين", "qr-generator.html": "باركود رابط طباعة", "admin-setup.html": "إعداد إعدادات نظام شعار ظهور عامة خاصة", "tournament-import.html": "استيراد إكسل excel ملف تجربة وضع التجربة", "roster-admin.html": "فريق فرق لاعب لاعبين قائمة قوائم وورد word صور", "groups-admin.html": "مجموعة مجموعات توزيع", "schedule-admin.html": "جدول مباريات موعد مواعيد", "reports-2027.html": "تقرير تقارير رسمية pdf طباعة مباراة يوم ترتيب هدافين بطاقات", "team-submissions-review.html": "إداري الاداري رابط روابط رمز رموز كود اكواد واتساب تعبئة الفرق مراجعة اعتماد", "team-roster-word-template-2027-v6.docx": "وورد word نموذج قائمة", "word-roster-import.html": "وورد word استيراد قائمة", "playstation-operator.html": "مدير الصالة مشغل بلايستيشن", "stats-admin.html#backup": "نسخة احتياطية باك اب backup إكسل excel طوارئ github", "stats-admin.html": "تقرير تقارير إحصائيات إحصاء هدافين بطاقات pdf وورد إكسل excel word طباعة تصدير", "playstation-admin.html": "بلايستيشن ناشئين صغار أطفال", "help.html": "دليل مساعدة شرح خريطة","admin-guide.html": "دليل مساعدة شرح خريطة ذهنية فهرس أين أجد خبر فيديو تقرير نشرات", "repair-matches-admin.html": "إصلاح", "index.html": "موقع جمهور"};
 const norm=x=>String(x).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال/,'');
 let TID=null,TOURS=[];
 const open=(()=>{try{return JSON.parse(localStorage.getItem('admV2Open')||'null')}catch(_){return null}})()||{live:true};
 const withTid=href=>{const u=new URL(href,location.href);if(TID){u.searchParams.set('tid',TID)}return u.pathname.split('/').pop()+u.search+u.hash};
 function drawGroups(){const q=($('q').value||'').trim();
- $('groups').innerHTML=GROUPS.map(g=>{const qq=q.split(/\s+/).filter(Boolean).map(norm);const M27=TID==='c983ee0c-4434-470d-b0a2-6e6efe1ad650';const tools=g.tools.filter(t=>!(M27&&t[0]==='groups-admin.html')&&!(!M27&&(t[0]==='stats-admin.html#backup'||t[0]==='reports-2027.html'))).map(t=>M27&&t[0]==='stats-admin.html'?[t[0],t[1],t[2],'الهدافون والبطاقات والمباريات وترتيب مرحلة الدوري (PDF)']:t).filter(t=>{if(!qq.length)return true;const hay=norm(t[2]+' '+t[3]+' '+(KW[t[0]]||'')).replace(/ ال/g,' ');return qq.every(w=>hay.includes(w))});if(!tools.length)return '';
+ $('groups').innerHTML=GROUPS.map(g=>{const qq=q.split(/\s+/).filter(Boolean).map(norm);const M27=TID==='c983ee0c-4434-470d-b0a2-6e6efe1ad650';const tools=g.tools.filter(t=>!(M27&&t[0]==='groups-admin.html')&&!(!M27&&['stats-admin.html#backup','reports-2027.html','team-roster-word-template-2027-v6.docx','word-roster-import.html','playstation-admin.html','playstation-operator.html'].includes(t[0]))).filter(t=>{if(!qq.length)return true;const hay=norm(t[2]+' '+t[3]+' '+(KW[t[0]]||'')).replace(/ ال/g,' ');return qq.every(w=>hay.includes(w))});if(!tools.length)return '';
   const isOpen=q?true:!!open[g.id];
   return `<div class="card grp${isOpen?' open':''}"><button type="button" data-g="${g.id}" aria-expanded="${isOpen}"><span class="gi" style="background:${g.color}">${svg(g.icon)}</span><span><b>${g.title}</b><small>${g.sub} · ${tools.length}</small></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
   <div class="tools">${tools.map(t=>`<a class="tool" href="${esc(withTid(t[0]))}"${t[0]==='index.html'?' target="_blank" rel="noopener"':''}><span class="ti">${svg(t[1])}</span><span><b>${esc(t[2])}</b><small>${esc(t[3])}</small></span><span class="arr">‹</span></a>`).join('')}</div></div>`}).join('')||'<div class="card empty">لا توجد أداة بهذا الاسم</div>'}

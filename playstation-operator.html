@@ -67,11 +67,13 @@
     function slotLabel(value){if(!value)return 'دون توقيت';return new Intl.DateTimeFormat('ar-AE',{hour:'numeric',minute:'2-digit'}).format(new Date(value))}
     async function authorize(){
       const {data:{session}}=await sb.auth.getSession();if(!session)return showLogin();
-      const {data:a}=await sb.from('playstation_admins').select('display_name,role,allow_multiple_devices').eq('tournament_id',TID).eq('user_id',session.user.id).eq('role','operator').eq('is_active',true).maybeSingle();
+      const {data:a}=await sb.from('playstation_admins').select('display_name,role,allow_multiple_devices').eq('tournament_id',TID).eq('user_id',session.user.id).in('role',['operator','owner']).eq('is_active',true).maybeSingle();
       if(!a){await sb.auth.signOut();return showLogin('هذا الحساب ليس حساب مشغّل الصالة')}
-      const {data:claimed,error}=await sb.rpc('claim_playstation_operator_device',{p_tournament_id:TID,p_device_token:token});
+      /* V0.55.3: مدير البطولة (owner) يدخل الصفحة من أي جهاز للعرض والمتابعة دون ربط جهاز */
+      const isOwner=a.role==='owner';
+      const {data:claimed,error}=isOwner?{data:true,error:null}:await sb.rpc('claim_playstation_operator_device',{p_tournament_id:TID,p_device_token:token});
       if(error||!claimed){await sb.auth.signOut();return showLogin('هذا الحساب مرتبط بجهاز آخر. استخدم حساب التجربة متعدد الأجهزة أو اطلب إعادة التهيئة.')}
-      $('who').textContent=a.display_name+(a.allow_multiple_devices?' · يعمل على أجهزتك التجريبية':' · جهاز دخول معتمد');
+      $('who').textContent=a.display_name+(isOwner?' · دخول مدير البطولة':(a.allow_multiple_devices?' · يعمل على أجهزتك التجريبية':' · جهاز دخول معتمد'));
       $('login').classList.add('hidden');$('app').classList.remove('hidden');await load();
     }
     $('loginBtn').onclick=async()=>{message('جاري التحقق...',true);const u=$('username').value.trim().toLowerCase(),email=u.includes('@')?u:u+'@ps.mansour.app';const {error}=await sb.auth.signInWithPassword({email,password:$('password').value});if(error)return message('اسم المستخدم أو كلمة المرور غير صحيحة');authorize()};
