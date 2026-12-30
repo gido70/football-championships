@@ -121,3 +121,8 @@ html[data-admin-theme=light] #mcDim{background:rgba(13,30,53,.35)}
 html[data-admin-theme=light] body.v37a :is(.mcard,.match-card,.desk-card){background:#fff!important;color:#0d1e35!important;border:1.5px solid #c9d8ea!important}
 html[data-admin-theme=light] body.v37a .ev-audit{color:#7a5f1a!important;background:#fffbef!important}
 html[data-admin-theme=light] body.v37a :is(.ev-edit,.ev-del){color:#0d1e35}
+/* V0.55.5: مربع رفع الملفات كان داكنًا بنص داكن في الوضع النهاري */
+html[data-admin-theme=light] body.v37a label.drop{background:#f6f9fc!important;color:#14212f!important;border-color:#9fb6cc!important}
+html[data-admin-theme=light] body.v37a label.drop b{color:#183a56!important}
+html[data-admin-theme=light] body.v37a label.drop .sub{color:#5d6f83!important}
+html[data-admin-theme=light] body.v37a label.drop:hover{background:#eaf2fa!important}

@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script src="admin-theme.js?v=54.4"></script>
+<script src="admin-theme.js?v=55.5"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>استيراد البطولة من Excel</title>
 <link rel="manifest" href="manifest-admin.webmanifest">
 <link rel="apple-touch-icon" href="admin-icon-192.png">
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="vendor/xlsx-js-style.bundle.js?v=1.2.0"></script><script src="excel-style.js?v=55.5"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="supabase-config.js"></script>
 <script src="auth-guard.js"></script>
@@ -65,6 +65,8 @@ body.v37a .log{background:var(--v-surface)!important}
 <div class="top"><h1>📥 استيراد البطولة من Excel</h1><a href="admin-home.html">← لوحة الإدارة</a></div>
 <div class="wrap">
 
+<div class="card" style="background:#eef5fb;border:1px solid #c9d8e6;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:14px;line-height:1.9;color:#14212f"><b>ما هذه الصفحة؟</b> لإدخال الفرق واللاعبين والجدول <b>دفعة واحدة</b> من ملف Excel بدل إدخالها واحدًا واحدًا. تُستخدم قبل البطولة، أو لتحديث بيانات كثيرة مرة واحدة.<br><b>الطريقة:</b> ① اختر البطولة ← ② نزّل النموذج واملأه ← ③ ارفعه فتظهر «المراجعة» ← ④ اضغط «حفظ في المنصة».<br><span style="color:#5d6f83">لا يُحذف شيء عند الحفظ: الموجود يُحدَّث، والجديد يُضاف.</span></div>
+
 <div class="card">
   <h2>1) البطولة</h2>
   <div class="row"><select id="tSel" style="flex:1;min-width:240px"></select></div>
@@ -73,17 +75,20 @@ body.v37a .log{background:var(--v-surface)!important}
     <span id="testModeTxt" style="flex:1;font-size:13px;font-weight:700"></span>
     <button class="btn sec" id="testModeBtn" onclick="toggleTestMode()"></button>
   </div>
+  <p class="sub" style="margin-top:6px">💡 زر «إنهاء التجربة» لا يحذف أي بيانات؛ يوقف وضع التجربة فقط (بعد تأكيد) فتعمل التنبيهات والأخبار التلقائية والتوقعات. <b>يُستخدم يوم الإطلاق فقط</b>، بعد تنظيف بيانات التجربة.</p>
 </div>
 
 <div class="card">
   <h2>2) الملف</h2>
   <p class="sub">ملف واحد بثلاث أوراق: <b>الفرق</b>، <b>اللاعبون</b> (13 لاعبًا + مدرب + إداري لكل فريق)، <b>المباريات</b>. يمكن رفع ورقة واحدة فقط، ويمكن إعادة الرفع بعد التعديل: الموجود يُحدَّث ولا يتكرر.</p>
   <div class="row" style="margin:10px 0"><button class="btn sec" onclick="downloadTemplate()">⬇️ تحميل النموذج</button></div>
+  <div style="background:#eef5fb;border:1px solid #c9d8e6;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:14px;line-height:1.9;color:#14212f"><b>خطوات الملف:</b> ① «تحميل النموذج» ينزّل ملف Excel فيه ورقة «تعليمات» ومثال في كل ورقة. ② املأ ورقة «الفرق» ثم «اللاعبون» ثم «المباريات» (أو واحدة منها فقط). ③ اضغط المربع أدناه واختر الملف، أو اسحبه إليه. ④ تظهر «المراجعة قبل الحفظ» بالأخطاء والتنبيهات — صحّح إن لزم ثم احفظ.</div>
   <label class="drop" id="drop"><input type="file" id="file" accept=".xlsx,.xls,.xlsm"><div style="font-size:30px">📊</div><b>اضغط لاختيار ملف Excel</b><div class="sub">أو اسحبه هنا</div></label>
 </div>
 
 <div class="card hide" id="previewCard">
   <h2>3) المراجعة قبل الحفظ</h2>
+  <p class="sub">تظهر بعد رفع الملف: أعداد ما سيُضاف أو يُحدَّث، وأي خطأ (فريق غير موجود، رقم مكرر…). خانتا «المتأهلون مباشرة» و«آخر مركز للملحق» لنظام الدوري الموحّد فقط — اتركهما كما هما إن لم تكن متأكدًا.</p>
   <div class="stats" id="stats"></div>
   <div class="msgs" id="msgs"></div>
   <div class="row" style="margin-top:8px">
@@ -98,6 +103,8 @@ body.v37a .log{background:var(--v-surface)!important}
 
 <div class="card">
   <h2>4) تعبئة الأدوار الإقصائية تلقائيًا</h2>
+  <div id="slotNote27" style="background:#eef5fb;border:1px solid #c9d8e6;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:14px;line-height:1.9;color:#14212f;background:#fbf3dc;border-color:#e3c77a;display:none">✅ <b>كأس منصور 2027 لا تحتاج هذه الخطوة:</b> المسار الإقصائي (ربع النهائي، نصف النهائي، المركز الثالث، النهائي) يمتلئ تلقائيًا عند انتهاء المباريات حسب رموز الجدول المتوازن. هذه الأداة للبطولات الأخرى أو للتصحيح اليدوي النادر.</div>
+  <div style="background:#eef5fb;border:1px solid #c9d8e6;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:14px;line-height:1.9;color:#14212f"><b>متى تُستخدم؟</b> إذا كُتب في ورقة المباريات رمز بدل اسم الفريق لأنه لم يُعرف بعد. «معاينة التعبئة» تعرض أي فريق سيوضع مكان كل رمز حسب الترتيب والنتائج — <b>دون حفظ</b>. إن كانت صحيحة اضغط «اعتماد التعبئة».</div>
   <p class="sub">للمباريات التي كُتب فيها بدل اسم الفريق رمز مثل <span class="pill">#3</span> (الثالث في الترتيب العام)، <span class="pill">1A</span> (أول المجموعة A)، <span class="pill">W41</span> (الفائز في المباراة 41)، <span class="pill">L41</span> (الخاسر). اضغط للمعاينة، ثم اعتمد.</p>
   <div class="row" style="margin-top:10px"><button class="btn sec" onclick="previewSlots()">🔍 معاينة التعبئة</button><button class="btn ok hide" id="applySlotsBtn" onclick="applySlots()">✅ اعتماد التعبئة</button></div>
   <div class="msgs" id="slotMsgs"></div>
@@ -134,6 +141,7 @@ async function selectT(t){
   renderTestMode();
 }
 async function renderTestMode(){
+  { const n=document.getElementById('slotNote27'); if(n) n.style.display=(TOURN&&TOURN.id==='c983ee0c-4434-470d-b0a2-6e6efe1ad650')?'block':'none'; }
   const {data}=await sb.from('tournaments').select('test_mode,is_public').eq('id',TOURN.id).single();
   const on=!!data?.test_mode; TOURN.test_mode=on;
   $('testModeRow').style.background=on?'#fff4e0':'#e7f6ec';
@@ -169,6 +177,7 @@ function downloadTemplate(){
     [1,'2027-02-08','21:30','دوري',1,'','فريق المثال 1','فريق المثال 2',''],
     [41,'2027-02-24','21:30','نصف النهائي','','','#1','#4',''],
     [43,'2027-02-27','21:30','النهائي','','','W41','W42','']],[12,13,9,14,8,10,24,24,18]);
+  window.mzStyleWorkbook?.(wb,'',{noTitle:true});
   XLSX.writeFile(wb,'نموذج-استيراد-البطولة.xlsx');
 }
 
