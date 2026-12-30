@@ -31,29 +31,29 @@ window.ADMIN_HELP={
     '#hlpPop h4{margin:0 0 4px;color:#183a56;font-size:16px}#hlpPop p{margin:0 0 8px;font-size:14px}#hlpPop ol{margin:0;padding-inline-start:20px;font-size:14px}#hlpPop li{margin:2px 0}'+
     '#hlpPop .nt{margin-top:8px;font-size:13px;background:#fbf0cc;border-radius:8px;padding:6px 9px}#hlpPop .x{position:absolute;top:6px;left:8px;border:0;background:none;font-size:20px;cursor:pointer;color:#5d6f83}';
   var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-  var pop=null,cur=null;
+  var pop=null,cur=null,byClick=false;
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function show(btn){
     var k=btn.getAttribute('data-h'),h=window.ADMIN_HELP[k];if(!h)return;
     if(!pop){pop=document.createElement('div');pop.id='hlpPop';document.body.appendChild(pop);}
     var title=(btn.closest('.tool')&&btn.closest('.tool').querySelector('b'))?btn.closest('.tool').querySelector('b').textContent:'';
     pop.innerHTML='<button class="x" aria-label="إغلاق">×</button><h4>'+esc(title)+'</h4><p>'+esc(h.w)+'</p><ol>'+h.s.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>'+(h.n?'<div class="nt">💡 '+esc(h.n)+'</div>':'');
-    pop.style.display='block';cur=btn;
+    pop.style.display='block';cur=btn;sy=window.scrollY;
     var r=btn.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
     var left=Math.max(8,Math.min(window.innerWidth-pw-8,r.left-pw+r.width));
     var top=r.bottom+8;if(top+ph>window.innerHeight-8)top=Math.max(8,r.top-ph-8);
     pop.style.left=left+'px';pop.style.top=top+'px';
   }
-  function hide(){if(pop)pop.style.display='none';cur=null}
+  function hide(){if(pop)pop.style.display='none';cur=null;byClick=false}
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('.hlp');
-    if(b){e.preventDefault();e.stopPropagation();if(cur===b)hide();else show(b);return;}
+    if(b){e.preventDefault();e.stopPropagation();if(cur===b&&byClick)hide();else{show(b);byClick=true;}return;}
     if(pop&&!e.target.closest('#hlpPop'))hide();
     if(e.target.closest&&e.target.closest('#hlpPop .x'))hide();
   },true);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')hide();if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('hlp')){e.preventDefault();show(e.target)}});
   if(window.matchMedia&&matchMedia('(hover:hover)').matches){
-    document.addEventListener('mouseover',function(e){var b=e.target.closest&&e.target.closest('.hlp');if(b&&b!==cur)show(b)});
+    document.addEventListener('mouseover',function(e){var b=e.target.closest&&e.target.closest('.hlp');if(b&&b!==cur){show(b);byClick=false;}});
   }
-  window.addEventListener('scroll',hide,{passive:true});
+  var sy=0;window.addEventListener('scroll',function(){if(cur&&Math.abs(window.scrollY-sy)>60)hide()},{passive:true});
 })();
