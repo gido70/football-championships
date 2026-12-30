@@ -13,6 +13,7 @@
 <script src="supabase-config.js"></script>
 <script src="auth-guard.js"></script>
 <script src="admin-links.js?v=54.4" defer></script>
+<script src="admin-help.js?v=55.4"></script>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -450,7 +451,7 @@ function drawGroups(){const q=($('q').value||'').trim();
  $('groups').innerHTML=GROUPS.map(g=>{const qq=q.split(/\s+/).filter(Boolean).map(norm);const M27=TID==='c983ee0c-4434-470d-b0a2-6e6efe1ad650';const tools=g.tools.filter(t=>!(M27&&t[0]==='groups-admin.html')&&!(!M27&&['stats-admin.html#backup','reports-2027.html','team-roster-word-template-2027-v6.docx','word-roster-import.html','playstation-admin.html','playstation-operator.html'].includes(t[0]))).filter(t=>{if(!qq.length)return true;const hay=norm(t[2]+' '+t[3]+' '+(KW[t[0]]||'')).replace(/ ال/g,' ');return qq.every(w=>hay.includes(w))});if(!tools.length)return '';
   const isOpen=q?true:!!open[g.id];
   return `<div class="card grp${isOpen?' open':''}"><button type="button" data-g="${g.id}" aria-expanded="${isOpen}"><span class="gi" style="background:${g.color}">${svg(g.icon)}</span><span><b>${g.title}</b><small>${g.sub} · ${tools.length}</small></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
-  <div class="tools">${tools.map(t=>`<a class="tool" href="${esc(withTid(t[0]))}"${t[0]==='index.html'?' target="_blank" rel="noopener"':''}><span class="ti">${svg(t[1])}</span><span><b>${esc(t[2])}</b><small>${esc(t[3])}</small></span><span class="arr">‹</span></a>`).join('')}</div></div>`}).join('')||'<div class="card empty">لا توجد أداة بهذا الاسم</div>'}
+  <div class="tools">${tools.map(t=>`<a class="tool" href="${esc(withTid(t[0]))}"${t[0]==='index.html'?' target="_blank" rel="noopener"':''}><span class="ti">${svg(t[1])}</span><span><b>${esc(t[2])}</b><small>${esc(t[3])}</small></span>${window.ADMIN_HELP&&ADMIN_HELP[t[0]]?`<span class="hlp" role="button" tabindex="0" title="كيف أستخدمها؟" aria-label="شرح ${esc(t[2])}" data-h="${esc(t[0])}">؟</span>`:''}<span class="arr">‹</span></a>`).join('')}</div></div>`}).join('')||'<div class="card empty">لا توجد أداة بهذا الاسم</div>'}
 $('groups').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;open[b.dataset.g]=!open[b.dataset.g];try{localStorage.setItem('admV2Open',JSON.stringify(open))}catch(_){}drawGroups()});
 $('q').addEventListener('input',drawGroups);
 drawGroups();
