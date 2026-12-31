@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>القرعة الحية — كأس منصور بن زايد 2027</title>
+<style id="baseCss">
+/*FONTS*/
+:root{--navy:#0d2a44;--navy2:#13324d;--gold:#e4ba63;--gold2:#f6e3a6;--ink:#f4f7fb;--mut:#9fb3c8;
+--p1:#c9a24f;--p2:#2e6fa8;--p3:#1f8a7a;--p4:#7a4fa0;--p5:#b5462f;--p6:#56657a}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:Alx,Tahoma,sans-serif;background:radial-gradient(ellipse at 50% -10%,#1d4d73 0,#0d2a44 55%,#081a2b 100%);color:var(--ink)}
+.disp{position:relative;height:100vh;padding:1.4vw 1.8vw;display:grid;grid-template-rows:auto 1fr;gap:1.2vw;overflow:hidden}
+.disp .wm{position:absolute;inset:auto -8vw -10vw auto;width:46vw;opacity:.07;transform:rotate(-14deg);pointer-events:none}
+.top{display:flex;align-items:center;gap:1.2vw;border-bottom:2px solid #e4ba6366;padding-bottom:.8vw}
+.top img{height:4.6vw}
+.top h1{margin:0;font-family:Ami,serif;font-size:2.6vw;color:var(--gold2);text-shadow:0 2px 0 #000}
+.top small{display:block;font-size:1vw;color:var(--mut);font-family:Alx}
+.prog{margin-inline-start:auto;text-align:center}
+.prog b{font-size:2.4vw;color:var(--gold)}.prog span{display:block;font-size:.9vw;color:var(--mut)}
+.main{display:grid;grid-template-columns:30vw 1fr;gap:1.4vw;min-height:0}.pots{overflow:hidden}
+.pots{display:grid;gap:.4vw;align-content:start}
+.pot{border-radius:.9vw;background:linear-gradient(180deg,#ffffff10,#ffffff06);border:1px solid color-mix(in srgb,var(--pc) 60%,#fff0);padding:.3vw .6vw;position:relative}
+.pot h3{margin:0 0 .1vw;font-size:.92vw;color:var(--pc);display:flex;align-items:center;gap:.5vw}
+.pot h3 .left{margin-inline-start:auto;display:flex;gap:.25vw}
+.pt{display:flex;align-items:center;gap:.5vw;font-size:.8vw;padding:.06vw 0;border-top:1px dashed #ffffff14}
+.pt .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-grid;place-items:center;min-width:2.2vw;height:1.3vw;border-radius:.45vw;font-weight:800;font-size:.82vw;background:var(--pc);color:#fff;direction:ltr;padding:0 .3vw}
+.chip.q{background:#ffffff14;color:#ffffff55}
+.pt.new{animation:flash 1.6s ease-out 2}
+@keyframes flash{0%,100%{background:transparent}40%{background:color-mix(in srgb,var(--pc) 40%,transparent)}}
+.mini{--s:1.15vw;width:var(--s);height:var(--s);border-radius:50%;display:inline-grid;place-items:center;font-size:.72vw;font-weight:800;color:var(--pc);background:radial-gradient(circle at 32% 28%,#fff,#e9e9e9 55%,#bdbdbd);border:2px solid var(--pc)}
+.stage{display:grid;grid-template-rows:auto 1fr;gap:1vw;min-height:0}
+.reveal{height:13vw;border-radius:1.4vw;background:linear-gradient(135deg,#ffffff12,#ffffff05);border:1px solid #e4ba6355;display:flex;align-items:center;justify-content:center;gap:2.4vw;position:relative;overflow:hidden}
+.reveal .idle{font-size:1.6vw;color:var(--mut)}
+.bigball{--s:10vw;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;position:relative;
+background:radial-gradient(circle at 32% 26%,#fff 0,#f3f3f3 30%,#d4d4d4 75%,#a9a9a9 100%);border:.55vw solid var(--pc);box-shadow:inset -1vw -1.4vw 2vw #0003,0 1.4vw 3vw #0008}
+.bigball i{font-style:normal;font-size:5.4vw;font-weight:800;color:var(--pc);direction:ltr}
+.bigball.go{animation:pop 1s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:translateY(-14vw) scale(.3) rotate(-200deg);opacity:0}100%{transform:none;opacity:1}}
+.rv-t{max-width:34vw}.rv-t small{display:block;font-size:1.2vw;color:var(--pc);font-weight:800}
+.rv-t b{display:block;font-size:2.6vw;line-height:1.3}
+.rv-t .cd{display:inline-block;margin-top:.4vw;font-size:2vw;font-weight:800;background:var(--pc);color:#fff;border-radius:.7vw;padding:.1vw 1vw;direction:ltr}
+.rv-t .vs{display:block;font-size:1vw;color:var(--mut);margin-top:.5vw}
+.rv-t.go{animation:fadeup .8s .45s both}@keyframes fadeup{from{opacity:0;transform:translateY(1.4vw)}to{opacity:1;transform:none}}
+.sched{border-radius:1.2vw;background:#ffffff08;border:1px solid #ffffff14;padding:.7vw;overflow:hidden;min-height:0}
+.sched h2{margin:0 0 .5vw;font-size:1.1vw;color:var(--gold)}
+.ngrid{display:grid;grid-template-columns:repeat(2,1fr);gap:.3vw .9vw}.ngrid.c3{grid-template-columns:repeat(3,1fr);gap:.3vw .6vw}.ngrid.c3 .night{grid-template-columns:4.6vw 1fr}.ngrid.c3 .tag{max-width:8.6vw}
+.night{display:grid;grid-template-columns:6.6vw 1fr;gap:.5vw;align-items:start;font-size:.78vw;border-top:1px solid #ffffff12;padding-top:.25vw}
+.night .dt{color:var(--mut)}.night .dt b{display:block;color:var(--ink);font-size:.82vw}
+.mt{display:flex;align-items:center;gap:.3vw;margin:.1vw 0}
+.mt .tm{color:var(--mut);font-size:.68vw;width:2.6vw;flex:none}
+.tag{display:inline-flex;align-items:center;max-width:12vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:.35vw;padding:0 .35vw;font-size:.72vw;font-weight:800;height:1.25vw;background:#ffffff12;color:#ffffff88;direction:ltr}
+.tag.on{direction:rtl;background:color-mix(in srgb,var(--pc) 85%,#000);color:#fff}
+.tag.hit{outline:.15vw solid var(--gold);animation:flash2 1.4s 3}
+@keyframes flash2{50%{outline-color:transparent}}
+.ko{margin-top:.5vw;font-size:.78vw;color:var(--mut)}
+/* لوحة التحكم */
+.ctl{max-width:1180px;margin:0 auto;padding:14px;display:grid;gap:12px}
+.card{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:16px;padding:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid #ffffff33;background:#ffffff12;color:#fff;border-radius:12px;padding:9px 14px;font:inherit;font-weight:800;cursor:pointer}
+.btn.gold{background:linear-gradient(135deg,#f6e3a6,#d4a94e);color:#0d2a44;border:0}.btn.red{background:#b5462f;border:0}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+.btn.sel{outline:3px solid var(--gold)}
+.cpot{border-inline-start:6px solid var(--pc);padding-inline-start:10px;margin:8px 0}
+.cpot h4{margin:2px 0 6px;color:var(--pc)}
+.cpot .btn{font-size:14px;padding:7px 10px}
+.lbtn{min-width:54px;font-size:20px!important}
+.muted{color:var(--mut);font-size:13px}
+textarea{width:100%;min-height:150px;background:#0008;color:#fff;border:1px solid #ffffff33;border-radius:10px;font:inherit;padding:8px}
+.log{max-height:180px;overflow:auto;font-size:14px}
+.pv{border:2px solid #e4ba6355;border-radius:14px;overflow:hidden;aspect-ratio:16/9;position:relative}
+.pv iframe{width:1920px;height:1080px;border:0;transform-origin:0 0;position:absolute;top:0;right:0}
+.hide{display:none!important}
+</style></head><body>
+<div class="ctl" id="ctl">
+  <div class="card row" style="justify-content:space-between">
+    <div><b style="font-family:Ami;font-size:24px;color:var(--gold2)">لوحة تحكم القرعة الحية</b><div class="muted">تعمل دون إنترنت. احفظ هذا الملف على اللابتوب الموصول بالشاشة. كل شيء يُحفظ تلقائيًا في المتصفح.</div></div>
+    <div class="row"><button class="btn gold" id="openDisp">🖥️ افتح شاشة العرض</button><button class="btn" id="fullHere">⛶ اعرض في هذه النافذة</button></div>
+  </div>
+  <div class="card">
+    <div class="row"><b>عدد الفرق:</b><button class="btn" data-n="18">18</button><button class="btn" data-n="19">19</button><button class="btn" data-n="20">20</button><span class="muted" id="nInfo"></span></div>
+    <details style="margin-top:8px"><summary class="muted" style="cursor:pointer">✏️ أسماء الفرق في المستويات (تُعدَّل قبل الحفل)</summary>
+      <p class="muted">سطر لكل فريق، مرتبة حسب المعامل من الأقوى. يُقسَّم الترتيب على المستويات تلقائيًا.</p>
+      <textarea id="names"></textarea><div class="row" style="margin-top:6px"><button class="btn gold" id="saveNames">حفظ الأسماء</button><span class="muted" id="namesInfo"></span></div>
+    </details>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><b>السحب: اختر الفريق ثم الحرف ثم «تأكيد»</b>
+      <div class="row"><button class="btn" id="undo">↩️ تراجع عن آخر سحب</button><button class="btn red" id="reset">تصفير القرعة</button></div></div>
+    <div id="cpots"></div>
+    <div class="row" style="margin-top:8px"><span id="pending" class="muted">لم يُختر شيء</span><button class="btn gold" id="confirm" disabled>✅ تأكيد وعرض على الشاشة</button></div>
+  </div>
+  <div class="card"><b>معاينة الشاشة</b><div class="pv" id="pv"><iframe id="pvf" title="معاينة"></iframe></div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><b>سجل السحب</b><div class="row"><button class="btn" id="exportJson">⬇️ حفظ النتيجة (ملف)</button><button class="btn" id="copyRes">📋 نسخ النتيجة</button></div></div><div class="log" id="log"></div>
+  <p class="muted">بعد الحفل: أرسل ملف النتيجة إلى مدير المنصة لاعتماد الجدول في المنصة.</p></div>
+</div>
+<div id="here" class="hide"></div>
+<script>
+const DATA=__DATA__;const BALL='data:image/png;base64,__BALL__',CUP='data:image/png;base64,__CUP__';
+const L='ABCD',PC=['','var(--p1)','var(--p2)','var(--p3)','var(--p4)','var(--p5)','var(--p6)'];
+const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const KEY='mz27draw.v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(!S)S={n:'20',names:DATA.NAMES.slice(),assign:{},hist:[],last:null};
+let pend={t:null,l:null},DISP=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function cfg(){return DATA.T[S.n]}
+function pots(){const z=cfg().sizes,out=[];let k=0;z.forEach((n,i)=>{out.push({p:i+1,teams:S.names.slice(k,k+n).map(x=>x||'—'),n});k+=n});return out}
+function codeOf(nm){return S.assign[nm]||null}
+function whoHas(code){for(const[k,v]of Object.entries(S.assign))if(v===code)return k;return null}
+function dlabel(d){const x=new Date(d+'T12:00:00');return WD[x.getDay()]+' '+x.getDate()+' '+(x.getMonth()===1?'فبراير':'مارس')}
+function ram(d){return Math.round((new Date(d+'T12:00:00')-new Date('2027-02-08T12:00:00'))/864e5)+1}
+function oppOf(code){const o=[];cfg().league.forEach(([d,ms])=>ms.forEach(([a,b])=>{if(a===code)o.push([d,b]);if(b===code)o.push([d,a])}));return o}
+function tagH(code,hit){const p=+code[0],w=whoHas(code);return `<span class="tag ${w?'on':''} ${hit?'hit':''}" style="--pc:${PC[p]}">${w?esc(w):code}</span>`}
+function displayHTML(){
+  const P=pots(),tot=P.reduce((a,b)=>a+b.n,0),done=Object.keys(S.assign).filter(k=>P.some(p=>p.teams.includes(k))).length;
+  let h=`<div class="disp"><img class="wm" src="${BALL}" alt=""><div class="top"><img src="${CUP}" alt=""><div><h1>قرعة كأس منصور بن زايد 2027</h1><small>القرعة الحية · ${S.n} فريقًا · الجدول بالرموز معلن مسبقًا، والقرعة تحدد صاحب كل رمز</small></div><div class="prog"><b><bdi dir="ltr">${done} / ${tot}</bdi></b><span>فريقًا</span></div></div><div class="main"><div class="pots">`;
+  P.forEach(p=>{const used=p.teams.map(codeOf).filter(Boolean);const left=L.slice(0,p.n).split('').filter(l=>!used.includes(p.p+l));
+    h+=`<div class="pot" style="--pc:${PC[p.p]}"><h3>المستوى ${p.p}<span class="left">${left.map(l=>`<span class="mini">${l}</span>`).join('')}</span></h3>`+
+    p.teams.map(t=>{const c=codeOf(t);return `<div class="pt ${S.last&&S.last.t===t?'new':''}"><span class="nm">${esc(t)}</span>${c?`<span class="chip">${c}</span>`:'<span class="chip q">؟</span>'}</div>`}).join('')+'</div>'});
+  h+='</div><div class="stage"><div class="reveal">';
+  if(S.last){const p=+S.last.c[0],op=oppOf(S.last.c);h+=`<div class="bigball go" style="--pc:${PC[p]}"><i>${S.last.c}</i></div><div class="rv-t go" style="--pc:${PC[p]}"><small>المستوى ${p}</small><b>${esc(S.last.t)}</b><span class="cd">${S.last.c}</span><span class="vs">مبارياته: ${op.map(([d,c])=>dlabel(d)).join(' · ')}</span></div>`}
+  else h+='<div class="idle">بانتظار السحب الأول…</div>';
+  h+=`</div><div class="sched"><h2>جدول مرحلة الدوري</h2><div class="ngrid ${cfg().league.reduce((a,x)=>a+x[1].length,0)>32?'c3':''}">`;
+  cfg().league.forEach(([d,ms])=>{const tm=ms.length===3?['21:00','22:00','23:00']:['21:30','22:30'];
+    h+=`<div class="night"><div class="dt"><b>${dlabel(d)}</b>${ram(d)} رمضان</div><div>`+ms.map(([a,b],i)=>`<div class="mt"><span class="tm">${tm[i]}</span>${tagH(a,S.last&&S.last.c===a)}<span>×</span>${tagH(b,S.last&&S.last.c===b)}</div>`).join('')+'</div></div>'});
+  const ko=cfg().ko;h+=`</div><div class="ko">الإقصاء: ربع النهائي ${dlabel(ko[0])} و${dlabel(ko[1])} · نصف النهائي ${dlabel(ko[2])} · المركز الثالث والنهائي ${dlabel(ko[3])}</div></div></div></div></div>`;
+  return h}
+function paintDoc(doc){if(!doc)return;if(!doc.getElementById('baseCss')){doc.open();doc.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>القرعة الحية — كأس منصور 2027</title>'+document.getElementById('baseCss').outerHTML+'</head><body><div id="root"></div></body></html>');doc.close()}
+  const r=doc.getElementById('root');if(r)r.innerHTML=displayHTML()}
+function render(){
+  document.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('sel',b.dataset.n===S.n));
+  $('nInfo').textContent=`المستويات: ${cfg().sizes.join(' + ')} · ${cfg().league.reduce((a,x)=>a+x[1].length,0)} مباراة دوري`;
+  const P=pots();
+  $('cpots').innerHTML=P.map(p=>{const used=p.teams.map(codeOf).filter(Boolean);
+    return `<div class="cpot" style="--pc:${PC[p.p]}"><h4>المستوى ${p.p}</h4><div class="row">`+p.teams.map((t,i)=>`<button class="btn ${pend.t===t?'sel':''}" data-t="${esc(t)}" ${codeOf(t)?'disabled':''}>${esc(t)}${codeOf(t)?' · '+codeOf(t):''}</button>`).join('')+
+    `</div><div class="row" style="margin-top:6px">`+L.slice(0,p.n).split('').map(l=>{const c=p.p+l;return `<button class="btn lbtn ${pend.l===c?'sel':''}" data-l="${c}" ${used.includes(c)?'disabled':''}>${l}</button>`}).join('')+'</div></div>'}).join('');
+  const tp=pend.t&&P.find(p=>p.teams.includes(pend.t)),lp=pend.l&&+pend.l[0];
+  const ok=pend.t&&pend.l&&tp&&tp.p===lp;
+  $('pending').textContent=pend.t||pend.l?`${pend.t||'؟'} ← ${pend.l||'؟'}${pend.t&&pend.l&&!ok?'  ⚠️ الحرف من مستوى آخر':''}`:'لم يُختر شيء';
+  $('confirm').disabled=!ok;
+  $('log').innerHTML=S.hist.map((h,i)=>`<div>${i+1}. ${esc(h.t)} ← <b>${h.c}</b></div>`).join('')||'<span class="muted">لا سحوبات بعد</span>';
+  $('undo').disabled=!S.hist.length;
+  paintDoc($('pvf').contentDocument);fitPv();
+  if(DISP&&!DISP.closed)paintDoc(DISP.document);
+  if(!$('here').classList.contains('hide'))$('here').innerHTML=displayHTML();
+}
+const $=id=>document.getElementById(id);
+function fitPv(){const w=$('pv').clientWidth;$('pvf').style.transform=`scale(${w/1920})`}
+addEventListener('resize',fitPv);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.n){if(S.hist.length&&!confirm('تغيير عدد الفرق يصفّر القرعة الحالية. متابعة؟'))return;S.n=b.dataset.n;S.assign={};S.hist=[];S.last=null;pend={t:null,l:null};save();render();return}
+  if(b.dataset.t){pend.t=pend.t===b.dataset.t?null:b.dataset.t;render();return}
+  if(b.dataset.l){pend.l=pend.l===b.dataset.l?null:b.dataset.l;render();return}});
+$('confirm').onclick=()=>{S.assign[pend.t]=pend.l;S.hist.push({t:pend.t,c:pend.l,at:new Date().toISOString()});S.last={t:pend.t,c:pend.l};pend={t:null,l:null};
+  /* آخر فريق في المستوى يأخذ الحرف الباقي تلقائيًا؟ لا: يبقى يدويًا ليُعلن على المسرح */save();render()};
+$('undo').onclick=()=>{const h=S.hist.pop();if(!h)return;delete S.assign[h.t];const p=S.hist[S.hist.length-1];S.last=p?{t:p.t,c:p.c}:null;save();render()};
+$('reset').onclick=()=>{if(!confirm('تصفير القرعة كاملة؟'))return;S.assign={};S.hist=[];S.last=null;save();render()};
+$('openDisp').onclick=()=>{DISP=window.open('','mz27drawDisplay','popup,width=1280,height=720');if(!DISP){alert('اسمح بالنوافذ المنبثقة لهذا الملف');return}paintDoc(DISP.document);DISP.focus()};
+$('fullHere').onclick=()=>{$('ctl').classList.add('hide');$('here').classList.remove('hide');render();try{document.documentElement.requestFullscreen()}catch(e){}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('here').classList.contains('hide')){$('here').classList.add('hide');$('ctl').classList.remove('hide')}});
+$('names').value=S.names.join('\n');
+$('saveNames').onclick=()=>{const v=$('names').value.split('\n').map(x=>x.trim()).filter(Boolean);if(S.hist.length&&!confirm('تعديل الأسماء بعد بدء القرعة قد يخلط النتائج. متابعة؟'))return;S.names=v;S.assign={};S.hist=[];S.last=null;save();$('namesInfo').textContent=`حُفظ ${v.length} اسمًا`;render()};
+function result(){return {tournament:'كأس منصور بن زايد 2027',teams:+S.n,draw:S.hist.map(h=>({team:h.t,code:h.c,at:h.at})),schedule:cfg().league.map(([d,ms])=>({date:d,matches:ms.map(([a,b])=>({home:whoHas(a)||a,away:whoHas(b)||b,codes:a+'-'+b}))})),ko:cfg().ko}}
+$('exportJson').onclick=()=>{const b=new Blob([JSON.stringify(result(),null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='نتيجة-قرعة-كأس-منصور-2027.json';a.click()};
+$('copyRes').onclick=()=>{const t=S.hist.map(h=>h.c+'\t'+h.t).join('\n');navigator.clipboard?.writeText(t).then(()=>alert('نُسخت النتيجة'),()=>prompt('انسخ النتيجة:',t))};
+$('pvf').srcdoc='<!DOCTYPE html><html><body></body></html>';$('pvf').onload=()=>render();
+</script></body></html>

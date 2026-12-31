@@ -1,5 +1,5 @@
 // sw.js — network-first public shell + Web Push — v36.22
-const VERSION = 'football-shell-v59-2';
+const VERSION = 'football-shell-v60-0';
 const CORE = [
   './site-theme.js','./theme-light.css',
   './',
