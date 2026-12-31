@@ -58,6 +58,12 @@
     <div class="status" id="emergencyMsg"></div>
   </section>
 
+  <section id="lotPanel" class="panel" style="display:none;margin-top:24px">
+    <h3>🎲 قرعة التساوي التام — كأس منصور 2027</h3>
+    <p class="muted" style="margin:4px 0 10px;line-height:1.8">حسب اللائحة (ثالثًا، البند 5): إذا تساوى فريقان أو أكثر في النقاط، ثم فارق الأهداف، ثم الأهداف المسجلة، ثم الفوز في الوقت الأصلي، ثم الفوز بالترجيح، ثم اللعب النظيف، يُحسم الترتيب <b>بقرعة اللجنة المنظمة</b>. سجّل هنا نتيجة القرعة (1 = الأعلى)، فيتعدل الترتيب ومقاعد ربع النهائي تلقائيًا.</p>
+    <div id="lotBox" class="muted">…</div>
+  </section>
+
   <section class="panel" style="margin-top:24px;background:rgba(201,168,76,.06);border:1px solid rgba(201,168,76,.25)">
     <h3>🏆 جوائز ختام البطولة</h3>
     <p class="note">الهداف يُحتسب تلقائيًا من سجل الأهداف، وبقية المرشحين تُحصر حسب الفرق المتأهلة</p>
@@ -159,6 +165,7 @@ async function initTournaments(){
 function refreshEmergencyVisibility(){
   const panel=document.getElementById('emergencyPanel');
   if(panel)panel.style.display=TID===window.EmergencyExcel?.MANSOUR_2027?'block':'none';
+  const lp=document.getElementById('lotPanel');if(lp){lp.style.display=TID==='c983ee0c-4434-470d-b0a2-6e6efe1ad650'?'block':'none';if(lp.style.display==='block')loadLot();}
   /* V0.54.3: كأس منصور 2027 — PDF فقط، لا Word */
   const m27=TID==='c983ee0c-4434-470d-b0a2-6e6efe1ad650';
   document.querySelectorAll('button[onclick]').forEach(b=>{const o=b.getAttribute('onclick')||'';if(/^(export\w+Word|printOfficialStandings)\(\)$/.test(o.trim()))b.style.display=m27?'none':''});
@@ -1256,6 +1263,36 @@ if('serviceWorker' in navigator){
   document.addEventListener('DOMContentLoaded',()=>{const f=document.getElementById('emgFile');if(f)f.addEventListener('change',onFile);});
   window.__mzEmergencyParse=parseSheet;
 })();
+
+/* V0.59.0 قرعة التساوي التام (لائحة 2027، المعيار 6) */
+async function loadLot(){
+  const box=document.getElementById('lotBox');if(!box)return;box.textContent='جارٍ التحميل…';
+  const T27='c983ee0c-4434-470d-b0a2-6e6efe1ad650';
+  const [{data:L,error:e1},{data:tm,error:e2},{count:left}]=await Promise.all([
+    sb.rpc('mz_league_standings',{p_tournament:T27}),
+    sb.from('teams').select('id,name,name_ar,mz_lot').eq('tournament_id',T27),
+    sb.from('matches').select('id',{count:'exact',head:true}).eq('tournament_id',T27).eq('round_name','group').neq('status','completed')]);
+  if(e1||e2){box.textContent='⚠️ '+(e1||e2).message;return;}
+  const nm=Object.fromEntries((tm||[]).map(t=>[t.id,t])),key=r=>[r.pts,r.gd,r.gf,r.w,r.pw,r.fp].join('|');
+  const groups=[];let cur=[];(L||[]).forEach((r,i)=>{if(cur.length&&key(cur[0])===key(r))cur.push(r);else{if(cur.length>1)groups.push(cur);cur=[r]}});if(cur.length>1)groups.push(cur);
+  const status=left?`<div style="margin-bottom:8px">⏳ بقيت <b>${left}</b> مباراة في مرحلة الدوري. القرعة تُجرى عادةً بعد اكتمالها، والقائمة أدناه حسب النتائج الحالية.</div>`:'<div style="margin-bottom:8px">✅ اكتملت مرحلة الدوري.</div>';
+  if(!groups.length){box.innerHTML=status+'<div>لا يوجد تساوٍ تام بين أي فريقين في كل المعايير الخمسة. لا حاجة للقرعة.</div>';return;}
+  box.innerHTML=status+groups.map(g=>{const crit=g.some(r=>r.pos<=8)&&g.some(r=>r.pos>8);
+    return `<div style="border:1px solid rgba(201,168,76,.35);border-radius:12px;padding:10px;margin:8px 0">
+      <b>المراكز ${g[0].pos}–${g[g.length-1].pos}</b> · ${g[0].pts} نقاط · فارق ${g[0].gd} · له ${g[0].gf} · لعب نظيف ${g[0].fp}${crit?' · <b style="color:#e3b93f">⚠️ يحدد التأهل لربع النهائي</b>':''}
+      ${g.map(r=>{const t=nm[r.team_id]||{};return `<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span style="flex:1">${t.name_ar||t.name||'—'}</span><label>ترتيب القرعة <input type="number" min="1" max="20" value="${t.mz_lot??''}" data-lot="${r.team_id}" style="width:64px"></label></div>`}).join('')}
+      <button class="btn" style="margin-top:8px" onclick="saveLot(this)">💾 احفظ نتيجة القرعة</button></div>`}).join('');
+}
+async function saveLot(btn){
+  const inputs=[...btn.parentElement.querySelectorAll('input[data-lot]')];
+  const vals=inputs.map(i=>i.value===''?null:parseInt(i.value,10));
+  if(vals.some(v=>v==null||isNaN(v)||v<1)){setMsg('⚠️ أدخل ترتيبًا لكل فريق في المجموعة (1 = الأعلى)','warn');return;}
+  if(new Set(vals).size!==vals.length){setMsg('⚠️ لا يتكرر الترتيب نفسه لفريقين','warn');return;}
+  btn.disabled=true;
+  for(let k=0;k<inputs.length;k++){const {error}=await sb.rpc('mz_set_lot',{p_team:inputs[k].dataset.lot,p_lot:vals[k]});if(error){setMsg('❌ '+error.message,'err');btn.disabled=false;return;}}
+  setMsg('✅ حُفظت نتيجة القرعة وتحدّث الترتيب ومقاعد الإقصاء','ok');loadLot();
+}
+window.loadLot=loadLot;window.saveLot=saveLot;
 </script>
 </body>
 </html>
