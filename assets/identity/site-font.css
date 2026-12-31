@@ -1,0 +1,17 @@
+/* V0.58.0 خط المنصة العامة: Alexandria لكل البطولات (كأس منصور 2026 و2027 ودوري الأبطال)، والأميري لاسم البطولة ولقب البطل فقط
+   يُحمَّل من site-theme.js (siteFont) ويضيف الصنف html.sf. ألوان العناوين الذهبية/الزرقاء لـ 2027 فقط. التقارير وExcel والأدمن لا تتأثر. */
+html.sf,html.sf body,html.sf body.v37,html.sf .v37{--display:'Alexandria',Tahoma,sans-serif;--ui:'Alexandria',Tahoma,sans-serif;--numf:'Alexandria',Tahoma,sans-serif;--v-display:'Alexandria',Tahoma,sans-serif;--v-ui:'Alexandria',Tahoma,sans-serif}
+html.sf body,html.sf body :where(h1,h2,h3,h4,h5,h6,p,span,b,strong,a,button,input,select,textarea,option,div,td,th,li,label,small,em,i,section,article,header,nav,footer,aside,summary,figcaption,caption,dt,dd,time,output){font-family:'Alexandria',Tahoma,sans-serif!important}
+html.sf .num{font-variant-numeric:tabular-nums;letter-spacing:0}
+/* الأميري للهوية فقط */
+html.sf .h-title b,html.sf .champ .ch-t b,html.sf .mz-amiri,html.sf body #tName,html.sf body #navName,html.sf body.v37 #navName{font-family:Amiri,serif!important}
+html.sf .h-title b,html.sf .champ .ch-t b{font-weight:700;font-size:23px}
+/* الرئيسية (tournament.html) كما في المعاينة المعتمدة */
+html.sf body.mz-home,html.sf body:has(#heroSlot){font-size:15.5px;line-height:1.75}
+html.sf .sh-head,html.sf .vp-head b,html.sf .sr-t b,html.sf .ps-t b{font-size:.92em;font-weight:700}
+html.sf .sec-h h2{font-weight:800;letter-spacing:0}
+html.sf .team b,html.sf .m-card .t b{font-weight:700}
+html.sf .score{font-weight:800}
+html.sf .dnav button,html.sf .tabbar button{font-weight:600}
+html[data-ed="mz27"]:not([data-theme="light"]) .sec-h h2{color:var(--gold-hi,#e4ba63)}
+html[data-ed="mz27"][data-theme="light"] .sec-h h2{color:var(--brand,#164264)}
