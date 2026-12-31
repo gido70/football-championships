@@ -97,6 +97,10 @@ header small{display:block;font-size:1.9vh;color:#cfe0ef;font-family:Alexandria}
 .sm{font-weight:600;font-size:1.3vh;border:1px solid #ffffff44;background:transparent;color:#dce8f3;border-radius:.6vh;padding:.55vh .7vw;cursor:pointer}.sm:disabled{opacity:.3;cursor:default}
 .ft{display:flex;flex-wrap:wrap;gap:.5vw;margin-top:1vh;border-top:1px solid #ffffff22;padding-top:.8vh;align-items:center}
 .ft label{font-size:1.25vh;color:#cfe0ef;display:flex;gap:.3vw;align-items:center;cursor:pointer}
+.demo{display:flex;flex-wrap:wrap;gap:.5vw;align-items:center;margin-top:1vh;padding:.8vh .6vw;border-radius:1vh;background:#e4ba6318;border:1px dashed #e4ba6388}
+.demo b{font-size:1.25vh;color:var(--gold2);width:100%}
+.demo button{flex:1;font-weight:800;font-size:1.4vh;border:0;border-radius:.8vh;padding:.9vh .4vw;background:#fff;color:var(--navy);cursor:pointer;white-space:nowrap}
+.demo button:disabled{opacity:.35;cursor:default}
 .safe{font-size:1.2vh;color:#9fb6cc;line-height:1.6;margin-top:.6vh}
 .tb.other{opacity:.55;border-inline-start-color:#8899aa}
 .lb.used{opacity:.35;text-decoration:line-through}
@@ -236,12 +240,13 @@ function panel(){const P=$('op'),cp=curPot();let h='<div class="oh"><b>لوحة 
   if(cp.letters.length===1)h+=`<div class="warn">الحرف الأخير المتبقي: ${cp.letters[0]}</div>`;
   if(CONFIRM&&S.selL)h+=`<button class="okb" id="ok">✔ تأكيد: ${cp.p}${S.selL} لـ«${NAMES[S.pend.i]}» (Enter)</button>`;
   h+='<button class="sm" id="cx">✕ الفريق خطأ: ألغِ ظهوره</button>'}
+ h+=`<div class="demo"><b>للاجتماع</b><button id="r1" ${cp&&!S.busy?'':'disabled'}>🎲 سحبة عشوائية</button><button id="rall" ${cp&&!S.busy?'':'disabled'}>⚡ أكمل الباقي عشوائيًا</button><button id="clr" ${(S.hist.length||S.pend)&&!S.busy?'':'disabled'}>🗑 تفريغ</button></div>`;
  h+=`<div class="ft"><button class="sm" id="un" ${S.hist.length&&!S.pend&&!S.busy?'':'disabled'}>↶ تراجع عن آخر سحبة</button><button class="sm" id="rs">↺ تصفير</button><label><input type="checkbox" id="cf" ${CONFIRM?'checked':''}> تأكيد قبل العرض</label></div>
  <div class="safe">الحماية: تظهر فرق المستوى الحالي وحروفه المتبقية فقط · لا شيء يظهر على الشاشة قبل التأكيد · الربط بالجدول تلقائي · كل سحبة تُحفظ فورًا وتعود بعد إعادة فتح الصفحة.</div>`;
  P.innerHTML=h;
  P.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{if(S.busy)return;const i=+b.dataset.i,c=curPot();if(!c.teams.includes(i))return;SFX.tick();if(CONFIRM){S.selT=i;panel()}else pickTeam(i)});
  P.querySelectorAll('.lb').forEach(b=>b.onclick=()=>{if(S.busy)return;const L=b.dataset.l,c=curPot();if(!c.letters.includes(L))return;SFX.tick();if(CONFIRM){S.selL=L;panel()}else pickLetter(L)});
- if($('ok'))$('ok').onclick=confirmSel;if($('cx'))$('cx').onclick=cancelTeam;if($('showfin'))$('showfin').onclick=finale;
+ if($('ok'))$('ok').onclick=confirmSel;$('r1').onclick=randomOne;$('rall').onclick=randomAll;$('clr').onclick=clearAll;if($('cx'))$('cx').onclick=cancelTeam;if($('showfin'))$('showfin').onclick=finale;
  $('un').onclick=undo;$('rs').onclick=()=>{if(confirm('تصفير قرعة هذا السيناريو كلها؟')){store.del('mz27c.'+N);startDraw(N)}};$('cf').onchange=e=>{CONFIRM=e.target.checked;S.selT=null;S.selL=null;panel()};}
 function confirmSel(){if(S.busy)return;if(!S.pend&&S.selT!==null){const i=S.selT;S.selT=null;pickTeam(i)}else if(S.pend&&S.selL){const L=S.selL;S.selL=null;pickLetter(L)}}
 function flyFrom(el,cls,html,pc){const st=$('st'),sr=rect(st),r=rect(el);const f=document.createElement('div');f.className='fly ball '+cls;f.style.setProperty('--pc',pc);f.innerHTML=html;f.style.width=r.width+'px';f.style.height=r.height+'px';f.style.fontSize=getComputedStyle(el).fontSize;f.style.left=(r.left-sr.left)+'px';f.style.top=(r.top-sr.top)+'px';st.appendChild(f);el.style.visibility='hidden';return f}
@@ -291,6 +296,17 @@ function undo(){if(S.busy||S.pend||!S.hist.length)return;$('fin').className='';c
  document.querySelectorAll(`.tg[data-code="${code}"]`).forEach(e=>{e.classList.remove('on');e.textContent=code});
  const tb=bEl('t',p,i);if(tb)tb.style.visibility='visible';else{const h=[...$('bt'+p).querySelectorAll('.ball')].find(e=>e.style.visibility==='hidden');if(h)h.style.visibility='visible'}
  bEl('l',p,L).style.visibility='visible';refresh()}
+/* ---------- أدوات الاجتماع: سحبة عشوائية، إكمال عشوائي، تفريغ ---------- */
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+async function randomOne(){if(S.busy)return;S.selT=null;S.selL=null;let cp=curPot();if(!cp)return;
+ if(!S.pend){await pickTeam(rnd(cp.teams));await wait(500)}cp=curPot();if(S.pend)await pickLetter(rnd(cp.letters))}
+async function randomAll(){if(S.busy)return;S.selT=null;S.selL=null;if(S.pend)cancelTeam();S.busy=true;panel();
+ let k=0;for(const P of S.pots){const ts=P.teams.slice().sort(()=>Math.random()-.5),ls=P.letters.slice().sort(()=>Math.random()-.5);
+  ts.forEach((t,j)=>{const L=ls[j];P.teams=P.teams.filter(x=>x!==t);P.letters=P.letters.filter(x=>x!==L);S.assign[P.p+L]=t;S.hist.push({p:P.p,i:t,L});
+   const tb=bEl('t',P.p,t);if(tb)tb.style.visibility='hidden';bEl('l',P.p,L).style.visibility='hidden';
+   setTimeout(()=>{fillSlot(P.p+L,t,true);SFX.pop();$('pg').innerHTML=`<bdi dir="ltr">${S.hist.length} / ${N}</bdi>`},(k++)*140)})}
+ store.set('mz27c.'+N,S.hist);await wait(k*140+700);S.busy=false;refresh();finale()}
+function clearAll(){if(S.busy)return;store.del('mz27c.'+N);document.querySelectorAll('.card,.code,.fly').forEach(e=>e.remove());startDraw(N)}
 /* ---------- 3) الختام ---------- */
 function poster(nm){const o=D[N],k=o.sch.length,cols=Math.ceil(k/3),dm=d=>fmtD(d).replace('،','');
  let cells=o.sch.map(([d,ms],j)=>{const tt=times(ms.length);return `<div class="nc" style="animation-delay:${j*.05}s"><h5>${dm(d)}<span>الليلة ${j+1}</span></h5><div class="ms">`+ms.map(([a,b],q)=>`<div class="m"><span class="tn">${nm(a)}</span><span class="mid"><b>${tt[q]}</b><i>×</i></span><span class="tn b">${nm(b)}</span></div>`).join('')+'</div></div>'});
@@ -306,8 +322,8 @@ function finale(tab='pots'){const F=$('fin'),o=D[N];F.className='show';
  let body='';if(tab==='pots')body='<div class="fpots">'+S.pots.map((Pt,k)=>`<div class="fpot" style="--pc:${PC[Pt.p]};animation-delay:${k*.12}s"><h4>المستوى ${Pt.p}</h4>`+'ABCD'.slice(0,D[N].sizes[k]).split('').map(L=>`<div class="fteam" style="--pc:${PC[Pt.p]}"><b>${Pt.p}${L}</b>${nm(Pt.p+L)}</div>`).join('')+'</div>').join('')+'</div>';
  else body=poster(nm);
  F.classList.toggle('sch',tab==='sch');
- F.innerHTML=(tab==='sch'?'':`<h2>اكتملت القرعة</h2>`)+`<div class="tabs"><button class="${tab==='pots'?'on':''}" data-t="pots">الفرق ورموزها</button><button class="${tab==='sch'?'on':''}" data-t="sch">جدول الدوري كاملًا</button><button data-t="x">✕ إغلاق</button></div>${body}`;
- F.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='x')F.className='';else finale(b.dataset.t)});
+ F.innerHTML=(tab==='sch'?'':`<h2>اكتملت القرعة</h2>`)+`<div class="tabs"><button class="${tab==='pots'?'on':''}" data-t="pots">الفرق ورموزها</button><button class="${tab==='sch'?'on':''}" data-t="sch">جدول الدوري كاملًا</button><button data-t="x">✕ إغلاق</button><button data-t="clr">🗑 تفريغ وإعادة</button></div>${body}`;
+ F.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='x')F.className='';else if(b.dataset.t==='clr'){F.className='';clearAll()}else finale(b.dataset.t)});
  if(tab==='pots'){SFX.fanfare(true);confetti('#e4ba63',140,30);setTimeout(()=>confetti('#fff',100,40),600)}}
 $('snd').onclick=()=>{SFX.on=!SFX.on;$('snd').textContent=SFX.on?'🔊 الصوت':'🔇 بلا صوت';if(SFX.on){SFX.ac();SFX.tick()}};
 $('back').onclick=()=>{if(S&&S.busy)return;pickScreen()};
