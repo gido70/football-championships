@@ -620,7 +620,7 @@ body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!impor
     <!-- ركلات الترجيح -->
     <div class="var-box" style="margin-top:20px">
       <div class="var-title collapsible-head" onclick="toggleSection('shootoutPanel')">
-        <span>🥅 ركلات الترجيح (عند التعادل: الإقصاء، ومرحلة الدوري في كأس منصور 2027 — 3 ركلات لكل فريق، ثم ركلة بركلة حتى الحسم، ولا تُحسب في الأهداف) <span class="collapsible-summary" id="shootoutSummary"></span></span>
+        <span>🥅 ركلات الترجيح (كأس منصور 2027 — الدوري: 3 ركلات لكل فريق ثم ركلة بركلة · الإقصاء: وقت إضافي 2×5 دقائق ثم 5 ركلات ثم ركلة بركلة · لا تُحسب في الأهداف) <span class="collapsible-summary" id="shootoutSummary"></span></span>
         <span class="chev">▾</span>
       </div>
       <div class="collapsible-body" id="shootoutPanel">
@@ -2486,7 +2486,7 @@ function matchIssues(){
   const byP={};ev.forEach(e=>{if(e.player_id&&e.event_type==='yellow_card')byP[e.player_id]=(byP[e.player_id]||[]).concat(e)});
   Object.entries(byP).forEach(([pid,list])=>{if(list.length>=2&&!ev.some(e=>e.player_id===pid&&e.event_type==='red_card'))issues.push({t:'إنذاران لـ '+(list[0].player?.full_name_ar||list[0].player?.name||'لاعب')+' بدون بطاقة حمراء',fix:'edit',id:list[1].id})});
   /* V0.59.0 لائحة 2027: لا تعادل في مرحلة الدوري ولا في الإقصاء — ترجيح 3 ركلات لكل فريق ثم ركلة بركلة حتى الحسم */
-  if(window.MZ27Report?.is(cur.tournament_id)&&Number(cur.home_score||0)===Number(cur.away_score||0)){const hp=cur.home_penalties,ap=cur.away_penalties;if(hp==null||ap==null||Number(hp)===Number(ap))issues.push({t:'التعادل غير مسموح في كأس منصور 2027: أدخل نتيجة ركلات الترجيح (3 ركلات لكل فريق، ثم ركلة بركلة حتى يُحسم الفائز) ثم احفظها',fix:'pens'});}
+  if(window.MZ27Report?.is(cur.tournament_id)&&Number(cur.home_score||0)===Number(cur.away_score||0)){const hp=cur.home_penalties,ap=cur.away_penalties;if(hp==null||ap==null||Number(hp)===Number(ap))issues.push({t:'التعادل غير مسموح في كأس منصور 2027: أدخل نتيجة ركلات الترجيح ثم احفظها ('+((cur.round_name||'group')==='group'?'الدوري: 3 ركلات لكل فريق ثم ركلة بركلة':'الإقصاء: بعد الوقت الإضافي، 5 ركلات لكل فريق ثم ركلة بركلة')+')',fix:'pens'});}
   return {issues,h,a};
 }
 async function openEndReview(){
