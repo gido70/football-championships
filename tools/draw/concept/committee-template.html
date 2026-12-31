@@ -87,11 +87,11 @@ header small{display:block;font-size:1.9vh;color:#cfe0ef;font-family:Alexandria}
 .step{display:flex;gap:.6vw;align-items:center;margin:.8vh 0 .6vh;font-weight:700;color:#fff;line-height:1.45}
 .step i{font-style:normal;min-width:3vh;height:3vh;border-radius:50%;display:grid;place-items:center;background:var(--pc);color:#fff;font-weight:800}
 .tl{display:flex;flex-direction:column;gap:.5vh}
-.tb{font-weight:700;font-size:1.6vh;border:0;border-inline-start:.7vh solid var(--pc);border-radius:.8vh;padding:1vh .8vw;background:#ffffffe8;color:var(--navy);cursor:pointer;text-align:start}
-.tb:hover{background:#fff6dc}.tb.sel{background:var(--gold);outline:.3vh solid #fff}
+.tb{font-weight:700;font-size:1.75vh;line-height:1.4;border:0;border-inline-start:.7vh solid var(--pc);border-radius:.8vh;padding:1vh .8vw;background:#ffffffe8;color:var(--navy);cursor:pointer;text-align:start}
+.tb:hover{background:#fff6dc}.tb.sel{background:#2fae6e;color:#fff;outline:.3vh solid #fff;border-inline-start-color:#1b7a4a}
 .lg{display:flex;gap:1vw;justify-content:center;margin:1.2vh 0}
 .lb{width:7.5vh;height:7.5vh;border-radius:50%;font-weight:800;font-size:3.2vh;border:.55vh solid var(--pc);background:#fff;color:var(--pc);cursor:pointer;direction:ltr}
-.lb.sel{background:var(--pc);color:#fff;outline:.4vh solid var(--gold)}
+.lb.sel{background:#2fae6e;border-color:#1b7a4a;color:#fff;outline:.4vh solid #fff}
 .okb{display:block;width:100%;margin:.8vh 0;font-weight:800;font-size:1.9vh;border:0;border-radius:1vh;padding:1.2vh;background:linear-gradient(180deg,#3fbf7f,#23935c);color:#fff;cursor:pointer;box-shadow:0 .4vh 0 #176b42}
 .warn{font-size:1.35vh;color:#ffd98a;margin:.4vh 0}
 .sm{font-weight:600;font-size:1.3vh;border:1px solid #ffffff44;background:transparent;color:#dce8f3;border-radius:.6vh;padding:.55vh .7vw;cursor:pointer}.sm:disabled{opacity:.3;cursor:default}
@@ -201,18 +201,19 @@ function refresh(){const cp=curPot();
  panel();}
 function panel(){const P=$('op'),cp=curPot();let h='<div class="oh"><b>لوحة المشغّل</b><span>H إخفاء · Enter تأكيد · Esc إلغاء</span></div>';
  if(!cp){h+='<div class="step">✔ اكتملت القرعة</div><button class="okb" id="showfin">اعرض النتيجة النهائية</button>'}
- else if(!S.pend){const rem=S.pots.flatMap(P=>P.teams).sort((a,b)=>NAMES[a].localeCompare(NAMES[b],'ar'));h+=`<div class="step" style="--pc:${PC[cp.p]}"><i>١</i>المستوى ${cp.p}: اضغط الفريق الذي أعلنه الساحب</div><div class="tl">`+rem.map(i=>`<button class="tb ${S.selT===i?'sel':''} ${cp.teams.includes(i)?'':'other'}" style="--pc:${PC[cp.p]}" data-i="${i}">${NAMES[i]}</button>`).join('')+'</div>';
-  if(cp.teams.length===1)h+='<div class="warn">آخر فريق في هذا المستوى</div>';
-  if(CONFIRM&&S.selT!==null)h+=`<button class="okb" id="ok">✔ أظهر «${NAMES[S.selT]}» على الشاشة</button>`}
- else{h+=`<div class="step" style="--pc:${PC[cp.p]}"><i>٢</i>اضغط الحرف الذي أعلنه الساحب لـ«${NAMES[S.pend.i]}»</div><div class="lg">`+'ABCD'.slice(0,D[N].sizes[cp.p-1]).split('').map(L=>`<button class="lb ${S.selL===L?'sel':''} ${cp.letters.includes(L)?'':'used'}" style="--pc:${PC[cp.p]}" data-l="${L}">${L}</button>`).join('')+'</div>';
+ else if(!S.pend){h+=`<div class="step" style="--pc:${PC[cp.p]}"><i>١</i>المستوى ${cp.p}: اضغط الفريق الذي أعلنه الساحب</div>`;
+  if(CONFIRM&&S.selT!==null)h+=`<button class="okb" id="ok">✔ تأكيد: أظهر «${NAMES[S.selT]}» (Enter)</button>`;
+  h+='<div class="tl">'+cp.teams.map(i=>`<button class="tb ${S.selT===i?'sel':''}" style="--pc:${PC[cp.p]}" data-i="${i}">${S.selT===i?'✔ ':''}${NAMES[i]}</button>`).join('')+'</div>';
+  if(cp.teams.length===1)h+='<div class="warn">آخر فريق في هذا المستوى</div>'}
+ else{h+=`<div class="step" style="--pc:${PC[cp.p]}"><i>٢</i>اضغط الحرف الذي أعلنه الساحب لـ«${NAMES[S.pend.i]}»</div><div class="lg">`+cp.letters.map(L=>`<button class="lb ${S.selL===L?'sel':''}" style="--pc:${PC[cp.p]}" data-l="${L}">${L}</button>`).join('')+'</div>';
   if(cp.letters.length===1)h+=`<div class="warn">الحرف الأخير المتبقي: ${cp.letters[0]}</div>`;
-  if(CONFIRM&&S.selL)h+=`<button class="okb" id="ok">✔ اعتمد ${cp.p}${S.selL} لـ«${NAMES[S.pend.i]}»</button>`;
+  if(CONFIRM&&S.selL)h+=`<button class="okb" id="ok">✔ تأكيد: ${cp.p}${S.selL} لـ«${NAMES[S.pend.i]}» (Enter)</button>`;
   h+='<button class="sm" id="cx">✕ الفريق خطأ: ألغِ ظهوره</button>'}
  h+=`<div class="ft"><button class="sm" id="un" ${S.hist.length&&!S.pend&&!S.busy?'':'disabled'}>↶ تراجع عن آخر سحبة</button><button class="sm" id="rs">↺ تصفير</button><label><input type="checkbox" id="cf" ${CONFIRM?'checked':''}> تأكيد قبل العرض</label></div>
- <div class="safe">الحماية: أي فريق من غير المستوى الحالي أو حرف سُحب يُرفض بإنذار صوتي ومرئي على الشاشة · الربط بالجدول تلقائي · كل سحبة تُحفظ فورًا وتعود بعد إعادة فتح الصفحة.</div>`;
+ <div class="safe">الحماية: تظهر فرق المستوى الحالي وحروفه المتبقية فقط · لا شيء يظهر على الشاشة قبل التأكيد · الربط بالجدول تلقائي · كل سحبة تُحفظ فورًا وتعود بعد إعادة فتح الصفحة.</div>`;
  P.innerHTML=h;
- P.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{if(S.busy)return;const i=+b.dataset.i,c=curPot();if(!c.teams.includes(i))return err(`هذا الفريق ليس من المستوى ${c.p} الجاري سحبه`,b);SFX.tick();if(CONFIRM){S.selT=i;panel()}else pickTeam(i)});
- P.querySelectorAll('.lb').forEach(b=>b.onclick=()=>{if(S.busy)return;const L=b.dataset.l,c=curPot();if(!c.letters.includes(L))return err(`الحرف ${L} في المستوى ${c.p} سُحب من قبل`,b);SFX.tick();if(CONFIRM){S.selL=L;panel()}else pickLetter(L)});
+ P.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{if(S.busy)return;const i=+b.dataset.i,c=curPot();if(!c.teams.includes(i))return;SFX.tick();if(CONFIRM){S.selT=i;panel()}else pickTeam(i)});
+ P.querySelectorAll('.lb').forEach(b=>b.onclick=()=>{if(S.busy)return;const L=b.dataset.l,c=curPot();if(!c.letters.includes(L))return;SFX.tick();if(CONFIRM){S.selL=L;panel()}else pickLetter(L)});
  if($('ok'))$('ok').onclick=confirmSel;if($('cx'))$('cx').onclick=cancelTeam;if($('showfin'))$('showfin').onclick=finale;
  $('un').onclick=undo;$('rs').onclick=()=>{if(confirm('تصفير قرعة هذا السيناريو كلها؟')){store.del('mz27c.'+N);startDraw(N)}};$('cf').onchange=e=>{CONFIRM=e.target.checked;S.selT=null;S.selL=null;panel()};}
 function confirmSel(){if(S.busy)return;if(!S.pend&&S.selT!==null){const i=S.selT;S.selT=null;pickTeam(i)}else if(S.pend&&S.selL){const L=S.selL;S.selL=null;pickLetter(L)}}
