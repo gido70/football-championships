@@ -1052,7 +1052,7 @@ function goalFx(line,score){
   clearTimeout(window.__gT);window.__gT=setTimeout(()=>g.classList.remove('on'),2600)}
 window.goalFx=goalFx;
 async function loadAll(){
-  const tSel='id,name,name_ar,short_name,logo_url,logo,primary_color,secondary_color,color,group_code,coach_name,manager_name,sort_order';
+  const tSel='id,name,name_ar,short_name,logo_url,logo,primary_color,secondary_color,color,group_code,coach_name,manager_name,sort_order,mz_lot';
   const mSel='id,match_no,match_date,match_time,status,round_name,stage_code,group_code,home_team_id,away_team_id,home_slot,away_slot,home_score,away_score,player_of_match_id,stream_url,highlight_video_url,current_half,is_paused,phase_started_at,half_length_minutes,extra_time_minutes,home_penalties,away_penalties';
   const [tr,mr,gr,cr,vr]=await Promise.all([
     sb.from('teams').select(tSel).eq('tournament_id',TID),
@@ -1094,7 +1094,7 @@ function standings(){
   const h2h=(A,B)=>{const rel=done.filter(m=>(m.home_team_id===A&&m.away_team_id===B)||(m.home_team_id===B&&m.away_team_id===A));if(!rel.length)return 0;let pa=0,pb=0,gd=0;
     rel.forEach(m=>{const ah=m.home_team_id===A,as=ah?m.home_score:m.away_score,bs=ah?m.away_score:m.home_score;gd+=as-bs;if(as>bs)pa+=3;else if(as<bs)pb+=3;else{pa++;pb++}});if(pa!==pb)return pb-pa;return gd?-gd:0};
   const groups={};TEAM_LIST.forEach(t=>{const g=t.group_code||'—';(groups[g]=groups[g]||[]).push(st[t.id])});
-  Object.values(groups).forEach(arr=>arr.sort(LP?(a,b)=>(b.pts-a.pts)||((b.gf-b.ga)-(a.gf-a.ga))||(b.gf-a.gf)||(b.w-a.w)||(b.pw-a.pw)||((a.y+a.r*3)-(b.y+b.r*3))||teamName(a.t).localeCompare(teamName(b.t),'ar'):(a,b)=>{const ap=a.w*3+a.d,bp=b.w*3+b.d;if(bp!==ap)return bp-ap;const ag=a.gf-a.ga,bg=b.gf-b.ga;if(bg!==ag)return bg-ag;if(b.gf!==a.gf)return b.gf-a.gf;const h=h2h(a.t.id,b.t.id);if(h)return h;const af=a.y+a.r*3,bf=b.y+b.r*3;if(af!==bf)return af-bf;return teamName(a.t).localeCompare(teamName(b.t),'ar')}));
+  Object.values(groups).forEach(arr=>arr.sort(LP?(a,b)=>(b.pts-a.pts)||((b.gf-b.ga)-(a.gf-a.ga))||(b.gf-a.gf)||(b.w-a.w)||(b.pw-a.pw)||((a.y+a.r*3)-(b.y+b.r*3))||((a.t.mz_lot??1e9)-(b.t.mz_lot??1e9))||teamName(a.t).localeCompare(teamName(b.t),'ar'):(a,b)=>{const ap=a.w*3+a.d,bp=b.w*3+b.d;if(bp!==ap)return bp-ap;const ag=a.gf-a.ga,bg=b.gf-b.ga;if(bg!==ag)return bg-ag;if(b.gf!==a.gf)return b.gf-a.gf;const h=h2h(a.t.id,b.t.id);if(h)return h;const af=a.y+a.r*3,bf=b.y+b.r*3;if(af!==bf)return af-bf;return teamName(a.t).localeCompare(teamName(b.t),'ar')}));
   return groups;
 }
 const isSwiss=()=>T.tournament_type==='swiss_league';
@@ -1102,7 +1102,7 @@ function tableHTML(rows,limit){
   const autoQ=T.swiss_auto_qualify||8,cut=T.swiss_playoff_cutoff||24;
   return `<table class="st"><thead><tr><th>#</th><th>الفريق</th><th>لعب</th><th>+/-</th><th>نقاط</th></tr></thead><tbody>${rows.slice(0,limit||rows.length).map((r,i)=>{const gd=r.gf-r.ga,rk=i+1;
     const zone=isSwiss()?(rk<=autoQ?'q':rk<=cut?'po':''):(TID===M2027&&rk<=8?'q':'');
-    return `<tr class="${zone}"><td class="pos num">${rk}</td><td class="tm"><button type="button" data-team="${r.t.id}" class="tm-btn">${mb(r.t)}${esc(teamName(r.t))}</button></td><td class="num">${r.p}</td><td class="num"><bdi dir="ltr">${gd>0?'+':''}${gd}</bdi></td><td class="pts num">${r.pts}</td></tr>`}).join('')}</tbody></table>${isSwiss()?`<div class="legend"><span><i></i>المراكز 1–${autoQ}: تأهل مباشر</span><span><i class="po"></i>${autoQ+1}–${cut}: الملحق</span></div>`:TID===M2027&&!limit?`<div class="legend"><span><i></i>المراكز 1–8: إلى ربع النهائي (1×8، 2×7، 3×6، 4×5)</span><span>النقاط: فوز 3 · فوز بالترجيح 2 · خسارة بالترجيح 1</span></div>`:''}`}
+    return `<tr class="${zone}"><td class="pos num">${rk}</td><td class="tm"><button type="button" data-team="${r.t.id}" class="tm-btn">${mb(r.t)}${esc(teamName(r.t))}</button></td><td class="num">${r.p}</td><td class="num"><bdi dir="ltr">${gd>0?'+':''}${gd}</bdi></td><td class="pts num">${r.pts}</td></tr>`}).join('')}</tbody></table>${isSwiss()?`<div class="legend"><span><i></i>المراكز 1–${autoQ}: تأهل مباشر</span><span><i class="po"></i>${autoQ+1}–${cut}: الملحق</span></div>`:TID===M2027&&!limit?`<div class="legend"><span><i></i>المراكز 1–8: إلى ربع النهائي (1×8، 2×7، 3×6، 4×5)</span><span>النقاط: فوز 3 · فوز بالترجيح 2 · خسارة بالترجيح 1 · لا تعادل في الدوري</span><span>عند التساوي: فارق الأهداف ← الأهداف المسجلة ← الفوز في الوقت الأصلي ← الفوز بالترجيح ← اللعب النظيف ← القرعة · ركلات الترجيح لا تُحسب في الأهداف</span></div>`:''}`}
 
 /* ---------- الإحصائيات ---------- */
 function scorerList(){const cnt={};GOALS.forEach(e=>{if(e.event_subtype==='own_goal')return;if(!e.player_id&&!e.manual_player_name)return;const k=e.player_id||('m:'+e.manual_player_name+':'+e.team_id);

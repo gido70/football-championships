@@ -620,7 +620,7 @@ body.v37a #quickPicker{background:var(--v-solid)!important;box-shadow:none!impor
     <!-- ركلات الترجيح -->
     <div class="var-box" style="margin-top:20px">
       <div class="var-title collapsible-head" onclick="toggleSection('shootoutPanel')">
-        <span>🥅 ركلات الترجيح (عند التعادل: الإقصاء، ومرحلة الدوري في كأس منصور 2027) <span class="collapsible-summary" id="shootoutSummary"></span></span>
+        <span>🥅 ركلات الترجيح (عند التعادل: الإقصاء، ومرحلة الدوري في كأس منصور 2027 — 3 ركلات لكل فريق، ثم ركلة بركلة حتى الحسم، ولا تُحسب في الأهداف) <span class="collapsible-summary" id="shootoutSummary"></span></span>
         <span class="chev">▾</span>
       </div>
       <div class="collapsible-body" id="shootoutPanel">
@@ -2485,6 +2485,8 @@ function matchIssues(){
   ev.filter(e=>['goal','yellow_card','red_card'].includes(e.event_type)&&!(e.minute>0)).forEach(e=>issues.push({t:evLabel(e)+' — الدقيقة غير محددة',fix:'edit',id:e.id}));
   const byP={};ev.forEach(e=>{if(e.player_id&&e.event_type==='yellow_card')byP[e.player_id]=(byP[e.player_id]||[]).concat(e)});
   Object.entries(byP).forEach(([pid,list])=>{if(list.length>=2&&!ev.some(e=>e.player_id===pid&&e.event_type==='red_card'))issues.push({t:'إنذاران لـ '+(list[0].player?.full_name_ar||list[0].player?.name||'لاعب')+' بدون بطاقة حمراء',fix:'edit',id:list[1].id})});
+  /* V0.59.0 لائحة 2027: لا تعادل في مرحلة الدوري ولا في الإقصاء — ترجيح 3 ركلات لكل فريق ثم ركلة بركلة حتى الحسم */
+  if(window.MZ27Report?.is(cur.tournament_id)&&Number(cur.home_score||0)===Number(cur.away_score||0)){const hp=cur.home_penalties,ap=cur.away_penalties;if(hp==null||ap==null||Number(hp)===Number(ap))issues.push({t:'التعادل غير مسموح في كأس منصور 2027: أدخل نتيجة ركلات الترجيح (3 ركلات لكل فريق، ثم ركلة بركلة حتى يُحسم الفائز) ثم احفظها',fix:'pens'});}
   return {issues,h,a};
 }
 async function openEndReview(){
@@ -2496,7 +2498,7 @@ async function openEndReview(){
   document.getElementById('vrBody').innerHTML=`
     <div class="er-score"><div><b>${tn(cur.ht)}</b><span>${cur.home_score||0}</span><ul>${goals('home')}</ul></div><div><b>${tn(cur.at)}</b><span>${cur.away_score||0}</span><ul>${goals('away')}</ul></div></div>
     <div class="er-cards">🟨 ${cards} · 🟥 ${reds} · 📺 ${(window.__VAR||[]).length} مراجعة فار</div>
-    ${issues.length?`<div class="er-issues"><b>⚠️ يحتاج انتباهك قبل الإنهاء:</b>${issues.map(i=>`<div class="er-i"><span>${i.t}</span>${i.fix==='sync'?'<button type="button" onclick="syncScoreToEvents().then(openEndReview)">طابق النتيجة</button>':`<button type="button" onclick="closeVar();editEvt('${i.id}')">✏️ عدّل</button>`}</div>`).join('')}</div>`:'<div class="er-ok">✅ كل شيء مطابق: النتيجة = الأهداف المسجلة</div>'}
+    ${issues.length?`<div class="er-issues"><b>⚠️ يحتاج انتباهك قبل الإنهاء:</b>${issues.map(i=>`<div class="er-i"><span>${i.t}</span>${i.fix==='sync'?'<button type="button" onclick="syncScoreToEvents().then(openEndReview)">طابق النتيجة</button>':i.fix==='pens'?'<button type="button" onclick="closeVar();var b=document.getElementById(\'shootoutPanel\');if(b&&!b.offsetParent)toggleSection(\'shootoutPanel\');var x=document.getElementById(\'homePensInput\');if(x){x.scrollIntoView({block:\'center\'});x.focus()}">🥅 أدخل الترجيح</button>':`<button type="button" onclick="closeVar();editEvt('${i.id}')">✏️ عدّل</button>`}</div>`).join('')}</div>`:'<div class="er-ok">✅ كل شيء مطابق: النتيجة = الأهداف المسجلة</div>'}
     <div class="vr-dec" style="margin-top:14px"><button type="button" class="${issues.length?'no':'yes'}" onclick="closeVar();setMatchStatus('completed',true)">${issues.length?'أنهِ رغم التنبيه':'✅ أنهِ المباراة'}</button><button type="button" style="background:#3b4b5a" onclick="closeVar()">رجوع</button></div>
     <p class="er-note">تستطيع التعديل بعد الإنهاء أيضًا من سجل الأحداث — والنتيجة والترتيب يتعدّلان تلقائيًا.</p>`;
   document.getElementById('vrSheet').hidden=false;vr=null;
