@@ -412,8 +412,10 @@ const clearedFields=new Set();
 /* V0.61.7 — رقم القميص من قائمة 1–100 */
 function numOpts(v){v=(v==null?'':String(v)).trim();let o='<option value="">— اختر —</option>';for(let i=1;i<=100;i++)o+=`<option value="${i}"${String(i)===v?' selected':''}>${i}</option>`;if(v&&!/^([1-9]\d?|100)$/.test(v))o+=`<option value="${esc(v)}" selected>${esc(v)}</option>`;return o}
 function setNum(el,v){if(!el)return;v=(v==null?'':String(v)).trim().replace(/^0+(?=\d)/,'');if(v&&el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o)}el.value=v;checkDupNums()}
-function dupNums(){const seen={},d=new Set();document.querySelectorAll('.player-card').forEach(c=>{const k=c.id.replace('player_','');const v=(document.getElementById('p'+k+'_num')?.value||'').trim();if(!v)return;if(seen[v])d.add(v);seen[v]=1});return d}
-function onNumPick(el){const v=(el.value||'').trim();const other=v&&[...document.querySelectorAll('select[id$=_num]')].find(x=>x!==el&&(x.value||'').trim()===v);const h=el.parentElement.querySelector('.num-dup-msg')||el.parentElement.appendChild(Object.assign(document.createElement('small'),{className:'num-dup-msg'}));
+function dupNums(){const seen={},d=new Set();(typeof EXCLUDED!=='undefined'?EXCLUDED:[]).forEach(p=>{const v=String(p.number??'').trim();if(v)seen[v]=1});document.querySelectorAll('.player-card').forEach(c=>{const k=c.id.replace('player_','');const v=(document.getElementById('p'+k+'_num')?.value||'').trim();if(!v)return;if(seen[v])d.add(v);seen[v]=1});return d}
+function onNumPick(el){const v=(el.value||'').trim();const arch=v&&(typeof EXCLUDED!=='undefined'?EXCLUDED:[]).find(p=>String(p.number??'').trim()===v);const other=v&&[...document.querySelectorAll('select[id$=_num]')].find(x=>x!==el&&(x.value||'').trim()===v);
+  if(arch){const h0=el.parentElement.querySelector('.num-dup-msg')||el.parentElement.appendChild(Object.assign(document.createElement('small'),{className:'num-dup-msg'}));el.value='';h0.textContent='⛔ الرقم '+v+' محجوز للاعب مستبعد «'+(arch.name||'')+'» — اختر رقمًا آخر';h0.style.display='block';setTimeout(()=>{h0.style.display='none'},6000);checkDupNums();return}
+  const h=el.parentElement.querySelector('.num-dup-msg')||el.parentElement.appendChild(Object.assign(document.createElement('small'),{className:'num-dup-msg'}));
   if(other){const on=other.id.replace(/^p(\d+)_num$/,'$1');const nm=(document.getElementById('p'+on+'_name')?.value||'').trim()||('لاعب '+on);el.value='';h.textContent='⛔ الرقم '+v+' مسجّل للاعب «'+nm+'» — اختر رقمًا آخر';h.style.display='block';setTimeout(()=>{h.style.display='none'},6000)}else{h.style.display='none'}
   checkDupNums()}
 function checkDupNums(){const d=dupNums();document.querySelectorAll('.player-card').forEach(c=>{const k=c.id.replace('player_','');const el=document.getElementById('p'+k+'_num');if(el){const on=d.has((el.value||'').trim());el.classList.toggle('num-dup',on);if(on){el.style.setProperty('border-color','#d93025','important');el.style.setProperty('background','#fff1f0','important')}else{el.style.removeProperty('border-color');el.style.removeProperty('background')}}})}
@@ -534,10 +536,11 @@ let EXCLUDED=[];
 function drawExcluded(list){
   EXCLUDED=list.map(p=>({id:p.id,name:p.full_name_ar||p.name||'',number:p.number??''}));
   const w=document.getElementById('excludedWrap');if(!w)return;
-  w.innerHTML=EXCLUDED.length?`<div class="card" style="margin-top:12px"><h2>🚫 لاعبون مستبعدون (${EXCLUDED.length})</h2>${EXCLUDED.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1)"><span>${esc(p.name)}${p.number!==''&&p.number!=null?' #'+esc(p.number):''}</span><button type="button" class="rm-player" style="position:static" onclick="restorePlayer('${p.id}')">↩️ إعادة</button></div>`).join('')}</div>`:'';
+  w.innerHTML=EXCLUDED.length?`<div class="card" style="margin-top:12px"><h2>🚫 لاعبون مستبعدون (${EXCLUDED.length})</h2><p style="font-size:12.5px;color:#5b7490;margin:-6px 0 6px">أرقامهم محجوزة ولا تُعطى للاعب جديد.</p>${EXCLUDED.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1)"><span>${esc(p.name)}${p.number!==''&&p.number!=null?' #'+esc(p.number):''}</span><button type="button" class="rm-player" style="position:static" onclick="restorePlayer('${p.id}')">↩️ إعادة</button></div>`).join('')}</div>`:'';
 }
 const RESTORING=new Set();
 async function restorePlayer(id){
+  {const ex=EXCLUDED.find(p=>p.id===id);const v=String(ex?.number??'').trim();if(v&&[...document.querySelectorAll('select[id$=_num]')].some(x=>(x.value||'').trim()===v)){alert('رقم هذا اللاعب ('+v+') صار مع لاعب آخر في القائمة. غيّر رقم اللاعب الآخر أولًا ثم احفظ، ثم أعده.');return}}
   if(RESTORING.has(id))return;RESTORING.add(id);
   const result=await gateway({action:'restore_player',session:TEAM_SESSION,player_id:id});
   if(!result.ok){RESTORING.delete(id);alert('تعذرت الإعادة؛ أعد الدخول وحاول مرة أخرى');return;}
@@ -808,7 +811,7 @@ async function submitAll(){
   const adminName=document.getElementById('adminName').value.trim();
   if(!adminName){msg.innerHTML='<div class="msg err">⚠️ يرجى كتابة اسم إداري الفريق أولاً</div>';return;}
   // V0.61.1: الأسماء بالعربي فقط
-  {const d=dupNums();if(d.size){msg.innerHTML='<div class="msg err">⚠️ رقم القميص مكرر: '+[...d].join('، ')+' — لكل لاعب رقم مختلف.</div>';return;}}
+  {const d=dupNums();if(d.size){msg.innerHTML='<div class="msg err">⚠️ رقم القميص مكرر أو محجوز للاعب مستبعد: '+[...d].join('، ')+' — لكل لاعب رقم مختلف.</div>';return;}}
   if(!document.getElementById('confirmMatch')?.checked){msg.innerHTML='<div class="msg err">⚠️ راجع أن كل اسم يطابق صورته وهويته أو جوازه، ثم ضع علامة ✓ في خانة المراجعة فوق زر الحفظ.</div>';return;}
   const latin=[];const chk=(v,who)=>{if(/[A-Za-z]/.test(v||''))latin.push(who)};
   chk(adminName,'إداري الفريق');chk(document.getElementById('coachName').value,'المدرب');
