@@ -243,7 +243,8 @@ function person(kind,title,o,status){
     <label class="f">الاسم</label><input id="${kind}Nm" value="${esc(o.nm)}" placeholder="—">
     <label class="f" style="margin-top:6px">الجنسية</label><input id="${kind}Nat" value="${esc(o.nat)}" placeholder="—">
     <div class="actions" style="margin-top:8px"><button class="btn blue" onclick="saveStaff('${kind}')">💾 حفظ</button>
-    <label class="btn ghost upl">📷 استبدال الصورة<input type="file" accept="image/*" onchange="replaceStaffPhoto('${kind}',this)"></label></div></div></div>`}
+    <label class="btn ghost upl">📷 استبدال الصورة<input type="file" accept="image/*" onchange="replaceStaffPhoto('${kind}',this)"></label>
+    ${o.ph?`<button class="btn red" onclick="clearImg('${kind}',null,'photo')">🗑️ حذف الصورة</button>`:''}${o.doc?`<button class="btn red" onclick="clearImg('${kind}',null,'doc')">🗑️ حذف الهوية</button>`:''}</div></div></div>`}
 function otherTeams(name,teamId,selfId){const n=nrm(name);if(!n||n.length<5)return [];return [...new Set(ALLP.filter(x=>x.team_id!==teamId&&x.id!==selfId&&nrm(x.full_name_ar||x.name)===n).map(x=>{const t=TEAMS.find(t=>t.id===x.team_id);return (t?.name_ar||t?.name||'فريق آخر')+(x.is_active===false?' (أرشيف)':'')}))]}
 function numTaken(num,selfId){return PLAYERS.find(p=>p.id!==selfId&&p.number===num)}
 function posOpts(v){return ['','حارس مرمى','مدافع','وسط','مهاجم'].map(x=>`<option value="${x}" ${x===(v||'')?'selected':''}>${x||'— المركز —'}</option>`).join('')}
@@ -260,8 +261,10 @@ function pcard(p){const nm=p.full_name_ar||p.name||'';const pos=p.position||(p.i
       <div><label>الاسم</label><input id="en-${p.id}" value="${esc(nm)}"></div><div><label>الرقم</label><input id="eu-${p.id}" type="number" min="1" max="100" value="${p.number??''}"></div>
       <div><label>الجنسية</label><input id="et-${p.id}" value="${esc(p.nationality)}"></div><div><label>المركز</label><select id="ep-${p.id}">${posOpts(pos)}</select></div>
       <div><label>مباريات الإيقاف المتبقية</label><input id="es-${p.id}" type="number" min="0" value="${p.suspended_matches_remaining||0}"></div>
-      <div><label>الصورة الفوتوغرافية</label><label class="btn ghost upl" style="width:100%;justify-content:center">📷 استبدال الصورة<input type="file" accept="image/*" onchange="replacePhoto('${p.id}',this)"></label></div>
-      <div><label>الهوية أو الجواز (خاصة)</label><label class="btn ghost upl" style="width:100%;justify-content:center">🪪 استبدال الهوية<input type="file" accept="image/*" onchange="replaceDoc('${p.id}',this)"></label></div></div>
+      <div><label>الصورة الفوتوغرافية</label><label class="btn ghost upl" style="width:100%;justify-content:center">📷 استبدال الصورة<input type="file" accept="image/*" onchange="replacePhoto('${p.id}',this)"></label>
+        ${p.jersey_photo_url?`<button class="btn red" style="width:100%;justify-content:center;margin-top:6px" onclick="clearImg('player','${p.id}','photo')">🗑️ حذف الصورة</button>`:''}</div>
+      <div><label>الهوية أو الجواز (خاصة)</label><label class="btn ghost upl" style="width:100%;justify-content:center">🪪 استبدال الهوية<input type="file" accept="image/*" onchange="replaceDoc('${p.id}',this)"></label>
+        ${(p.id_photo_url||p.passport_photo_url)?`<button class="btn red" style="width:100%;justify-content:center;margin-top:6px" onclick="clearImg('player','${p.id}','doc')">🗑️ حذف الهوية</button>`:''}</div></div>
       <button class="btn blue" style="margin-top:10px" onclick="savePlayer('${p.id}')">💾 حفظ التعديل</button></div></div>`}
 
 /* معرض الصور داخل الصفحة: لا نوافذ منبثقة (تعمل على الجوال) */
@@ -299,6 +302,15 @@ function resizeBlob(file,max){return new Promise((res,rej)=>{const img=new Image
 async function upPublic(file,label,max){const blob=await resizeBlob(file,max),path=`team-${CUR.id}/${label}-${Date.now()}.jpg`;const {error}=await sb.storage.from('team-public').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;return sb.storage.from('team-public').getPublicUrl(path).data.publicUrl}
 async function upDoc(file,label){const blob=await resizeBlob(file,1600),path=`team-${CUR.id}/${label}-${Date.now()}.jpg`;const {error}=await sb.storage.from('team-docs').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;return path}
 async function replaceDoc(id,inp){const f=inp.files[0];if(!f)return;try{const path=await upDoc(f,'p-admin-doc-'+id);const {error}=await sb.from('players').update({id_photo_url:path}).eq('id',id);if(error)throw error;refresh('🪪 استُبدلت الهوية')}catch(e){toast('تعذر رفع الهوية: '+e.message)}}
+/* حذف الصورة أو الهوية: يُزال ربطها بالسجل (تختفي من المنصة)، ويبقى الملف في التخزين */
+async function clearImg(kind,id,what){
+  const lbl=what==='photo'?'الصورة الفوتوغرافية':'صورة الهوية أو الجواز';
+  if(!confirm('حذف '+lbl+'؟ تختفي من المنصة، ويمكنك رفع غيرها بعد ذلك.'))return;
+  let q;
+  if(kind==='player')q=sb.from('players').update(what==='photo'?{jersey_photo_url:null}:{id_photo_url:null,passport_photo_url:null}).eq('id',id);
+  else if(kind==='admin')q=sb.from('teams').update(what==='photo'?{admin_photo_url:null}:{admin_doc_url:null}).eq('id',CUR.id);
+  else q=sb.from('teams').update(what==='photo'?{coach_photo_url:null}:{coach_id_url:null,coach_passport_url:null}).eq('id',CUR.id);
+  const {error}=await q;if(error)return toast('تعذر الحذف: '+error.message);refresh('🗑️ حُذفت '+lbl)}
 async function replacePhoto(id,inp){const f=inp.files[0];if(!f)return;try{const url=await upPublic(f,'player-'+id,720);const {error}=await sb.from('players').update({jersey_photo_url:url}).eq('id',id);if(error)throw error;refresh('📷 استُبدلت الصورة')}catch(e){toast('تعذر رفع الصورة: '+e.message)}}
 async function replaceStaffPhoto(kind,inp){const f=inp.files[0];if(!f)return;try{const url=await upPublic(f,kind,720);const {error}=await sb.from('teams').update({[kind==='coach'?'coach_photo_url':'admin_photo_url']:url}).eq('id',CUR.id);if(error)throw error;refresh('📷 استُبدلت الصورة')}catch(e){toast('تعذر رفع الصورة: '+e.message)}}
 
