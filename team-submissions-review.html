@@ -85,6 +85,12 @@ details.card>summary::-webkit-details-marker{display:none}
 .lb .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.16);color:#fff;border:0;width:44px;height:64px;border-radius:12px;font-size:26px;cursor:pointer}
 .lb .nav.prev{right:8px}.lb .nav.next{left:8px}
 .codebox{margin-top:10px}
+.opt{display:block;width:100%;text-align:right;border:2px solid var(--line);background:#fff;border-radius:14px;padding:13px 14px;margin:8px 0;cursor:pointer}
+.opt b{display:block;font-size:15px;margin-bottom:3px}.opt span{font-size:12.5px;color:var(--muted);line-height:1.7}
+.opt:hover{border-color:var(--blue)}.opt.danger:hover{border-color:var(--bad)}
+.dangerbox{background:#fff1f0;border:2px solid #e8b4b0;border-radius:12px;padding:12px;color:#7d1d16;font-size:13.5px;line-height:1.8;margin:10px 0}
+.orow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #edf2f7}
+.orow img{width:48px;height:60px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#f1f5f9}
 @media(max-width:700px){.staff{grid-template-columns:1fr}.players{grid-template-columns:1fr}.wrap{padding:12px}.top h1{font-size:17px}.teams{grid-template-columns:1fr 1fr}.tcard{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}.thumb{width:64px;height:80px}}
 @media(max-width:380px){.teams{grid-template-columns:1fr}}
 </style>
@@ -111,6 +117,7 @@ details.card>summary::-webkit-details-marker{display:none}
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="lb" id="dm" onclick="if(event.target===this)closeDm()" style="z-index:55"><div class="card" id="dmBox" style="max-width:520px;width:100%;max-height:90vh;overflow:auto;margin:0"></div></div>
 
 <script>
 const sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
@@ -164,7 +171,9 @@ function showList(){
     <div class="teams" id="teamsGrid">${shown.map(tcard).join('')||'<div class="empty-state">لا توجد فرق في هذا التصنيف</div>'}</div>
     <details class="card" style="margin-top:14px"><summary>🔑 روابط ورموز الدخول لكل الفرق</summary>
       <p class="muted" style="margin:8px 0">يُصدر رمزًا جديدًا لكل فريق (الرموز القديمة تتوقف)، مع زر واتساب ونسخ لكل فريق.</p>
-      <button class="btn blue" onclick="issueAll()">إصدار رموز كل الفرق</button><div id="allCodes"></div></details>`;
+      <button class="btn blue" onclick="issueAll()">إصدار رموز كل الفرق</button><div id="allCodes"></div></details>
+    <details class="card" ontoggle="if(this.open&&!this._l){this._l=1;loadOrphans()}"><summary>🧹 الملفات غير المستخدمة (صور الأمثلة والمحذوفة)</summary>
+      <p class="muted" style="margin:8px 0">صور وهويات في التخزين لم تعد مربوطة بأي لاعب أو إداري أو مدرب، مثل صور التجارب أو ما أُزيل من المنصة. راجِعها واحذف ما لا تحتاجه نهائيًا.</p><div id="orphBox"></div></details>`;
 }
 function showListKeep(){const g=$('teamsGrid');if(!g)return;const shown=TEAMS.filter(t=>(FILTER==='all'||teamState(t)===FILTER)&&(!Q||(t.name_ar||t.name||'').includes(Q)));g.innerHTML=shown.map(tcard).join('')||'<div class="empty-state">لا نتائج</div>'}
 function setF(f){FILTER=f;showList()}
@@ -302,15 +311,55 @@ function resizeBlob(file,max){return new Promise((res,rej)=>{const img=new Image
 async function upPublic(file,label,max){const blob=await resizeBlob(file,max),path=`team-${CUR.id}/${label}-${Date.now()}.jpg`;const {error}=await sb.storage.from('team-public').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;return sb.storage.from('team-public').getPublicUrl(path).data.publicUrl}
 async function upDoc(file,label){const blob=await resizeBlob(file,1600),path=`team-${CUR.id}/${label}-${Date.now()}.jpg`;const {error}=await sb.storage.from('team-docs').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;return path}
 async function replaceDoc(id,inp){const f=inp.files[0];if(!f)return;try{const path=await upDoc(f,'p-admin-doc-'+id);const {error}=await sb.from('players').update({id_photo_url:path}).eq('id',id);if(error)throw error;refresh('🪪 استُبدلت الهوية')}catch(e){toast('تعذر رفع الهوية: '+e.message)}}
-/* حذف الصورة أو الهوية: يُزال ربطها بالسجل (تختفي من المنصة)، ويبقى الملف في التخزين */
-async function clearImg(kind,id,what){
-  const lbl=what==='photo'?'الصورة الفوتوغرافية':'صورة الهوية أو الجواز';
-  if(!confirm('حذف '+lbl+'؟ تختفي من المنصة، ويمكنك رفع غيرها بعد ذلك.'))return;
+/* حذف الصورة أو الهوية: خياران واضحان قبل التنفيذ */
+function closeDm(){$('dm').classList.remove('on')}
+const pathOf=(url,bucket)=>{if(!url)return null;if(!/^https?:/.test(url))return url;const m=url.split('/object/public/'+bucket+'/')[1];return m?decodeURIComponent(m.split('?')[0]):null};
+function clearImg(kind,id,what){
+  const isDoc=what==='doc',lbl=isDoc?'صورة الهوية أو الجواز':'الصورة الفوتوغرافية';
+  let who='',url='',raw=null;
+  if(kind==='player'){const p=PLAYERS.find(x=>x.id===id);who='#'+(p.number??'')+' '+(p.full_name_ar||p.name||'');raw=isDoc?(p.id_photo_url||p.passport_photo_url):p.jersey_photo_url}
+  else{who=kind==='admin'?'إداري الفريق: '+(CUR.submitted_by_name||''):'المدرب: '+(CUR.coach_name||'');raw=kind==='admin'?(isDoc?CUR.admin_doc_url:CUR.admin_photo_url):(isDoc?(CUR.coach_id_url||CUR.coach_passport_url):CUR.coach_photo_url)}
+  url=isDoc?docUrl(raw):raw;const bucket=isDoc?'team-docs':'team-public',path=pathOf(raw,bucket);
+  window._del={kind,id,what,lbl,who,bucket,path};
+  $('dmBox').innerHTML=`<h2>🗑️ حذف ${lbl}</h2><p class="muted" style="margin-bottom:8px">${esc(who)} — ${esc(CUR.name_ar||CUR.name)}</p>
+   ${url?`<img src="${esc(url)}" style="max-width:100%;max-height:230px;border-radius:10px;border:1px solid var(--line);display:block;margin:0 auto 6px">`:''}
+   <p style="font-weight:800;margin-top:6px">اختر ماذا تريد:</p>
+   <button class="opt" onclick="doDel(false)"><b>🙈 إزالة من المنصة فقط</b><span>تختفي الصورة من المنصة ومن هذه الصفحة، <b style="display:inline">ويبقى الملف في التخزين</b>. يمكن حذفه لاحقًا من «🧹 الملفات غير المستخدمة».</span></button>
+   <button class="opt danger" onclick="delStep2()"><b style="color:var(--bad)">🗑️ حذف نهائي</b><span>تختفي من المنصة، <b style="display:inline">ويُحذف الملف من التخزين ولا يمكن استرجاعه</b>.</span></button>
+   <button class="btn ghost" style="margin-top:6px" onclick="closeDm()">إلغاء</button>`;
+  $('dm').classList.add('on')}
+function delStep2(){const d=window._del;
+  $('dmBox').innerHTML=`<h2 style="color:var(--bad)">⚠️ تأكيد الحذف النهائي</h2>
+   <div class="dangerbox">سيُحذف <b>${d.lbl}</b> لـ<b>${esc(d.who)}</b> من المنصة <b>ومن التخزين نهائيًا</b>.<br>لا يمكن التراجع ولا الاسترجاع بعد التنفيذ.${d.path?`<br><span style="font-size:11.5px;direction:ltr;display:block;text-align:left;opacity:.75">${esc(d.bucket)}/${esc(d.path)}</span>`:'<br>(الملف خارجي؛ سيُزال من المنصة فقط)'}</div>
+   <div class="actions"><button class="btn" style="background:var(--bad);color:#fff" onclick="doDel(true)">نعم، احذف نهائيًا</button><button class="btn ghost" onclick="clearImg(window._del.kind,window._del.id,window._del.what)">→ رجوع</button><button class="btn ghost" onclick="closeDm()">إلغاء</button></div>`}
+async function doDel(hard){const {kind,id,what,lbl,bucket,path}=window._del;const isDoc=what==='doc';closeDm();toast('⏳ جاري التنفيذ...');
   let q;
-  if(kind==='player')q=sb.from('players').update(what==='photo'?{jersey_photo_url:null}:{id_photo_url:null,passport_photo_url:null}).eq('id',id);
-  else if(kind==='admin')q=sb.from('teams').update(what==='photo'?{admin_photo_url:null}:{admin_doc_url:null}).eq('id',CUR.id);
-  else q=sb.from('teams').update(what==='photo'?{coach_photo_url:null}:{coach_id_url:null,coach_passport_url:null}).eq('id',CUR.id);
-  const {error}=await q;if(error)return toast('تعذر الحذف: '+error.message);refresh('🗑️ حُذفت '+lbl)}
+  if(kind==='player')q=sb.from('players').update(isDoc?{id_photo_url:null,passport_photo_url:null}:{jersey_photo_url:null}).eq('id',id);
+  else if(kind==='admin')q=sb.from('teams').update(isDoc?{admin_doc_url:null}:{admin_photo_url:null}).eq('id',CUR.id);
+  else q=sb.from('teams').update(isDoc?{coach_id_url:null,coach_passport_url:null}:{coach_photo_url:null}).eq('id',CUR.id);
+  const {error}=await q;if(error)return toast('تعذر: '+error.message);
+  if(hard&&path){const r=await sb.storage.from(bucket).remove([path]);if(r.error||!(r.data||[]).length){await refresh();return toast('أُزيلت من المنصة، وتعذر حذف الملف من التخزين'+(r.error?': '+r.error.message:''))}}
+  refresh(hard?'🗑️ حُذفت '+lbl+' نهائيًا':'🙈 أُزيلت '+lbl+' من المنصة (الملف باقٍ)')}
+
+/* 🧹 الملفات غير المستخدمة */
+let ORPH=[];
+async function loadOrphans(){const box=$('orphBox');box.innerHTML='⏳ جاري البحث...';const {data,error}=await sb.rpc('admin_orphan_team_files');if(error){box.innerHTML='<p style="color:var(--bad)">تعذر: '+esc(error.message)+'</p>';return}
+  ORPH=data||[];if(!ORPH.length){box.innerHTML='<p class="muted">✅ لا توجد ملفات غير مستخدمة.</p>';return}
+  const docs=ORPH.filter(o=>o.bucket_id==='team-docs').map(o=>o.name);await sign(docs);
+  const url=o=>o.bucket_id==='team-docs'?SIGNED[o.name]||'':sb.storage.from('team-public').getPublicUrl(o.name).data.publicUrl;
+  const total=ORPH.reduce((a,o)=>a+(+o.size_bytes||0),0);
+  box.innerHTML=`<p class="muted" style="margin:6px 0">${ORPH.length} ملف غير مربوط بأي لاعب أو إداري أو مدرب (${(total/1048576).toFixed(1)} م.ب). راجِع الصور ثم حدّد ما تريد حذفه.</p>
+   <label style="display:flex;gap:8px;align-items:center;font-weight:700;margin:6px 0"><input type="checkbox" onchange="document.querySelectorAll('.ochk').forEach(c=>c.checked=this.checked);orphCount()"> تحديد الكل</label>
+   ${ORPH.map((o,i)=>`<label class="orow"><input type="checkbox" class="ochk" data-i="${i}" onchange="orphCount()"><img src="${esc(url(o))}" alt=""><div style="flex:1;min-width:0"><b>${esc(o.team_name||'فريق غير موجود')}</b> <span class="pill">${o.bucket_id==='team-docs'?'🪪 هوية (خاصة)':'📷 صورة'}</span><div class="muted" style="direction:ltr;text-align:left;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.name.split('/').pop())}</div><div class="muted">${new Date(o.created_at).toLocaleDateString('ar-AE')}</div></div></label>`).join('')}
+   <button class="btn" id="orphDel" style="background:var(--bad);color:#fff;margin-top:10px" disabled onclick="orphConfirm()">🗑️ حذف المحدد نهائيًا (0)</button>`}
+function orphSel(){return [...document.querySelectorAll('.ochk:checked')].map(c=>ORPH[+c.dataset.i])}
+function orphCount(){const n=orphSel().length,b=$('orphDel');if(b){b.disabled=!n;b.textContent=`🗑️ حذف المحدد نهائيًا (${n})`}}
+function orphConfirm(){const sel=orphSel();if(!sel.length)return;const teams=[...new Set(sel.map(o=>o.team_name||'فريق غير موجود'))];
+  $('dmBox').innerHTML=`<h2 style="color:var(--bad)">⚠️ تأكيد الحذف النهائي</h2><div class="dangerbox">سيُحذف <b>${sel.length} ملف</b> من التخزين نهائيًا (${sel.filter(o=>o.bucket_id==='team-docs').length} هوية، ${sel.filter(o=>o.bucket_id!=='team-docs').length} صورة).<br>الفرق: ${teams.map(esc).join('، ')}<br>هذه الملفات غير مستخدمة في المنصة، ولا يمكن استرجاعها بعد الحذف.</div>
+   <div class="actions"><button class="btn" style="background:var(--bad);color:#fff" onclick="orphDelete()">نعم، احذف ${sel.length} ملف</button><button class="btn ghost" onclick="closeDm()">إلغاء</button></div>`;$('dm').classList.add('on')}
+async function orphDelete(){const sel=orphSel();closeDm();toast('⏳ جاري الحذف...');let ok=0,bad=0;
+  for(const b of ['team-docs','team-public']){const paths=sel.filter(o=>o.bucket_id===b).map(o=>o.name);for(let i=0;i<paths.length;i+=50){const r=await sb.storage.from(b).remove(paths.slice(i,i+50));if(r.error)bad+=Math.min(50,paths.length-i);else ok+=(r.data||[]).length}}
+  toast(`🗑️ حُذف ${ok} ملف`+(bad?` — تعذر ${bad}`:''));loadOrphans()}
 async function replacePhoto(id,inp){const f=inp.files[0];if(!f)return;try{const url=await upPublic(f,'player-'+id,720);const {error}=await sb.from('players').update({jersey_photo_url:url}).eq('id',id);if(error)throw error;refresh('📷 استُبدلت الصورة')}catch(e){toast('تعذر رفع الصورة: '+e.message)}}
 async function replaceStaffPhoto(kind,inp){const f=inp.files[0];if(!f)return;try{const url=await upPublic(f,kind,720);const {error}=await sb.from('teams').update({[kind==='coach'?'coach_photo_url':'admin_photo_url']:url}).eq('id',CUR.id);if(error)throw error;refresh('📷 استُبدلت الصورة')}catch(e){toast('تعذر رفع الصورة: '+e.message)}}
 
