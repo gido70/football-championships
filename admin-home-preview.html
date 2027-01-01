@@ -134,11 +134,13 @@ main{
 @media(prefers-color-scheme:dark){.kpi{background:linear-gradient(145deg,var(--surface-2),var(--surface) 65%)}}
 
 /* ================== اختصارات العمل المباشر ================== */
-.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:23px}
+.big{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:23px}
+.big .bigbtn{flex-direction:row!important;align-items:center!important;min-height:84px!important;padding:14px 16px!important}
+.big .bigbtn small{max-width:none!important}
 .bigbtn.teams{background:linear-gradient(135deg,#0e6a7e 0,#0b5566 60%,#083f4d)}
 .bigbtn .bdg{position:absolute;top:10px;inset-inline-start:10px;background:#ffcf4a;color:#2b1d00;font-weight:800;font-size:12px;border-radius:12px;padding:2px 9px;display:none}
 .bigbtn b{font-size:20px!important}
-@media(max-width:760px){.big{grid-template-columns:1fr!important}.bigbtn{flex-direction:row!important;min-height:78px!important;align-items:center!important}}
+
 .bigbtn{
   position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;
   gap:12px;min-height:104px;padding:16px;border-radius:16px;color:#fff;
