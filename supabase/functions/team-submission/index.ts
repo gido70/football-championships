@@ -40,7 +40,7 @@ function adminClient() {
 
 async function loadTeam(db: ReturnType<typeof adminClient>, teamId: string) {
   const [{ data: team, error: teamError }, { data: players, error: playersError }] = await Promise.all([
-    db.from('teams').select('id,tournament_id,name,name_ar,submitted_by_name,admin_nationality,admin_photo_url,admin_doc_url,coach_name,coach_nationality,coach_photo_url,coach_id_url').eq('id', teamId).single(),
+    db.from('teams').select('id,tournament_id,name,name_ar,primary_color,secondary_color,submitted_by_name,admin_nationality,admin_photo_url,admin_doc_url,coach_name,coach_nationality,coach_photo_url,coach_id_url').eq('id', teamId).single(),
     db.from('players').select('*').eq('team_id', teamId).order('created_at', { ascending: true }),
   ])
   if (teamError || playersError) throw teamError || playersError
@@ -175,13 +175,15 @@ Deno.serve(async (req: Request) => {
       const { data: teamScope, error: scopeError } = await db.from('teams')
         .select('tournament_id').eq('id', active.team_id).single()
       if (scopeError || !teamScope) throw scopeError || new Error('TEAM_NOT_FOUND')
-      const allowedTeam = ['submitted_by_name','admin_nationality','admin_photo_url','admin_doc_url','coach_name','coach_nationality','coach_photo_url','coach_id_url','coach_status']
+      const allowedTeam = ['submitted_by_name','admin_nationality','admin_photo_url','admin_doc_url','coach_name','coach_nationality','coach_photo_url','coach_id_url','coach_status','primary_color','secondary_color']
       const teamUpdate: Record<string, unknown> = {}
       for (const key of allowedTeam) if (Object.hasOwn(body.team || {}, key)) teamUpdate[key] = body.team[key]
       // V0.49.0: الصور والوثائق تُقبل فقط من مخازن هذا الفريق نفسه
       for (const key of ['admin_photo_url', 'coach_photo_url']) if (Object.hasOwn(teamUpdate, key)) teamUpdate[key] = safePublic(teamUpdate[key], active.team_id)
       for (const key of ['admin_doc_url', 'coach_id_url']) if (Object.hasOwn(teamUpdate, key)) teamUpdate[key] = safeDoc(teamUpdate[key], active.team_id)
       for (const key of ['submitted_by_name', 'admin_nationality', 'coach_name', 'coach_nationality']) if (Object.hasOwn(teamUpdate, key)) teamUpdate[key] = teamUpdate[key] == null ? null : String(teamUpdate[key]).trim().slice(0, 160) || null
+      // V0.61.1: لونا الفريق من صفحة الإداري — يُقبل اللون بصيغة #RRGGBB فقط
+      for (const key of ['primary_color', 'secondary_color']) if (Object.hasOwn(teamUpdate, key)) { const v = String(teamUpdate[key] ?? ''); if (/^#[0-9A-Fa-f]{6}$/.test(v)) teamUpdate[key] = v.toUpperCase(); else delete teamUpdate[key] }
       teamUpdate.coach_status = 'pending'
       const { error: teamError } = await db.from('teams').update(teamUpdate).eq('id', active.team_id)
       if (teamError) throw teamError

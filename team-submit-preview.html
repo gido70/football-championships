@@ -86,6 +86,16 @@ body{background:#0d1117;color:#e6edf3;direction:rtl;min-height:100vh;padding:20p
 .word-panel a.dl{background:transparent;border:1.5px solid #c9a84c;color:#d4be8c}
 .word-panel button{background:#c9a84c;border:0;color:#0d1117}
 .add-main{margin-top:4px;border-style:solid!important;font-size:15px!important;padding:14px!important}
+.team-card{text-align:center;border:1.5px solid rgba(201,168,76,.55)}
+.team-name{font-size:24px;font-weight:900;color:#f6e3a6;margin:4px 0 2px}
+.team-sub{font-size:12.5px;color:#8b949e;margin-bottom:12px}
+.kit{width:86px;height:86px;margin:0 auto 10px;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:conic-gradient(var(--c1,#30363d) 0 50%,var(--c2,#21262d) 50% 100%);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.clabel{font-size:13.5px;font-weight:700;color:#b7c6dc;margin:12px 0 8px;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
+.chip{font:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;padding:6px 10px 6px 8px;border-radius:20px;border:1.5px solid #30363d;background:#0d1117;color:#e6edf3;font-size:12.5px}
+.chip i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(255,255,255,.5);display:inline-block}
+.chip.on{border-color:#3fb950;background:rgba(63,185,80,.15);font-weight:800}
+.ar-note{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:rgba(88,166,255,.08);border:1px solid rgba(88,166,255,.35);font-size:13px;color:#b7d4ff;line-height:1.7}
 .save-note{font-size:12.5px;color:#8b949e;text-align:center;margin-top:8px;line-height:1.8}
 @media(max-width:420px){body{padding:12px}.card{padding:16px}.sec-h{font-size:16px}}
 </style>
@@ -161,6 +171,11 @@ async function checkCode(){
   buildForm();
 }
 
+const PALETTE=[['أبيض','#FFFFFF'],['أسود','#111111'],['أحمر','#C62828'],['عنابي','#7B1E3A'],['برتقالي','#EF6C00'],['أصفر','#FBC02D'],['ذهبي','#C9A84C'],['أخضر','#2E7D32'],['أخضر فاتح','#7CB342'],['سماوي','#4FC3F7'],['أزرق','#1565C0'],['كحلي','#1A237E'],['بنفسجي','#6A1B9A'],['وردي','#D81B60'],['رمادي','#9E9E9E'],['فضي','#C0C0C0'],['بني','#6D4C41']];
+const TEAM_COLORS={c1:null,c2:null};
+function drawColors(){['c1','c2'].forEach(k=>{const el=document.getElementById(k+'chips');if(!el)return;el.innerHTML=PALETTE.map(([n,h])=>`<button type="button" class="chip ${TEAM_COLORS[k]===h?'on':''}" onclick="pickColor('${k}','${h}')"><i style="background:${h}"></i>${n}</button>`).join('')});
+ const kp=document.getElementById('kitPrev');if(kp){kp.style.setProperty('--c1',TEAM_COLORS.c1||'#30363d');kp.style.setProperty('--c2',TEAM_COLORS.c2||TEAM_COLORS.c1||'#21262d')}}
+function pickColor(k,h){TEAM_COLORS[k]=h;drawColors()}
 function chooseWay(w){const wp=document.getElementById('wordPanel');if(w==='word'){wp.hidden=false;wp.scrollIntoView({behavior:'smooth',block:'center'})}else{wp.hidden=true;document.getElementById('guideBox').open=false;document.getElementById('secStaff').scrollIntoView({behavior:'smooth',block:'start'})}}
 function showErr(msg){
   document.getElementById('app').innerHTML=`<div class="loader">⚠️ ${msg}</div>`;
@@ -178,16 +193,17 @@ async function buildForm(){
       <h1>📋 قائمة ${TEAM.name_ar||TEAM.name}</h1>
       <p>${TEAM&&TEAM.tournament_id==='c983ee0c-4434-470d-b0a2-6e6efe1ad650'?'13 لاعبًا كحد أقصى فوق 18 سنة + إداري ومدرب · آخر موعد 14 يناير 2027':'يمكنك التعديل أو إضافة لاعبين قبل بداية البطولة'}</p>
     </div>
-    <div class="steps"><span>١ جهّز ملفاتك</span><span>٢ الإداري والمدرب</span><span>٣ اللاعبون</span><span>٤ الصور</span><span>٥ احفظ</span></div>
+    <div class="steps"><span>١ الفريق</span><span>٢ الإداري والمدرب</span><span>٣ اللاعبون</span><span>٤ الصور</span><span>٥ احفظ</span></div>
 
     <details class="card guide" id="guideBox" open>
-      <summary>١ · قبل أن تبدأ: جهّز ملف فريقك</summary>
+      <summary>📁 قبل أن تبدأ: جهّز ملف فريقك</summary>
       <div class="g-list">
-        <div class="g-item"><span class="ic">📁</span><div>أنشئ <b>مجلدًا واحدًا للفريق</b> في جوالك (تطبيق «الملفات») أو في الكمبيوتر، وضع فيه صور <b>15 شخصًا</b>: الإداري، والمدرب، و13 لاعبًا.</div></div>
-        <div class="g-item"><span class="ic">🪪</span><div>لكل شخص <b>صورتان</b>: صورة شخصية حديثة، وصورة <b>الهوية الإماراتية أو الجواز</b> (للضيوف من خارج الدولة: الجواز).</div></div>
-        <div class="g-item"><span class="ic">🔢</span><div><b>سمِّ صور اللاعبين برقم القميص</b> فتُربط بأصحابها تلقائيًا:
-          <div class="g-folder">الصورة الشخصية: <code>10.jpg</code><br>الهوية أو الجواز: <code>10-هوية.jpg</code> أو <code>10-جواز.jpg</code></div></div></div>
+        <div class="g-item"><span class="ic">📁</span><div>أنشئ <b>مجلدًا واحدًا للفريق</b> في جوالك (تطبيق «الملفات») أو في الكمبيوتر، وضع فيه صور <b>15 شخصًا</b>: إداري الفريق، والمدرب، و13 لاعبًا.</div></div>
+        <div class="g-item"><span class="ic">🪪</span><div>لكل شخص: <b>صورة فوتوغرافية حديثة</b>، و<b>صورة الهوية الإماراتية أو الجواز</b> (للضيوف من خارج الدولة: الجواز).</div></div>
+        <div class="g-item"><span class="ic">🔢</span><div><b>اختياري للسرعة:</b> سمِّ صور اللاعبين برقم القميص فتُربط بأصحابها تلقائيًا:
+          <div class="g-folder">الصورة الفوتوغرافية: <code>10.jpg</code><br>الهوية أو الجواز: <code>10-هوية.jpg</code> أو <code>10-جواز.jpg</code></div></div></div>
         <div class="g-item"><span class="ic">📝</span><div>اكتب عندك لكل لاعب: <b>الاسم الكامل، ورقم القميص، والجنسية، والمركز</b>.</div></div>
+        <div class="g-item"><span class="ic">🔤</span><div><b>الأسماء بالعربي</b> (الإداري والمدرب واللاعبون). الأرقام تُكتب كما تشاء.</div></div>
         <div class="g-item"><span class="ic">🔒</span><div>صور الهوية والجواز <b>خاصة باللجنة</b> ولا تظهر للجمهور أبدًا، ولا يظهر شيء قبل اعتماد اللجنة.</div></div>
       </div>
     </details>
@@ -195,8 +211,8 @@ async function buildForm(){
     <div class="card">
       <h2>كيف تريد أن تُدخل القائمة؟</h2>
       <div class="ways">
-        <button type="button" class="way rec" onclick="chooseWay('phone')"><span class="ic">📱</span><b>من الجوال مباشرة</b><small>تكتب هنا وترفع الصور</small><span class="tag">الأسهل · ننصح به</span></button>
-        <button type="button" class="way word" onclick="chooseWay('word')"><span class="ic">💻</span><b>نموذج Word</b><small>للكمبيوتر، ثم ترفعه هنا</small></button>
+        <button type="button" class="way rec" onclick="chooseWay('phone')"><span class="ic">📱💻</span><b>مباشرة من هذه الصفحة</b><small>من الجوال أو الكمبيوتر: تكتب هنا وترفع الصور</small><span class="tag">الأسهل · ننصح به</span></button>
+        <button type="button" class="way word" onclick="chooseWay('word')"><span class="ic">📝</span><b>نموذج Word</b><small>تعبّئه على الكمبيوتر، ثم ترفعه هنا</small></button>
       </div>
       <div class="word-panel" id="wordPanel" hidden>
         <b>طريقة Word خطوة بخطوة:</b>
@@ -207,12 +223,21 @@ async function buildForm(){
       </div>
     </div>
 
-    <div class="sec-h" id="secStaff"><i>٢</i><div>الإداري والمدرب<small>الاسم والجنسية وصورتان لكل منهما</small></div></div>
+    <div class="sec-h" id="secTeam"><i>١</i><div>الفريق<small>اختر اللون الرئيسي واللون الفرعي لقميص الفريق</small></div></div>
+    <div class="card team-card">
+      <div class="kit" id="kitPrev"></div>
+      <div class="team-name">${TEAM.name_ar||TEAM.name}</div>
+      <div class="team-sub">اسم الفريق كما سجّلته اللجنة</div>
+      <div class="clabel">اللون الرئيسي</div><div class="chips" id="c1chips"></div>
+      <div class="clabel">اللون الفرعي</div><div class="chips" id="c2chips"></div>
+    </div>
+
+    <div class="sec-h" id="secStaff"><i>٢</i><div>إداري الفريق والمدرب<small>الاسم بالعربي، والجنسية، والصورة الفوتوغرافية، وصورة الهوية أو الجواز</small></div></div>
 
     <div class="card">
-      <h2>🧑‍💼 بيانات الإداري</h2>
+      <h2>🧑‍💼 إداري الفريق</h2>
       <div class="row2">
-        <div class="field"><label>اسم الإداري</label><input type="text" id="adminName" value="${esc(TEAM.submitted_by_name)}" placeholder="مثال: محمد أحمد"></div>
+        <div class="field"><label>اسم إداري الفريق (بالعربي)</label><input type="text" id="adminName" value="${esc(TEAM.submitted_by_name)}" placeholder="مثال: محمد أحمد الكعبي"></div>
         <div class="field"><label>الجنسية</label><input type="text" id="adminNat" value="${esc(TEAM.admin_nationality)}"></div>
       </div>
       <div class="row2">
@@ -222,9 +247,9 @@ async function buildForm(){
     </div>
 
     <div class="card">
-      <h2>🧑‍🏫 بيانات المدرب</h2>
+      <h2>🧑‍🏫 المدرب</h2>
       <div class="row2">
-        <div class="field"><label>اسم المدرب</label><input type="text" id="coachName" value="${esc(TEAM.coach_name)}"></div>
+        <div class="field"><label>اسم المدرب (بالعربي)</label><input type="text" id="coachName" value="${esc(TEAM.coach_name)}"></div>
         <div class="field"><label>الجنسية</label><input type="text" id="coachNat" value="${esc(TEAM.coach_nationality)}"></div>
       </div>
       <div class="row2">
@@ -233,7 +258,7 @@ async function buildForm(){
       </div>
     </div>
 
-    <div class="sec-h" id="secPlayers"><i>٣</i><div>اللاعبون<small>حتى 13 لاعبًا · الاسم الكامل والرقم والجنسية والمركز</small></div></div>
+    <div class="sec-h" id="secPlayers"><i>٣</i><div>اللاعبون<small>حتى 13 لاعبًا · الاسم الكامل بالعربي، والرقم، والجنسية، والمركز</small></div></div>
     <div id="playersWrap"></div>
     <button type="button" class="add-player-btn add-main" onclick="addPlayer()">➕ إضافة لاعب</button>
     <div id="excludedWrap"></div>
@@ -267,6 +292,7 @@ async function buildForm(){
     <div class="save-note">بعد الحفظ تصل القائمة للجنة لمراجعتها، ولا يظهر شيء للجمهور قبل اعتمادها.</div>
     <div id="msg"></div>
   `;
+  TEAM_COLORS.c1=(TEAM.primary_color||'').toUpperCase()||null;TEAM_COLORS.c2=(TEAM.secondary_color||'').toUpperCase()||null;drawColors();
   playerCount=0;
   const activeP=EXISTING_PLAYERS.filter(p=>p.is_active!==false),outP=EXISTING_PLAYERS.filter(p=>p.is_active===false);
   drawExcluded(outP);
@@ -368,7 +394,7 @@ function addPlayer(isFirst,existing){
     ${removeBtn}
     <label class="gk-check"><input type="checkbox" id="p${n}_gk" ${gkChecked?'checked':''}> 🧤 حارس مرمى</label>
     <div class="row2">
-      <div class="field"><label>الاسم الكامل</label><input type="text" id="p${n}_name" value="${esc(existing?.name)}"></div>
+      <div class="field"><label>الاسم الكامل (بالعربي)</label><input type="text" id="p${n}_name" value="${esc(existing?.name)}"></div>
       <div class="field"><label>الرقم</label><input type="text" id="p${n}_num" value="${esc(existing?.number)}"></div>
     </div>
     <div class="row2">
@@ -645,7 +671,12 @@ async function submitAll(){
   const btn=document.getElementById('submitBtn');
   const msg=document.getElementById('msg');
   const adminName=document.getElementById('adminName').value.trim();
-  if(!adminName){msg.innerHTML='<div class="msg err">⚠️ يرجى كتابة اسم الإداري أولاً</div>';return;}
+  if(!adminName){msg.innerHTML='<div class="msg err">⚠️ يرجى كتابة اسم إداري الفريق أولاً</div>';return;}
+  // V0.61.1: الأسماء بالعربي فقط
+  const latin=[];const chk=(v,who)=>{if(/[A-Za-z]/.test(v||''))latin.push(who)};
+  chk(adminName,'إداري الفريق');chk(document.getElementById('coachName').value,'المدرب');
+  document.querySelectorAll('.player-card').forEach(c=>{const n=c.id.split('_')[1];const v=document.getElementById('p'+n+'_name')?.value||'';chk(v,v.trim()||('لاعب '+n))});
+  if(latin.length){msg.innerHTML='<div class="msg err">⚠️ اكتب الأسماء بالعربي: '+latin.join('، ')+'</div>';return;}
 
   const playerCards=[...document.querySelectorAll('.player-card')];
   if(!playerCards.length){msg.innerHTML='<div class="msg err">⚠️ أضف لاعبًا واحدًا على الأقل</div>';return;}
@@ -666,6 +697,8 @@ async function submitAll(){
     coach_nationality:document.getElementById('coachNat').value.trim()||null,
     coach_status:'pending'
   };
+  if(TEAM_COLORS.c1)teamUpdate.primary_color=TEAM_COLORS.c1;
+  if(TEAM_COLORS.c2)teamUpdate.secondary_color=TEAM_COLORS.c2;
   if(files['adminDoc']){
     const p=await uploadFile('adminDoc','team-docs',prefix);
     if(p)teamUpdate.admin_doc_url=p;
