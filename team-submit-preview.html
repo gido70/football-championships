@@ -108,6 +108,8 @@ body:not(.mode-single):not(.mode-bulk) .pp-status::after{content:"📷 اختر 
 body.mode-bulk .pp-status{display:flex;gap:12px;flex-wrap:wrap}
 .pp-status span.ok{color:#237a47;font-weight:700}.pp-status span.no{color:#b3261e}
 .way.sel{outline:3px solid #1f6fb2;outline-offset:2px}
+.num-hint{display:block;margin-top:4px;font-size:11.5px;color:#8a5a00}
+body:not(.mode-bulk) .num-hint{display:none}
 .save-note{font-size:12.5px;color:#8b949e;text-align:center;margin-top:8px;line-height:1.8}
 @media(max-width:420px){body{padding:12px}.card{padding:16px}.sec-h{font-size:16px}}
 </style>
@@ -171,6 +173,7 @@ body.v37a .add-player-btn{background:rgba(255,255,255,.92)!important}
 body.v37a .card{box-shadow:0 10px 26px rgba(0,0,0,.22)!important}
 body.v37a #bulkBox{background:#f2fbf5!important}
 
+html body.v37a select.num-dup{border-color:#d93025!important;border-width:2px!important;background:#fff1f0!important}
 </style>
 </head>
 <body class="v37a">
@@ -387,6 +390,11 @@ async function buildForm(){
 
 const clearedFields=new Set();
 
+/* V0.61.7 — رقم القميص من قائمة 1–100 */
+function numOpts(v){v=(v==null?'':String(v)).trim();let o='<option value="">— اختر —</option>';for(let i=1;i<=100;i++)o+=`<option value="${i}"${String(i)===v?' selected':''}>${i}</option>`;if(v&&!/^([1-9]\d?|100)$/.test(v))o+=`<option value="${esc(v)}" selected>${esc(v)}</option>`;return o}
+function setNum(el,v){if(!el)return;v=(v==null?'':String(v)).trim().replace(/^0+(?=\d)/,'');if(v&&el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o)}el.value=v;checkDupNums()}
+function dupNums(){const seen={},d=new Set();document.querySelectorAll('.player-card').forEach(c=>{const k=c.id.replace('player_','');const v=(document.getElementById('p'+k+'_num')?.value||'').trim();if(!v)return;if(seen[v])d.add(v);seen[v]=1});return d}
+function checkDupNums(){const d=dupNums();document.querySelectorAll('.player-card').forEach(c=>{const k=c.id.replace('player_','');const el=document.getElementById('p'+k+'_num');if(el){const on=d.has((el.value||'').trim());el.classList.toggle('num-dup',on);if(on){el.style.setProperty('border-color','#d93025','important');el.style.setProperty('background','#fff1f0','important')}else{el.style.removeProperty('border-color');el.style.removeProperty('background')}}})}
 function uploadBox(key,previewUrl,uploadedFlag){
   const inner=previewUrl
     ? `<img src="${previewUrl}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;display:block;margin:0 auto 6px">📎 استبدال الصورة`
@@ -477,7 +485,7 @@ function addPlayer(isFirst,existing){
     <label class="gk-check"><input type="checkbox" id="p${n}_gk" ${gkChecked?'checked':''}> 🧤 حارس مرمى</label>
     <div class="row2">
       <div class="field"><label>الاسم الكامل (بالعربي)</label><input type="text" id="p${n}_name" value="${esc(existing?.name)}"></div>
-      <div class="field"><label>الرقم</label><input type="text" id="p${n}_num" value="${esc(existing?.number)}"></div>
+      <div class="field"><label>رقم القميص</label><select id="p${n}_num" onchange="checkDupNums()">${numOpts(existing?.number)}</select><small class="num-hint">يجب أن يطابق رقم صورته في الملف</small></div>
     </div>
     <div class="row2">
       <div class="field"><label>الجنسية</label><input type="text" id="p${n}_nat" value="${esc(existing?.nationality)}"></div>
@@ -581,7 +589,7 @@ async function importBulkPhotos(input){
       const cards=[...document.querySelectorAll('.player-card')];
       const blank=cards.find(c=>{const k=c.id.replace('player_','');return !(document.getElementById('p'+k+'_num')?.value||'').trim()&&!(document.getElementById('p'+k+'_name')?.value||'').trim()&&!c.getAttribute('data-id')});
       if(blank){n=blank.id.replace('player_','');const g=document.getElementById('p'+n+'_gk');if(g)g.checked=false}else if(cards.length<13){addPlayer(false);n=String(playerCount)}
-      if(n){const ni=document.getElementById('p'+n+'_num');if(ni)ni.value=mm[1];numToCard[mm[1]]=n;created++}
+      if(n){const ni=document.getElementById('p'+n+'_num');setNum(ni,mm[1]);numToCard[mm[1]]=n;created++}
     }
     if(!n){unmatched.push(f.name);continue;}
     try{
@@ -688,7 +696,7 @@ function importExcel(input){
         addPlayer(false);
         const n=playerCount;
         document.getElementById('p'+n+'_name').value=name;
-        if(colNum)document.getElementById('p'+n+'_num').value=(r[colNum]||'').toString().trim();
+        if(colNum)setNum(document.getElementById('p'+n+'_num'),(r[colNum]||'').toString().trim());
         if(colNat)document.getElementById('p'+n+'_nat').value=(r[colNat]||'').toString().trim();
         if(colGK){
           const v=(r[colGK]||'').toString().trim().toLowerCase();
@@ -737,7 +745,7 @@ async function readWordRoster(file){
     if(name||num||pub||priv)out.players.push({name,num:/^\d{1,2}$/.test(num)?num:'',nat:f[`P${k}_NATION`]?.text||'',pos,gk,pub,priv})}
   return out}
 async function wSetFile(key,file){if(!file||!document.getElementById(key+'_box'))return false;try{await onFile(key,{files:[file]})}catch(e){console.error(e);return false}return true}
-function wSetVal(id,v,force){const el=document.getElementById(id);if(el&&v&&(force||!el.value.trim()))el.value=v}
+function wSetVal(id,v,force){const el=document.getElementById(id);if(el&&v&&(force||!el.value.trim())){if(/_num$/.test(id))setNum(el,v);else el.value=v}}
 function wFindCard(p){const cards=[...document.querySelectorAll('.player-card')];
   for(const c of cards){const n=c.id.replace('player_','');if(p.num&&(document.getElementById('p'+n+'_num')?.value||'').trim()===p.num)return n}
   for(const c of cards){const n=c.id.replace('player_','');if(p.name&&wNorm(document.getElementById('p'+n+'_name')?.value)===wNorm(p.name))return n}
@@ -779,6 +787,7 @@ async function submitAll(){
   const adminName=document.getElementById('adminName').value.trim();
   if(!adminName){msg.innerHTML='<div class="msg err">⚠️ يرجى كتابة اسم إداري الفريق أولاً</div>';return;}
   // V0.61.1: الأسماء بالعربي فقط
+  {const d=dupNums();if(d.size){msg.innerHTML='<div class="msg err">⚠️ رقم القميص مكرر: '+[...d].join('، ')+' — لكل لاعب رقم مختلف.</div>';return;}}
   if(!document.getElementById('confirmMatch')?.checked){msg.innerHTML='<div class="msg err">⚠️ راجع أن كل اسم يطابق صورته وهويته أو جوازه، ثم ضع علامة ✓ في خانة المراجعة فوق زر الحفظ.</div>';return;}
   const latin=[];const chk=(v,who)=>{if(/[A-Za-z]/.test(v||''))latin.push(who)};
   chk(adminName,'إداري الفريق');chk(document.getElementById('coachName').value,'المدرب');
