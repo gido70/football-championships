@@ -108,7 +108,7 @@ body.v37a .field input[type=text],body.v37a .field select{background:var(--v-sol
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style id="v061-light">
 /* V0.61.3: مظهر فاتح وواضح للإداريين، بخط Alexandria */
-body.v37a{--v-bg:#eaf2fb;--v-surface:#ffffff;--v-solid:#ffffff;--v-ink:#13324d;--v-muted:#5b7490;--v-line:#c9d9ea;--v-accent:#1f6fb2;--v-ui:'Alexandria','IBM Plex Sans Arabic',Tahoma,sans-serif;background:linear-gradient(180deg,#dcebf8 0,#eef5fc 240px,#f7fafd 100%)!important;color:#13324d!important}
+body.v37a{--v-bg:#eaf2fb;--v-surface:#ffffff;--v-solid:#ffffff;--v-ink:#13324d;--v-muted:#5b7490;--v-line:#c9d9ea;--v-accent:#1f6fb2;--v-ui:'Alexandria','IBM Plex Sans Arabic',Tahoma,sans-serif;background:radial-gradient(ellipse at 50% -10%,#3a78a8 0,#1f5a85 35%,#174a72 70%,#123c5e 100%) fixed!important;color:#13324d!important}
 body.v37a .hd h1{color:#1a4d78!important;font-size:24px!important;font-weight:800}
 body.v37a .hd p{color:#4d6a86!important;font-size:13.5px!important;line-height:1.7}
 body.v37a .card{background:#fff!important;border:1px solid #d4e2f1!important;box-shadow:0 6px 18px rgba(19,50,77,.07)}
@@ -149,6 +149,16 @@ body.v37a .loader{color:#5b7490!important}
 html body.v37a :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),select,textarea){background:#fff!important;border:1.5px solid #b9cde3!important;color:#13324d!important;font-size:16px!important}
 html body.v37a select,html body.v37a select option{background-color:#fff!important;color:#13324d!important}
 html body.v37a #codeInput{font-size:26px!important;letter-spacing:10px}
+/* V0.61.4: خلفية زرقاء مثل هوية الفيديوهات، وبطاقات بيضاء للكتابة */
+body.v37a .hd h1{color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.25)}body.v37a .hd p{color:#dce8f3!important}
+body.v37a .steps span{background:rgba(255,255,255,.12)!important;border-color:rgba(246,227,166,.55)!important;color:#f6e3a6!important}
+body.v37a .sec-h{color:#fff!important}body.v37a .sec-h small{color:#cfe0ef!important}
+body.v37a .sec-h i{background:#e4ba63!important;color:#13324d!important}
+body.v37a .save-note{color:#dce8f3!important}
+body.v37a .add-player-btn{background:rgba(255,255,255,.92)!important}
+body.v37a .card{box-shadow:0 10px 26px rgba(0,0,0,.22)!important}
+body.v37a #bulkBox{background:#f2fbf5!important}
+
 </style>
 </head>
 <body class="v37a">
@@ -238,22 +248,22 @@ async function buildForm(){
       <h1>📋 قائمة ${TEAM.name_ar||TEAM.name}</h1>
       <p>${TEAM&&TEAM.tournament_id==='c983ee0c-4434-470d-b0a2-6e6efe1ad650'?'13 لاعبًا كحد أقصى فوق 18 سنة + إداري ومدرب · آخر موعد 14 يناير 2027':'يمكنك التعديل أو إضافة لاعبين قبل بداية البطولة'}</p>
     </div>
-    <div class="steps"><span>١ الفريق</span><span>٢ الإداري والمدرب</span><span>٣ اللاعبون</span><span>٤ الصور</span><span>٥ احفظ</span></div>
+    <div class="steps"><span>١ الفريق</span><span>٢ الإداري والمدرب</span><span>٣ صور اللاعبين</span><span>٤ الأسماء</span><span>٥ احفظ</span></div>
 
     <details class="card guide" id="guideBox" open>
       <summary>📁 قبل أن تبدأ: جهّز ملف فريقك</summary>
       <div class="g-list">
         <div class="g-item"><span class="ic">📁</span><div>أنشئ <b>مجلدًا واحدًا للفريق</b> في جوالك (تطبيق «الملفات») أو في الكمبيوتر، وضع فيه صور <b>15 شخصًا</b>: إداري الفريق، والمدرب، و13 لاعبًا.</div></div>
         <div class="g-item"><span class="ic">🪪</span><div>لكل شخص: <b>صورة فوتوغرافية حديثة</b>، و<b>صورة الهوية الإماراتية أو الجواز</b> (للضيوف من خارج الدولة: الجواز).</div></div>
-        <div class="g-item"><span class="ic">🔢</span><div><b>اختياري للسرعة:</b> سمِّ صور اللاعبين برقم القميص فتُربط بأصحابها تلقائيًا:
-          <div class="g-folder">الصورة الفوتوغرافية: <code>10.jpg</code><br>الهوية أو الجواز: <code>10-id.jpg</code></div></div></div>
+        <div class="g-item"><span class="ic">🔢</span><div><b>سمِّ صور كل لاعب برقم قميصه</b>، فتدخل الأرقام والصور للمنصة تلقائيًا:
+          <div class="g-folder">الصورة الفوتوغرافية: <code>10.jpg</code><br>الهوية أو الجواز: <code>10-id.jpg</code></div><small style="display:block;margin-top:6px;color:#5b7490">لإعادة التسمية: في الآيفون من تطبيق «الملفات» اضغط مطوّلًا على الصورة ثم «إعادة تسمية»، وفي الأندرويد من «مدير الملفات»، وفي الكمبيوتر بالزر الأيمن.</small></div></div>
         <div class="g-item"><span class="ic">📝</span><div>اكتب عندك لكل لاعب: <b>الاسم الكامل، ورقم القميص، والجنسية، والمركز</b>.</div></div>
         <div class="g-item"><span class="ic">🔤</span><div><b>الأسماء بالعربي</b> (الإداري والمدرب واللاعبون). الأرقام تُكتب كما تشاء.</div></div>
         <div class="g-item"><span class="ic">🔒</span><div>صور الهوية والجواز <b>خاصة باللجنة</b> ولا تظهر للجمهور أبدًا، ولا يظهر شيء قبل اعتماد اللجنة.</div></div>
       </div>
     </details>
 
-    <div class="card">
+    <div class="card" hidden id="waysCard">
       <h2>كيف تريد أن تُدخل القائمة؟</h2>
       <div class="ways">
         <button type="button" class="way rec" onclick="chooseWay('phone')"><span class="ic">📱💻</span><b>مباشرة من هذه الصفحة</b><small>من الجوال أو الكمبيوتر: تكتب هنا وترفع الصور</small><span class="tag">الأسهل · ننصح به</span></button>
@@ -304,7 +314,20 @@ async function buildForm(){
       </div>
     </div>
 
-    <div class="sec-h" id="secPlayers"><i>٣</i><div>اللاعبون<small>حتى 13 لاعبًا · الاسم الكامل بالعربي، والرقم، والجنسية، والمركز</small></div></div>
+    <div class="sec-h" id="secPhotos"><i>٣</i><div>صور اللاعبين دفعة واحدة<small>الصورة الفوتوغرافية وصورة الهوية أو الجواز لكل لاعب، مسمّاة برقم قميصه</small></div></div>
+
+    <div id="bulkBox" style="margin-top:14px;padding:14px;border:1.5px dashed #3fb950;border-radius:12px;background:rgba(63,185,80,.06)">
+      <div class="bb-t" style="font-size:14px;font-weight:800;color:#3fb950;margin-bottom:6px">📲 كل الصور مرة واحدة</div>
+      <div class="bb-d" style="font-size:13px;color:#b7c6dc;margin-bottom:10px;line-height:1.9">اختر صور مجلد الفريق <b>كلها مرة واحدة</b>: تُنشأ خانة لكل رقم قميص وتُربط به صورتاه تلقائيًا، ثم تكمل الأسماء في الخطوة التالية.<br>
+        <span class="g-folder" style="display:block;margin-top:6px">اللاعب رقم 1: الصورة الفوتوغرافية <code dir="ltr" style="unicode-bidi:isolate">1.jpg</code> · الهوية أو الجواز <code dir="ltr" style="unicode-bidi:isolate">1-id.jpg</code><br>اللاعب رقم 2: <code dir="ltr" style="unicode-bidi:isolate">2.jpg</code> و<code dir="ltr" style="unicode-bidi:isolate">2-id.jpg</code> … وهكذا</span>
+        الصورة غير المسمّاة تظهر هنا فتختار صاحبها ونوعها بلمسة.</div>
+      <button type="button" class="add-player-btn" style="width:100%;border-color:#3fb950;color:#3fb950" onclick="document.getElementById('bulkPhotoInput').click()">📁 اختيار الصور (الاستوديو أو الملفات)</button>
+      <input type="file" id="bulkPhotoInput" accept="image/*" multiple style="display:none" onchange="importBulkPhotos(this)">
+      <div id="bulkPhotoMsg" style="font-size:12px;color:#8b949e;margin-top:8px;text-align:center"></div>
+      <div id="photoTray" class="photo-tray"></div>
+    </div>
+
+    <div class="sec-h" id="secPlayers"><i>٤</i><div>بيانات اللاعبين<small>أكمل لكل لاعب: الاسم الكامل بالعربي، والجنسية، والمركز (حتى 13 لاعبًا)</small></div></div>
     <div id="playersWrap"></div>
     <button type="button" class="add-player-btn add-main" onclick="addPlayer()">➕ إضافة لاعب</button>
     <div id="excludedWrap"></div>
@@ -321,17 +344,6 @@ async function buildForm(){
     <input type="file" id="wordInput" accept=".docx" style="display:none" onchange="importWord(this)">
     <input type="file" id="xlsxInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="importExcel(this)">
     <div id="xlsxMsg" hidden></div>
-
-    <div class="sec-h" id="secPhotos"><i>٤</i><div>الصور<small>الأسرع: اختر صور المجلد كلها مرة واحدة</small></div></div>
-
-    <div id="bulkBox" style="margin-top:14px;padding:14px;border:1.5px dashed #3fb950;border-radius:12px;background:rgba(63,185,80,.06)">
-      <div class="bb-t" style="font-size:14px;font-weight:800;color:#3fb950;margin-bottom:6px">📲 كل الصور مرة واحدة</div>
-      <div class="bb-d" style="font-size:13px;color:#b7c6dc;margin-bottom:10px;line-height:1.8">افتح مجلد الفريق واختر الصور كلها معًا. الصور المسمّاة برقم القميص (<code dir="ltr" style="color:#3fb950;unicode-bidi:isolate">10.jpg</code> و<code dir="ltr" style="color:#3fb950;unicode-bidi:isolate">10-id.jpg</code>) تُربط تلقائيًا، والباقي تظهر هنا فتختار لكل صورة صاحبها ونوعها بلمسة. ويمكنك أيضًا رفع صورة كل لاعب من خانته أعلاه.</div>
-      <button type="button" class="add-player-btn" style="width:100%;border-color:#3fb950;color:#3fb950" onclick="document.getElementById('bulkPhotoInput').click()">📁 اختيار الصور (الاستوديو أو الملفات)</button>
-      <input type="file" id="bulkPhotoInput" accept="image/*" multiple style="display:none" onchange="importBulkPhotos(this)">
-      <div id="bulkPhotoMsg" style="font-size:12px;color:#8b949e;margin-top:8px;text-align:center"></div>
-      <div id="photoTray" class="photo-tray"></div>
-    </div>
 
     <div class="sec-h"><i>٥</i><div>احفظ<small>تستطيع العودة بالرابط نفسه للتعديل قبل البطولة</small></div></div>
     <button type="button" class="submit-btn" id="submitBtn" onclick="submitAll()">💾 حفظ البيانات</button>
@@ -519,7 +531,7 @@ function downloadTemplate(){
 function removePlayer(n){document.getElementById('player_'+n)?.remove();}
 
 async function importBulkPhotos(input){
-  const fileList=[...input.files];
+  const fileList=[...input.files].sort((x,y)=>(parseInt(x.name)||999)-(parseInt(y.name)||999)||x.name.localeCompare(y.name));
   const msg=document.getElementById('bulkPhotoMsg');
   if(!fileList.length)return;
   msg.textContent='⏳ جاري المطابقة والتجويد...';
@@ -534,11 +546,17 @@ async function importBulkPhotos(input){
     if(num)numToCard[num]=n;
   });
 
-  let matched=0,unmatched=[];
+  let matched=0,unmatched=[],created=0;
   for(const f of fileList){
     const baseName=f.name.replace(/\.[^.]+$/,'').trim();
     const mm=baseName.match(/^(\d{1,3})\s*[-_ ]?\s*(هوية|هويه|جواز|id|passport|doc)?$/i);
-    const n=mm?numToCard[mm[1]]:null;const slot=mm&&mm[2]?'_doc':'_jersey';
+    let n=mm?numToCard[mm[1]]:null;const slot=mm&&mm[2]?'_doc':'_jersey';
+    if(!n&&mm){ // V0.61.4: رقم جديد ← خانة لاعب جديدة بالرقم (حتى 13)
+      const cards=[...document.querySelectorAll('.player-card')];
+      const blank=cards.find(c=>{const k=c.id.replace('player_','');return !(document.getElementById('p'+k+'_num')?.value||'').trim()&&!(document.getElementById('p'+k+'_name')?.value||'').trim()&&!c.getAttribute('data-id')});
+      if(blank){n=blank.id.replace('player_','');const g=document.getElementById('p'+n+'_gk');if(g)g.checked=false}else if(cards.length<13){addPlayer(false);n=String(playerCount)}
+      if(n){const ni=document.getElementById('p'+n+'_num');if(ni)ni.value=mm[1];numToCard[mm[1]]=n;created++}
+    }
     if(!n){unmatched.push(f.name);continue;}
     try{
       const enhanced=await enhanceImage(f,1000);
@@ -554,7 +572,7 @@ async function importBulkPhotos(input){
     }catch(err){console.error(err);unmatched.push(f.name);}
   }
 
-  msg.innerHTML=(matched?`✅ رُبطت ${matched} صورة تلقائيًا برقم القميص<br>`:'')+
+  msg.innerHTML=(created?`🆕 أُنشئت ${created} خانة لاعب بأرقامها — أكمل أسماءهم في الخطوة ٤<br>`:'')+(matched?`✅ رُبطت ${matched} صورة تلقائيًا برقم القميص<br>`:'')+
     (unmatched.length?`👇 حدّد صاحب كل صورة من الصور الـ${unmatched.length} أدناه`:'')+
     `<br>ثم اضغط «💾 حفظ البيانات» أسفل الصفحة`;
   renderTray(fileList.filter(f=>unmatched.includes(f.name)));
