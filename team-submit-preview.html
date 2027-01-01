@@ -105,6 +105,51 @@ body.v37a .card{background:var(--v-surface)!important}
 body.v37a .field input[type=text],body.v37a .field select{background:var(--v-solid)!important}
 </style>
 <script src="admin-ux.js?v=37.6" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style id="v061-light">
+/* V0.61.3: مظهر فاتح وواضح للإداريين، بخط Alexandria */
+body.v37a{--v-bg:#eaf2fb;--v-surface:#ffffff;--v-solid:#ffffff;--v-ink:#13324d;--v-muted:#5b7490;--v-line:#c9d9ea;--v-accent:#1f6fb2;--v-ui:'Alexandria','IBM Plex Sans Arabic',Tahoma,sans-serif;background:linear-gradient(180deg,#dcebf8 0,#eef5fc 240px,#f7fafd 100%)!important;color:#13324d!important}
+body.v37a .hd h1{color:#1a4d78!important;font-size:24px!important;font-weight:800}
+body.v37a .hd p{color:#4d6a86!important;font-size:13.5px!important;line-height:1.7}
+body.v37a .card{background:#fff!important;border:1px solid #d4e2f1!important;box-shadow:0 6px 18px rgba(19,50,77,.07)}
+body.v37a .card h2{color:#1f5a85!important;font-size:16px!important}
+body.v37a .field label{color:#35516d!important;font-size:13.5px!important;font-weight:500}
+body.v37a .field input[type=text],body.v37a .field select{background:#fff!important;border:1.5px solid #b9cde3!important;color:#13324d!important;font-size:16px!important;padding:12px!important;border-radius:10px!important}
+body.v37a .field input[type=text]:focus,body.v37a .field select:focus{border-color:#1f6fb2!important;outline:3px solid rgba(31,111,178,.15)}
+body.v37a .field input::placeholder{color:#9fb3c8}
+body.v37a .upload-box{background:#f4f9ff!important;border:2px dashed #9cc0e3!important;color:#2f628f!important;font-size:13.5px!important}
+body.v37a .upload-box.has-file{background:#eefaf2!important;border-color:#2e9b5a!important;color:#237a47!important}
+body.v37a .player-card{background:#f7fbff!important;border:1px solid #d4e2f1!important}
+body.v37a .gk-check{color:#8a6a1f!important}
+body.v37a .add-player-btn{background:#eef5fc!important;border:1.5px dashed #9cc0e3!important;color:#1f5a85!important}
+body.v37a .add-main{border-style:solid!important}
+body.v37a .steps span{background:#fff!important;border-color:#d9bf7a!important;color:#8a6a1f!important}
+body.v37a .sec-h{color:#13324d!important}body.v37a .sec-h small{color:#5b7490!important}
+body.v37a .sec-h i{background:#1f6fb2!important;color:#fff!important}
+body.v37a .guide{background:#fffaf0!important;border:1.5px solid #e4c77e!important}
+body.v37a .guide summary{color:#8a6a1f!important}
+body.v37a .g-item{color:#22405c!important}body.v37a .g-item b{color:#13324d!important}
+body.v37a .g-folder{background:#f1f6fb!important;color:#22405c}body.v37a .g-folder code{color:#237a47!important}
+body.v37a .way{background:#fff!important;color:#13324d!important}body.v37a .way small{color:#5b7490!important}
+body.v37a .way.rec{background:#eefaf2!important;border-color:#2e9b5a!important}body.v37a .way.word{background:#fffaf0!important;border-color:#c9a84c!important}
+body.v37a .word-panel{background:#fffaf0!important;color:#22405c!important}
+body.v37a .team-name{color:#1a4d78!important}body.v37a .team-sub{color:#5b7490!important}
+body.v37a .clabel{color:#35516d!important}
+body.v37a .chip{background:#fff!important;border-color:#c9d9ea!important;color:#13324d!important}
+body.v37a .chip.on{background:#e8f7ee!important;border-color:#2e9b5a!important}
+body.v37a .chip i{border-color:#9fb3c8!important}
+body.v37a .kit{border-color:#fff!important;box-shadow:0 0 0 2px #c9d9ea,0 6px 16px rgba(19,50,77,.18)!important}
+body.v37a .ar-note{background:#eef6ff!important;border-color:#b9d4f1!important;color:#1f5a85!important}
+body.v37a .save-note,body.v37a .progress{color:#5b7490!important}
+body.v37a .tray-item{background:#fff!important}body.v37a .tray-p{background:#fff;border:1px solid #b9cde3;color:#13324d}
+body.v37a .tray-kind button{border-color:#b9cde3!important;color:#13324d!important}body.v37a .tray-kind button.on{color:#04170a!important}
+body.v37a #bulkBox{background:#f2fbf5!important;border-color:#2e9b5a!important}
+body.v37a #bulkBox .bb-t{color:#237a47!important}body.v37a #bulkBox .bb-d,body.v37a #bulkPhotoMsg,body.v37a #wordMsg{color:#35516d!important}
+body.v37a .loader{color:#5b7490!important}
+html body.v37a :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),select,textarea){background:#fff!important;border:1.5px solid #b9cde3!important;color:#13324d!important;font-size:16px!important}
+html body.v37a select,html body.v37a select option{background-color:#fff!important;color:#13324d!important}
+html body.v37a #codeInput{font-size:26px!important;letter-spacing:10px}
+</style>
 </head>
 <body class="v37a">
 <div class="wrap" id="app">
@@ -174,7 +219,7 @@ async function checkCode(){
 const PALETTE=[['أبيض','#FFFFFF'],['أسود','#111111'],['أحمر','#C62828'],['عنابي','#7B1E3A'],['برتقالي','#EF6C00'],['أصفر','#FBC02D'],['ذهبي','#C9A84C'],['أخضر','#2E7D32'],['أخضر فاتح','#7CB342'],['سماوي','#4FC3F7'],['أزرق','#1565C0'],['كحلي','#1A237E'],['بنفسجي','#6A1B9A'],['وردي','#D81B60'],['رمادي','#9E9E9E'],['فضي','#C0C0C0'],['بني','#6D4C41']];
 const TEAM_COLORS={c1:null,c2:null};
 function drawColors(){['c1','c2'].forEach(k=>{const el=document.getElementById(k+'chips');if(!el)return;el.innerHTML=PALETTE.map(([n,h])=>`<button type="button" class="chip ${TEAM_COLORS[k]===h?'on':''}" onclick="pickColor('${k}','${h}')"><i style="background:${h}"></i>${n}</button>`).join('')});
- const kp=document.getElementById('kitPrev');if(kp){kp.style.setProperty('--c1',TEAM_COLORS.c1||'#30363d');kp.style.setProperty('--c2',TEAM_COLORS.c2||TEAM_COLORS.c1||'#21262d')}}
+ const kp=document.getElementById('kitPrev');if(kp){kp.style.setProperty('--c1',TEAM_COLORS.c1||'#dfe8f2');kp.style.setProperty('--c2',TEAM_COLORS.c2||TEAM_COLORS.c1||'#c9d6e4')}}
 function pickColor(k,h){TEAM_COLORS[k]=h;drawColors()}
 function chooseWay(w){const wp=document.getElementById('wordPanel');if(w==='word'){wp.hidden=false;wp.scrollIntoView({behavior:'smooth',block:'center'})}else{wp.hidden=true;document.getElementById('guideBox').open=false;document.getElementById('secStaff').scrollIntoView({behavior:'smooth',block:'start'})}}
 function showErr(msg){
@@ -201,7 +246,7 @@ async function buildForm(){
         <div class="g-item"><span class="ic">📁</span><div>أنشئ <b>مجلدًا واحدًا للفريق</b> في جوالك (تطبيق «الملفات») أو في الكمبيوتر، وضع فيه صور <b>15 شخصًا</b>: إداري الفريق، والمدرب، و13 لاعبًا.</div></div>
         <div class="g-item"><span class="ic">🪪</span><div>لكل شخص: <b>صورة فوتوغرافية حديثة</b>، و<b>صورة الهوية الإماراتية أو الجواز</b> (للضيوف من خارج الدولة: الجواز).</div></div>
         <div class="g-item"><span class="ic">🔢</span><div><b>اختياري للسرعة:</b> سمِّ صور اللاعبين برقم القميص فتُربط بأصحابها تلقائيًا:
-          <div class="g-folder">الصورة الفوتوغرافية: <code>10.jpg</code><br>الهوية أو الجواز: <code>10-هوية.jpg</code> أو <code>10-جواز.jpg</code></div></div></div>
+          <div class="g-folder">الصورة الفوتوغرافية: <code>10.jpg</code><br>الهوية أو الجواز: <code>10-id.jpg</code></div></div></div>
         <div class="g-item"><span class="ic">📝</span><div>اكتب عندك لكل لاعب: <b>الاسم الكامل، ورقم القميص، والجنسية، والمركز</b>.</div></div>
         <div class="g-item"><span class="ic">🔤</span><div><b>الأسماء بالعربي</b> (الإداري والمدرب واللاعبون). الأرقام تُكتب كما تشاء.</div></div>
         <div class="g-item"><span class="ic">🔒</span><div>صور الهوية والجواز <b>خاصة باللجنة</b> ولا تظهر للجمهور أبدًا، ولا يظهر شيء قبل اعتماد اللجنة.</div></div>
@@ -216,8 +261,8 @@ async function buildForm(){
       </div>
       <div class="word-panel" id="wordPanel" hidden>
         <b>طريقة Word خطوة بخطوة:</b>
-        <ol><li>نزّل النموذج الفارغ على الكمبيوتر.</li><li>اكتب في كل خانة، واضغط رمز الصورة في الخانة لإضافة الصورة.</li><li>احفظ الملف، ثم ارفعه من هنا: تمتلئ الصفحة تلقائيًا.</li><li>اختر لوني الفريق من قسم «١ الفريق» في هذه الصفحة.</li><li>راجع البيانات أدناه، ثم اضغط «💾 حفظ البيانات».</li></ol>
-        <a class="dl" href="team-roster-word-template-2027-v6.docx" download>⬇️ تنزيل نموذج Word الفارغ</a>
+        <ol><li>نزّل النموذج الفارغ على الكمبيوتر.</li><li>اكتب في كل خانة، واضغط رمز الصورة في الخانة لإضافة الصورة.</li><li>احفظ الملف، ثم ارفعه من هنا: تمتلئ الصفحة تلقائيًا.</li><li>لونا الفريق يُختاران من قائمة داخل النموذج، ويمكنك تعديلهما هنا في قسم «١ الفريق».</li><li>راجع البيانات أدناه، ثم اضغط «💾 حفظ البيانات».</li></ol>
+        <a class="dl" href="team-roster-word-template-2027-v7.docx" download>⬇️ تنزيل نموذج Word الفارغ</a>
         <button type="button" onclick="document.getElementById('wordInput').click()">📤 رفع النموذج المعبّأ</button>
         <div id="wordMsg" style="font-size:12.5px;color:#8b949e;margin-top:8px;text-align:center;line-height:1.7"></div>
       </div>
@@ -270,7 +315,7 @@ async function buildForm(){
         <button type="button" class="fw-btn fw-word" onclick="document.getElementById('wordInput').click()"><b>📝 أرفع نموذج Word</b><small>معبّأ على الكمبيوتر</small></button>
         <button type="button" class="fw-btn fw-xl" onclick="document.getElementById('xlsxInput').click()"><b>📊 أرفع ملف إكسل</b><small>الأسماء والأرقام فقط</small></button>
       </div>
-      <div class="fw-links"><a href="team-roster-word-template-2027-v6.docx" download>⬇️ نموذج Word الفارغ</a> · <a href="#" onclick="downloadTemplate();return false">⬇️ نموذج الإكسل الفارغ</a></div>
+      <div class="fw-links"><a href="team-roster-word-template-2027-v7.docx" download>⬇️ نموذج Word الفارغ</a> · <a href="#" onclick="downloadTemplate();return false">⬇️ نموذج الإكسل الفارغ</a></div>
       <div class="fw-note">أي طريقة تختارها تملأ النموذج أدناه، فتراجعه وتكمل الناقص ثم تضغط «💾 حفظ البيانات». لا يظهر شيء قبل اعتماد اللجنة.</div>
     </div>
     <input type="file" id="wordInput" accept=".docx" style="display:none" onchange="importWord(this)">
@@ -279,9 +324,9 @@ async function buildForm(){
 
     <div class="sec-h" id="secPhotos"><i>٤</i><div>الصور<small>الأسرع: اختر صور المجلد كلها مرة واحدة</small></div></div>
 
-    <div style="margin-top:14px;padding:14px;border:1.5px dashed #3fb950;border-radius:12px;background:rgba(63,185,80,.06)">
-      <div style="font-size:14px;font-weight:800;color:#3fb950;margin-bottom:6px">📲 كل الصور مرة واحدة</div>
-      <div style="font-size:13px;color:#b7c6dc;margin-bottom:10px;line-height:1.8">افتح مجلد الفريق واختر الصور كلها معًا. الصور المسمّاة برقم القميص (<code dir="ltr" style="color:#3fb950;unicode-bidi:isolate">10.jpg</code> و<code dir="ltr" style="color:#3fb950;unicode-bidi:isolate">10-هوية.jpg</code>) تُربط تلقائيًا، والباقي تظهر هنا فتختار لكل صورة صاحبها ونوعها بلمسة. ويمكنك أيضًا رفع صورة كل لاعب من خانته أعلاه.</div>
+    <div id="bulkBox" style="margin-top:14px;padding:14px;border:1.5px dashed #3fb950;border-radius:12px;background:rgba(63,185,80,.06)">
+      <div class="bb-t" style="font-size:14px;font-weight:800;color:#3fb950;margin-bottom:6px">📲 كل الصور مرة واحدة</div>
+      <div class="bb-d" style="font-size:13px;color:#b7c6dc;margin-bottom:10px;line-height:1.8">افتح مجلد الفريق واختر الصور كلها معًا. الصور المسمّاة برقم القميص (<code dir="ltr" style="color:#3fb950;unicode-bidi:isolate">10.jpg</code> و<code dir="ltr" style="color:#3fb950;unicode-bidi:isolate">10-id.jpg</code>) تُربط تلقائيًا، والباقي تظهر هنا فتختار لكل صورة صاحبها ونوعها بلمسة. ويمكنك أيضًا رفع صورة كل لاعب من خانته أعلاه.</div>
       <button type="button" class="add-player-btn" style="width:100%;border-color:#3fb950;color:#3fb950" onclick="document.getElementById('bulkPhotoInput').click()">📁 اختيار الصور (الاستوديو أو الملفات)</button>
       <input type="file" id="bulkPhotoInput" accept="image/*" multiple style="display:none" onchange="importBulkPhotos(this)">
       <div id="bulkPhotoMsg" style="font-size:12px;color:#8b949e;margin-top:8px;text-align:center"></div>
@@ -625,7 +670,7 @@ async function readWordRoster(file){
   [...doc.getElementsByTagName('w:sdt')].forEach(sd=>{const t=sd.getElementsByTagName('w:tag')[0],k=t?.getAttribute('w:val')||t?.getAttribute('val');if(k)f[k]={text:wClean(txt(sd)),rid:sd.getElementsByTagName('a:blip')[0]?.getAttribute('r:embed')||''}});
   [...doc.getElementsByTagName('wp:inline')].forEach(n=>{const d=n.getElementsByTagName('wp:docPr')[0],k=d?.getAttribute('name')||d?.getAttribute('descr'),rid=n.getElementsByTagName('a:blip')[0]?.getAttribute('r:embed')||'';if(k&&/^(PLAYER_\d{2}|ADMIN|COACH)_(PUBLIC|PRIVATE)$/.test(k))f[k]={text:'',rid}});
   const img=async fld=>{if(!fld?.rid||!rels[fld.rid])return null;const path='word/'+rels[fld.rid].replace(/^\.\//,''),zf=zip.file(path);if(!zf)return null;let blob=await zf.async('blob');if(W_EMPTY_IMG.includes(await wSha(blob)))return null;const e=(path.split('.').pop()||'png').toLowerCase(),mime=e==='jpg'||e==='jpeg'?'image/jpeg':e==='webp'?'image/webp':'image/png';if(blob.type!==mime)blob=new Blob([blob],{type:mime});return new File([blob],path.split('/').pop(),{type:mime})};
-  const out={admin:f.TEAM_ADMIN_NAME?.text||'',adminNat:f.TEAM_ADMIN_NATION?.text||'',coach:f.COACH_NAME?.text||'',coachNat:f.COACH_NATION?.text||'',
+  const out={c1:f.TEAM_COLOR_1?.text||'',c2:f.TEAM_COLOR_2?.text||'',admin:f.TEAM_ADMIN_NAME?.text||'',adminNat:f.TEAM_ADMIN_NATION?.text||'',coach:f.COACH_NAME?.text||'',coachNat:f.COACH_NATION?.text||'',
     adminPhoto:await img(f.ADMIN_PUBLIC),adminDoc:await img(f.ADMIN_PRIVATE),coachPhoto:await img(f.COACH_PUBLIC),coachDoc:await img(f.COACH_PRIVATE),players:[]};
   const POS=['حارس مرمى','مدافع','وسط','مهاجم'];
   for(let i=1;i<=30;i++){const k=String(i).padStart(2,'0'),name=[f[`P${k}_FIRST_NAME`]?.text,f[`P${k}_LAST_NAME`]?.text].filter(Boolean).join(' ')||f[`P${k}_NAME`]?.text||'',num=wDigits(f[`P${k}_NUMBER`]?.text),pos=POS.includes(f[`P${k}_POS`]?.text)?f[`P${k}_POS`].text:'',gk=pos==='حارس مرمى'||/^(نعم|yes|true|1|حارس)$/i.test(f[`P${k}_GK`]?.text||'');
@@ -643,6 +688,7 @@ async function importWord(input){
   const file=input.files[0];if(!file)return;const msg=document.getElementById('wordMsg');msg.textContent='⏳ جاري قراءة نموذج Word...';
   try{
     const r=await readWordRoster(file);
+    {const h=n=>(PALETTE.find(x=>x[0]===String(n||'').trim())||[])[1]||null;const a=h(r.c1),b=h(r.c2);if(a)TEAM_COLORS.c1=a;if(b)TEAM_COLORS.c2=b;if(a||b)drawColors()}
     wSetVal('adminName',r.admin);wSetVal('adminNat',r.adminNat);wSetVal('coachName',r.coach);wSetVal('coachNat',r.coachNat);
     let staffImgs=0;for(const k of ['adminPhoto','adminDoc','coachPhoto','coachDoc'])if(await wSetFile(k,r[k]))staffImgs++;
     let added=0,updated=0,imgs=0;
