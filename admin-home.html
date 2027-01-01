@@ -6,6 +6,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex">
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700;800&display=swap" rel="stylesheet">
 <title>لوحة التحكم — منصة البطولات</title>
 <link rel="manifest" href="manifest-admin.webmanifest">
 <link rel="apple-touch-icon" href="admin-icon-192.png">
@@ -25,8 +27,8 @@
   --gold:#e1bc68;--mint:#81e3d6;--link:#154d6d;--danger-bg:#fff2f3;--danger-text:#9b2537;
   --warn-bg:#fff6e7;--warn-line:#e0b96e;--warn-text:#70430b;--success-bg:#e9f6f1;--success-text:#146549;
   --shadow:0 2px 4px rgba(14,36,53,.035),0 8px 24px rgba(14,36,53,.06);
-  --display:'Amiri','Traditional Arabic',serif;
-  --ui:'IBM Plex Sans Arabic','Segoe UI',Tahoma,system-ui,sans-serif;
+  --display:'Alexandria','IBM Plex Sans Arabic',sans-serif;
+  --ui:'Alexandria','IBM Plex Sans Arabic','Segoe UI',Tahoma,system-ui,sans-serif;
 }
 @media(prefers-color-scheme:dark){
   :root{
@@ -132,7 +134,13 @@ main{
 @media(prefers-color-scheme:dark){.kpi{background:linear-gradient(145deg,var(--surface-2),var(--surface) 65%)}}
 
 /* ================== اختصارات العمل المباشر ================== */
-.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:23px}
+.big{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:23px}
+.big .bigbtn{flex-direction:row!important;align-items:center!important;min-height:84px!important;padding:14px 16px!important}
+.big .bigbtn small{max-width:none!important}
+.bigbtn.teams{background:linear-gradient(135deg,#0e6a7e 0,#0b5566 60%,#083f4d)}
+.bigbtn .bdg{position:absolute;top:10px;inset-inline-start:10px;background:#ffcf4a;color:#2b1d00;font-weight:800;font-size:12px;border-radius:12px;padding:2px 9px;display:none}
+.bigbtn b{font-size:20px!important}
+
 .bigbtn{
   position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;
   gap:12px;min-height:104px;padding:16px;border-radius:16px;color:#fff;
@@ -368,8 +376,9 @@ main{
 
   <section>
     <div class="big">
-      <a class="bigbtn live" id="lnkDesk" href="./live-desk.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/></svg><span><b>مركز المباريات الحية</b><small>كل مباريات اليوم في شاشة واحدة</small></span></a>
-      <a class="bigbtn match" id="lnkMatch" href="./match-admin.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 4.5h-5L8 10Z"/></svg><span><b>إدارة مباراة</b><small>أهداف وبطاقات ونتيجة لحظة بلحظة</small></span></a>
+      <a class="bigbtn live" id="lnkDesk" href="./live-desk.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/></svg><span><b>المباريات</b><small>مباريات اليوم والمباشرة: النتيجة والأهداف والبطاقات</small></span></a>
+      <a class="bigbtn teams" id="lnkTeams" href="./team-submissions-review.html"><span class="bdg" id="teamsBdg"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5M16 4a3.5 3.5 0 0 1 0 7M18 14.5c2.5.7 4 2.8 4 6.5"/></svg><span><b>قوائم الفرق</b><small>اللاعبون وصورهم وهوياتهم، والاعتماد</small></span></a>
+      <a class="bigbtn match" id="lnkReports" href="./reports-2027.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg><span><b>التقارير</b><small>تقرير المباراة، النتائج، الترتيب، الهدافون (PDF)</small></span></a>
     </div>
     <div class="h"><h2 id="dayTitle">مباريات اليوم</h2><small id="daySub"></small></div>
     <div class="card day" id="dayList"><div class="empty">جاري التحميل…</div></div>
@@ -412,36 +421,34 @@ const I={
  video:'<rect x="2" y="5" width="15" height="14" rx="3"/><path d="m17 10 5-3v10l-5-3Z"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const GROUPS=[
- {id:'live',title:'يوم المباراة',sub:'ما تحتاجه أثناء المباريات',color:'#e5484d',icon:'live',open:true,tools:[
-  ['live-desk.html','live','مركز المباريات الحية','كل مباريات اليوم معًا: نتائج وأهداف وبطاقات'],
-  ['match-admin.html','ball','إدارة مباراة واحدة','تشغيل الساعة، الأهداف، البطاقات، الفار، رجل المباراة، التقارير'],
-  ['replay-room.html','video','🎬 غرفة الإعادة','إعادة فورية للأهداف والبطاقات: رجوع، بطيء، تكبير، وعلامة «حدث الآن»'],
-  ['notification-admin.html','bell','تنبيهات البطولة','إرسال تنبيه تجريبي — البداية والأهداف والنهاية تُرسل وحدها']]},
- {id:'teams',title:'الفرق والإداريون',sub:'روابط الإداريين، قوائم اللاعبين، Word',color:'#0e7490',icon:'users',tools:[
-  ['team-submissions-review.html','users','🔑 روابط ورموز إداريي الفرق','إصدار رابط ورمز لكل فريق وإرسالهما بواتساب، ومراجعة واعتماد ما يعبّئه الإداري'],
-  ['team-roster-word-template-2027-v6.docx','upload','⬇️ نموذج Word لقائمة الفريق','يُرسل للإداري ليعبّئه إن لم يستخدم الرابط (13 لاعبًا)'],
-  ['word-roster-import.html','upload','📥 استيراد قائمة من Word','رفع ملف Word المعبّأ فتُضاف القائمة للفريق'],
-  ['roster-admin.html','users','الفرق واللاعبون','تعديل القوائم والصور والشعارات']]},
- {id:'setup',title:'إعداد البطولة',sub:'قبل الانطلاق: الإعدادات والجدول',color:'#1b3a63',icon:'gear',tools:[
-  ['admin-setup.html','gear','إعدادات البطولة','الاسم والنظام والشعارات ووضع التجربة والظهور للجمهور'],
-  ['tournament-import.html','upload','استيراد من Excel','الفرق واللاعبون والجدول دفعة واحدة'],
-  ['groups-admin.html','grid','المجموعات','توزيع الفرق على المجموعات'],
+ {id:'live',title:'يوم المباراة',sub:'أثناء المباريات',color:'#e5484d',icon:'live',open:true,tools:[
+  ['live-desk.html','live','المباريات (اليوم والمباشرة)','كل مباريات اليوم معًا: النتيجة والأهداف والبطاقات'],
+  ['match-admin.html','ball','إدارة مباراة بالتفصيل','الساعة، الأهداف، البطاقات، الفار، نجم المباراة، الحكام'],
+  ['replay-room.html','video','🎬 غرفة الإعادة','إعادة فورية للأهداف والبطاقات'],
+  ['notification-admin.html','bell','التنبيهات','البداية والأهداف والنهاية تُرسل وحدها؛ هنا التنبيه اليدوي']]},
+ {id:'teams',title:'الفرق',sub:'القوائم والإداريون',color:'#0e7490',icon:'users',tools:[
+  ['team-submissions-review.html','users','📋 قوائم الفرق','مراجعة واعتماد اللاعبين، الصور والهويات، روابط ورموز الإداريين'],
+  ['roster-admin.html','users','الفرق والشعارات','تعديل بيانات الفرق والشعارات']]},
+ {id:'setup',title:'إعداد البطولة',sub:'قبل الانطلاق',color:'#1b3a63',icon:'gear',tools:[
+  ['admin-setup.html','gear','إعدادات البطولة','الاسم والنظام ووضع التجربة والظهور للجمهور'],
   ['schedule-admin.html','cal','الجدول والمباريات','إنشاء المباريات وتعديل المواعيد'],
-  ['draw-live-2027.html','grid','🎲 القرعة الحية (حفل القرعة)','لوحة تحكم وشاشة عرض، تعمل دون إنترنت بعد الحفظ']]},
- {id:'fans',title:'الجمهور والمحتوى',sub:'الأخبار والتوقعات والنشر',color:'#7c3aed',icon:'target',tools:[
-  ['media-admin.html','news','مركز الأخبار والإعلام','الأخبار والصور والفيديو واللوائح'],
-  ['predictions-admin.html','target','إدارة التوقعات','اعتماد النتائج وحساب نقاط المشاركين'],
-  ['qr-generator.html','qr','باركود المنصة (QR)','باركود جاهز للطباعة والتوزيع']]},
- {id:'reports',title:'التقارير والنسخ الاحتياطية',sub:'PDF للإرسال · Excel للطوارئ',color:'#1f9d55',icon:'chart',tools:[
-  ['reports-2027.html','chart','📄 التقارير الرسمية (PDF)','تقرير مباراة، نتائج يوم، الترتيب، الهدافون، البطاقات — بهوية البطولة'],
-  ['stats-admin.html','chart','التقارير والإحصائيات','نجوم المباريات، الحكام، الفار، الجنسيات، التقرير الشامل (PDF وExcel)'],
-  ['stats-admin.html#backup','upload','💾 النسخة الاحتياطية (Excel)','ملف إدارة المباريات يتجدد كل ليلة — ورفعه بعد عودة المنصة']]},
- {id:'ps',title:'بطولة البلايستيشن',sub:'الإدارة وصفحة مدير الصالة',color:'#5b21b6',icon:'game',tools:[
-  ['playstation-admin.html','game','إدارة بطولة البلايستيشن','المشاركون والمجموعات والمواعيد والنتائج، ورابط مدير الصالة'],
-  ['playstation-operator.html','game','🎮 صفحة مدير الصالة','ما يراه مدير الصالة: تسجيل النتيجة ووقت البداية فقط']]},
- {id:'more',title:'الدليل وأدوات أخرى',sub:'الشرح والاستخدام النادر',color:'#5d6676',icon:'wrench',tools:[
-  ['admin-guide.html','map','🧭 دليل الأدمن والخريطة الذهنية','أين تضيف كل شيء وأين يظهر — قابل للتنزيل PDF'],
-  ['repair-matches-admin.html','wrench','أدوات الإصلاح القديمة','للحالات الاستثنائية فقط'],
+  ['draw-live-2027.html','grid','🎲 القرعة الحية','لوحة التحكم وشاشة العرض'],
+  ['tournament-import.html','upload','استيراد من Excel','الفرق واللاعبون والجدول دفعة واحدة'],
+  ['groups-admin.html','grid','المجموعات','توزيع الفرق على المجموعات']]},
+ {id:'fans',title:'الجمهور والتقارير',sub:'الأخبار والتوقعات والتقارير',color:'#7c3aed',icon:'target',tools:[
+  ['media-admin.html','news','الأخبار والإعلام','الأخبار والصور والفيديو واللوائح'],
+  ['predictions-admin.html','target','التوقعات','اعتماد النتائج وحساب نقاط المشاركين'],
+  ['reports-2027.html','chart','📄 التقارير الرسمية (PDF)','تقرير مباراة، نتائج يوم، الترتيب، الهدافون، البطاقات'],
+  ['stats-admin.html','chart','الإحصائيات','نجوم المباريات، الحكام، الفار، الجنسيات'],
+  ['stats-admin.html#backup','upload','💾 النسخة الاحتياطية (Excel)','للطوارئ فقط'],
+  ['qr-generator.html','qr','باركود المنصة (QR)','للطباعة والتوزيع']]},
+ {id:'ps',title:'بطولة البلايستيشن',sub:'الإدارة ومدير الصالة',color:'#5b21b6',icon:'game',tools:[
+  ['playstation-admin.html','game','إدارة البلايستيشن','المشاركون والمواعيد والنتائج'],
+  ['playstation-operator.html','game','🎮 صفحة مدير الصالة','تسجيل النتيجة ووقت البداية فقط']]},
+ {id:'more',title:'أخرى',sub:'الدليل والأدوات النادرة',color:'#5d6676',icon:'wrench',tools:[
+  ['admin-guide.html','map','🧭 دليل الأدمن','أين تضيف كل شيء وأين يظهر'],
+  ['team-submissions-review-old.html','users','صفحة مراجعة القوائم القديمة','للرجوع فقط'],
+  ['repair-matches-admin.html','wrench','أدوات الإصلاح','للحالات الاستثنائية فقط'],
   ['index.html','globe','الموقع العام','ما يراه الجمهور']]}];
 const KW={"replay-room.html": "إعادة فيديو بطيء تكبير لقطة هدف بطاقة فار بث يوتيوب","live-desk.html": "مباشر مباريات اليوم نتائج", "match-admin.html": "مباراة هدف أهداف بطاقة بطاقات كرت كروت فار رجل المباراة تقرير الحكم تقرير المعلق محضر ساعة", "notification-admin.html": "تنبيه إشعار", "media-admin.html": "خبر أخبار صور فيديو إعلام نشر", "predictions-admin.html": "توقع توقعات ترشيح ترشيحات نقاط مشاركين", "qr-generator.html": "باركود رابط طباعة", "admin-setup.html": "إعداد إعدادات نظام شعار ظهور عامة خاصة", "tournament-import.html": "استيراد إكسل excel ملف تجربة وضع التجربة", "roster-admin.html": "فريق فرق لاعب لاعبين قائمة قوائم وورد word صور", "groups-admin.html": "مجموعة مجموعات توزيع", "schedule-admin.html": "جدول مباريات موعد مواعيد", "reports-2027.html": "تقرير تقارير رسمية pdf طباعة مباراة يوم ترتيب هدافين بطاقات", "team-submissions-review.html": "إداري الاداري رابط روابط رمز رموز كود اكواد واتساب تعبئة الفرق مراجعة اعتماد", "team-roster-word-template-2027-v6.docx": "وورد word نموذج قائمة", "word-roster-import.html": "وورد word استيراد قائمة", "playstation-operator.html": "مدير الصالة مشغل بلايستيشن", "stats-admin.html#backup": "نسخة احتياطية باك اب backup إكسل excel طوارئ github", "stats-admin.html": "تقرير تقارير إحصائيات إحصاء هدافين بطاقات pdf وورد إكسل excel word طباعة تصدير", "playstation-admin.html": "بلايستيشن ناشئين صغار أطفال", "help.html": "دليل مساعدة شرح خريطة","admin-guide.html": "دليل مساعدة شرح خريطة ذهنية فهرس أين أجد خبر فيديو تقرير نشرات", "repair-matches-admin.html": "إصلاح", "index.html": "موقع جمهور"};
 const norm=x=>String(x).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال/,'');
@@ -469,7 +476,7 @@ async function load(){try{await loadInner()}catch(e){$('dot').className='dot err
 async function loadInner(){
  const tour=TOURS.find(t=>t.id===TID)||{};
  $('testBanner').hidden=!tour.test_mode;$('testLink').href=withTid('tournament-import.html');
- $('lnkDesk').href=withTid('live-desk.html');$('lnkMatch').href=withTid('match-admin.html');drawGroups();
+ $('lnkDesk').href=withTid('live-desk.html');$('lnkTeams').href=withTid('team-submissions-review.html');$('lnkReports').href=withTid('reports-2027.html');drawGroups();
  const [teams,players,mres,ev]=await Promise.all([
   sb.from('teams').select('id',{count:'exact',head:true}).eq('tournament_id',TID),
   sb.from('players').select('id',{count:'exact',head:true}).eq('tournament_id',TID),
@@ -503,6 +510,10 @@ async function loadInner(){
  played.filter(m=>!m.player_of_match_id).slice(-20).reverse().forEach(m=>A.push(['w',`بلا رجل مباراة: ${tname(m.ht)} × ${tname(m.at)}`,`match-admin.html?match=${m.id}&tournament=${TID}&tid=${TID}`,'أضف']));
  played.filter(m=>(goalsBy[m.id]||0)!==(m.home_score||0)+(m.away_score||0)).slice(-20).reverse().forEach(m=>A.push(['w',`الأهداف المسجلة (${goalsBy[m.id]||0}) لا تطابق النتيجة ${m.home_score}-${m.away_score}: ${tname(m.ht)} × ${tname(m.at)}`,`match-admin.html?match=${m.id}&tournament=${TID}&tid=${TID}`,'راجع']));
  list.filter(m=>m.status!=='completed'&&(!m.home_team_id||!m.away_team_id)).forEach(m=>A.push(['w',`فريقا المباراة ${m.match_no?'م'+m.match_no:''} لم يُحددا بعد`,withTid('tournament-import.html'),'عبّئ']));
+ try{const [pp,rc]=await Promise.all([sb.from('players').select('id',{count:'exact',head:true}).eq('tournament_id',TID).eq('submission_status','pending').neq('is_active',false),sb.from('team_roster_changes').select('id',{count:'exact',head:true}).eq('tournament_id',TID).is('seen_at',null)]);
+  const np=pp.count||0,nc=rc.count||0;const bd=$('teamsBdg');if(bd){bd.style.display=(np||nc)?'block':'none';bd.textContent=np?np+' بانتظار':nc+' تغيير'}
+  if(np)A.unshift(['w',`قوائم الفرق: ${np} لاعب بانتظار اعتمادك`,withTid('team-submissions-review.html'),'راجع']);
+  if(nc)A.unshift(['w',`الإداريون عدّلوا القوائم: ${nc} تغيير لم تطّلع عليه`,withTid('team-submissions-review.html'),'اطّلع']);}catch(_){}
  const shown=A.slice(0,8);
  $('alCount').textContent=A.length?`${A.length} تنبيه`:'';
  $('alerts').innerHTML=shown.length?shown.map(a=>`<div class="al ${a[0]}"><i></i><span>${esc(a[1])}</span><a href="${esc(a[2])}">${a[3]}</a></div>`).join('')+(A.length>8?`<div class="al"><span style="color:var(--muted)">و${A.length-8} تنبيهات أخرى</span></div>`:''):'<div class="al o"><i></i><span>كل شيء على ما يرام</span></div>';

@@ -92,7 +92,7 @@ function render(t){X.setTransform(1,0,0,1,0,0);
   stadium(t,1);motes(t,90,21,.7);
   const orbit=u=>{const a=-Math.PI*.12+u*Math.PI*1.25;return [960+Math.cos(a)*(760+u*500),470-Math.sin(a)*260+u*160]};
   comet(t,0.2,3.6,110,150,orbit,6);
-  logo(t,0.9,960,420,400,'نلتقي في الملعب','الانطلاق 8 فبراير 2027');
+  logo(t,0.9,960,420,400,'نلتقي في الملعب','الانطلاق أول رمضان');
   // lighten and fade to soft blue-white
   const lt=cl((t-4.3)/1.5);if(lt>0){X.globalCompositeOperation='screen';X.fillStyle=`rgba(160,200,235,${.55*lt})`;X.fillRect(0,0,W,H);X.globalCompositeOperation='source-over';X.fillStyle=`rgba(235,243,250,${lt*lt*.9})`;X.fillRect(0,0,W,H)}
   const f=1-cl(t/0.5);if(f>0){X.fillStyle=`rgba(0,0,0,${f})`;X.fillRect(0,0,W,H)}

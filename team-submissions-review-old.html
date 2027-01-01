@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta name="robots" content="noindex">
+<script src="admin-theme.js?v=55.5"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="auth-guard.js"></script>
+<script src="admin-links.js?v=54.4" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#071426">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest-admin.webmanifest">
+<link rel="apple-touch-icon" href="admin-icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+
+<title>مراجعة بيانات الفرق</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Tajawal",sans-serif}
+body{background:#0d1117;color:#e6edf3;direction:rtl;min-height:100vh;padding:20px}
+.wrap{max-width:920px;margin:0 auto}
+h1{font-size:20px;color:#c9a84c;margin-bottom:18px}
+.team-sel{margin-bottom:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+select{width:100%;padding:10px;background:#161b22;border:1px solid #30363d;border-radius:8px;color:#e6edf3;font-size:14px;font-family:inherit}
+.link-box{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:12px;margin-bottom:20px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.link-box code{background:#0d1117;padding:4px 10px;border-radius:6px;color:#3fb950;direction:ltr;display:inline-block}
+.copy-btn{background:#21262d;border:1px solid #30363d;color:#c9d1d9;padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer}
+.sec{background:#161b22;border:1px solid #30363d;border-radius:14px;padding:18px;margin-bottom:16px}
+.sec h2{font-size:15px;color:#c9a84c;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.badge{font-size:11px;padding:3px 10px;border-radius:10px;font-weight:800}
+.b-pending{background:rgba(255,193,7,.15);color:#ffc107}
+.b-approved{background:rgba(63,185,80,.15);color:#3fb950}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;margin-bottom:12px}
+.kv div{color:#b7c6dc}
+.kv b{color:#e6edf3}
+.docs{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.doc-link{background:#21262d;border:1px solid #30363d;padding:8px 14px;border-radius:8px;font-size:12px;color:#58a6ff;cursor:pointer}
+.actions{display:flex;gap:10px}
+.btn-app{background:#3fb950;color:#0d1117;font-weight:800;border:none;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px}
+.btn-rej{background:#f85149;color:#fff;font-weight:800;border:none;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px}
+.player-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #21262d}
+.player-row img.jersey{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#21262d}
+.photo-upload{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#21262d;border:1px solid #4b617c;color:#8dc8ff;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer}.photo-upload input{display:none}
+.new-player{display:grid;grid-template-columns:2fr 80px 1fr auto;gap:8px;padding:12px;background:#0d1117;border:1px dashed #3fb950;border-radius:10px;margin-bottom:12px}.new-player input{min-width:0;background:#161b22;border:1px solid #30363d;border-radius:7px;color:#fff;padding:8px;font-family:inherit}
+.empty{text-align:center;padding:30px;color:#8b949e;font-size:13px}
+@media(max-width:640px){body{padding:12px}.team-sel{grid-template-columns:1fr}.new-player{grid-template-columns:1fr 70px}.new-player .wide{grid-column:1/-1}.actions{flex-wrap:wrap}.player-row{align-items:flex-start}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin-v37.css?v=37.7">
+<style id="v37a-auto">
+/* V0.37: تحويل آلي للألوان الداكنة في هذه الصفحة إلى الهوية الجديدة */
+body.v37a select{background:var(--v-solid)!important}
+body.v37a .link-box{background:var(--v-surface)!important}
+body.v37a .link-box code{background:var(--v-surface)!important}
+body.v37a .copy-btn{background:var(--v-surface)!important}
+body.v37a .sec{background:var(--v-surface)!important}
+body.v37a .doc-link{background:var(--v-surface)!important}
+body.v37a .photo-upload{background:var(--v-surface)!important}
+</style>
+<script src="admin-ux.js?v=37.6" defer></script>
+</head>
+<body class="v37a">
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+    <h1 style="margin:0">✅ مراجعة وتعديل بيانات الفرق</h1>
+    <a href="./admin-home.html" style="background:#21262d;border:1px solid #30363d;color:#e6edf3;padding:9px 16px;border-radius:10px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap">← لوحة الأدمن</a>
+  </div>
+  <div class="team-sel">
+    <select id="tournamentSel" onchange="changeTournament()"><option>اختر البطولة...</option></select>
+    <select id="teamSel" onchange="loadTeam()"><option>اختر الفريق...</option></select>
+  </div>
+  <div style="margin:0 0 14px"><button class="copy-btn" style="padding:10px 14px;font-size:14px" onclick="issueAllCodes()">🔑 إصدار روابط ورموز كل الفرق وإرسالها بواتساب</button></div>
+  <div id="allCodes"></div>
+  <div id="content"></div>
+</div>
+
+<script src="supabase-config.js"></script>
+<script>
+const sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+const qs=new URLSearchParams(location.search);
+let CUR=null,TOUR_ID=qs.get('tid')||localStorage.getItem('adminTournamentId')||'',ALL_TEAMS=[];
+
+async function initTournaments(){
+  const {data:tours,error}=await sb.from('tournaments').select('id,name,season_label').order('created_at',{ascending:false});
+  const sel=document.getElementById('tournamentSel');
+  if(error||!tours?.length){sel.innerHTML='<option value="">لا توجد بطولات</option>';return;}
+  sel.innerHTML='<option value="">اختر البطولة أولًا...</option>'+tours.map(t=>`<option value="${t.id}">${t.name}${t.season_label?' — '+t.season_label:''}</option>`).join('');
+  if(!tours.some(t=>String(t.id)===String(TOUR_ID)))TOUR_ID=String(tours[0].id);
+  sel.value=TOUR_ID;
+  localStorage.setItem('adminTournamentId',TOUR_ID);
+  await initTeams();
+}
+async function initTeams(){
+  const {data:teams,error:e1}=await sb.from('teams').select('id,name_ar,name,tournament_id,coach_status').eq('tournament_id',TOUR_ID).order('name_ar');
+  if(e1){document.getElementById('teamSel').outerHTML='<div class="empty">⚠️ فشل تحميل الفرق: '+e1.message+'</div>';return;}
+  ALL_TEAMS=teams||[];
+  const sel=document.getElementById('teamSel');
+  sel.innerHTML='<option value="">اختر فريقًا من البطولة...</option>'+ALL_TEAMS.map(t=>
+    `<option value="${t.id}">${t.name_ar||t.name} ${t.coach_status==='pending'?'🟡':''}</option>`
+  ).join('');
+}
+async function changeTournament(){TOUR_ID=document.getElementById('tournamentSel').value;localStorage.setItem('adminTournamentId',TOUR_ID);CUR=null;document.getElementById('content').innerHTML='';await initTeams();}
+
+async function loadTeam(){
+  const id=document.getElementById('teamSel').value;
+  if(!id){document.getElementById('content').innerHTML='';return;}
+  const {data:team}=await sb.from('teams').select('id,tournament_id,name_ar,name_en,short_name,team_code,logo_url,country,city,group_code,sort_order,is_active,created_at,updated_at,primary_color,secondary_color,shirt_style,name,code,color,logo,manager_name,manager_nationality,manager_image,coach_name,coach_nationality,coach_image,group_id,group_seed,submitted_by_name,coach_status,admin_nationality,admin_photo_url,coach_photo_url,team_emoji,team_photo_url,external_source,external_team_id').eq('id',id).single();
+  {const {data:tp}=await sb.rpc('admin_team_private',{p_team:id});if(team&&tp)Object.assign(team,tp);}
+  CUR=team;
+  const {data:players}=await sb.from('players').select('id,tournament_id,team_id,full_name_ar,full_name_en,shirt_number,position,nationality,is_active,created_at,updated_at,photo_url,name,number,image,role,goals,yellow_cards,red_cards,is_injured,injury_note,jersey_photo_url,is_goalkeeper,submission_status,suspended_matches_remaining,external_source,external_player_id').eq('team_id',id).order('is_goalkeeper',{ascending:false});
+  {const {data:pp}=await sb.rpc('admin_players_private',{p_team:id});const M=new Map((pp||[]).map(x=>[x.id,x]));(players||[]).forEach(p=>Object.assign(p,M.get(p.id)||{}));}
+
+  const link=location.origin+location.pathname.replace('team-submissions-review.html','team-submit.html')+'?token='+team.submit_token;
+
+  let adminDocUrl='',adminPhotoUrl=team.admin_photo_url||'';
+  if(team.admin_doc_url){const{data}=await sb.storage.from('team-docs').createSignedUrl(team.admin_doc_url,3600);adminDocUrl=data?.signedUrl;}
+
+  let coachIdUrl='',coachPhotoUrl=team.coach_photo_url||'';
+  if(team.coach_id_url){const{data}=await sb.storage.from('team-docs').createSignedUrl(team.coach_id_url,3600);coachIdUrl=data?.signedUrl;}
+
+  let html=`
+    <div class="link-box">
+      🔗 رابط الإدخال لهذا الفريق:
+      <code id="linkTxt">${link}</code>
+      <button class="copy-btn" onclick="navigator.clipboard.writeText('${link}');this.textContent='✅ نُسخ'">نسخ</button>
+    </div>
+    <div class="link-box">
+      🔑 رمز الدخول الخماسي: يُحفظ مشفّرًا ولا يمكن عرضه بعد إصداره.
+      <button class="copy-btn" onclick="issueCode('${team.id}')">إصدار رمز جديد وإرساله</button>
+      <div id="codeOut"></div>
+    </div>
+
+    <div class="sec">
+      <h2>🧑‍💼 الإداري</h2>
+      <div class="kv">
+        <div>الاسم: <input id="adminNameEdit" value="${(team.submitted_by_name||'').replace(/"/g,'&quot;')}" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:6px 8px;font-family:inherit"></div>
+        <div>الجنسية: <input id="adminNatEdit" value="${(team.admin_nationality||'').replace(/"/g,'&quot;')}" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:6px 8px;font-family:inherit"></div>
+      </div>
+      <div class="docs">
+        ${adminDocUrl?`<a class="doc-link" href="${adminDocUrl}" target="_blank">🪪 الهوية/الجواز</a>`:''}
+        ${adminPhotoUrl?`<a class="doc-link" href="${adminPhotoUrl}" target="_blank">📷 عرض الصورة</a><button class="btn-rej" onclick="clearAdminPhoto()">🗑️ حذف الصورة</button>`:''}
+        <label class="photo-upload">📷 رفع/استبدال الصورة<input type="file" accept="image/*" onchange="replaceStaffPhoto('admin',this)"></label>
+        <button class="btn-app" onclick="saveAdmin()">💾 حفظ التعديل</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>🧑‍🏫 المدرب <span class="badge ${team.coach_status==='approved'?'b-approved':'b-pending'}">${team.coach_status==='approved'?'معتمد':'بانتظار المراجعة'}</span></h2>
+      <div class="kv">
+        <div>الاسم: <input id="coachNameEdit" value="${(team.coach_name||'').replace(/"/g,'&quot;')}" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:6px 8px;font-family:inherit"></div>
+        <div>الجنسية: <input id="coachNatEdit" value="${(team.coach_nationality||'').replace(/"/g,'&quot;')}" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:6px 8px;font-family:inherit"></div>
+        <div>أُدخلت بواسطة: <b>${team.submitted_by_name||'—'}</b></div>
+      </div>
+      <div class="docs">
+        ${coachIdUrl?`<a class="doc-link" href="${coachIdUrl}" target="_blank">🪪 عرض الهوية/الجواز</a>`:''}
+        ${coachPhotoUrl?`<a class="doc-link" href="${coachPhotoUrl}" target="_blank">📷 عرض الصورة</a>`:''}
+        <label class="photo-upload">📷 رفع/استبدال الصورة<input type="file" accept="image/*" onchange="replaceStaffPhoto('coach',this)"></label>
+        <button class="btn-app" onclick="saveCoach()">💾 حفظ التعديل</button>
+      </div>
+      ${team.coach_status!=='approved'?`<div class="actions"><button class="btn-app" onclick="approveCoach()">✓ اعتماد المدرب</button></div>`:''}
+    </div>
+
+    <div class="sec">
+      <h2>⚽ اللاعبون (${(players||[]).length})</h2>
+      <div class="new-player">
+        <input id="newPlayerName" class="wide" placeholder="اسم اللاعب الجديد">
+        <input id="newPlayerNumber" type="number" min="0" placeholder="الرقم">
+        <input id="newPlayerNationality" placeholder="الجنسية">
+        <label class="photo-upload">📷 الصورة<input id="newPlayerPhoto" type="file" accept="image/*"></label>
+        <button class="btn-app" onclick="addNewPlayer()">➕ إضافة اللاعب</button>
+      </div>
+      ${!players||!players.length?'<div class="empty">لا يوجد لاعبون مُدخلون بعد</div>':players.map(p=>`
+        <div class="player-row" style="flex-wrap:wrap">
+          <label style="cursor:pointer" title="اضغط لاستبدال الصورة">
+            ${p.jersey_photo_url?`<img class="jersey" id="jimg-${p.id}" src="${p.jersey_photo_url}">`:`<div class="jersey" id="jimg-${p.id}" style="display:flex;align-items:center;justify-content:center">👤</div>`}
+            <input type="file" accept="image/*" style="display:none" onchange="replacePhoto('${p.id}',this)">
+          </label>
+          <div style="flex:1;min-width:220px;display:flex;gap:8px;flex-wrap:wrap">
+            <input id="pname-${p.id}" value="${(p.full_name_ar||p.name||'').replace(/"/g,'&quot;')}" placeholder="الاسم" style="flex:2;min-width:120px;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:6px 8px;font-family:inherit">
+            <input id="pnum-${p.id}" value="${p.number??''}" placeholder="#" style="width:50px;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:6px 8px;font-family:inherit;text-align:center">
+            <input id="pnat-${p.id}" value="${(p.nationality||'').replace(/"/g,'&quot;')}" placeholder="الجنسية" style="flex:1;min-width:90px;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:6px 8px;font-family:inherit">
+            <label style="font-size:12px;color:#ffd700;display:flex;align-items:center;gap:4px"><input type="checkbox" id="pgk-${p.id}" ${p.is_goalkeeper?'checked':''}> 🧤</label>
+            <label style="font-size:11.5px;color:#f85149;display:flex;align-items:center;gap:4px;background:rgba(248,81,73,.1);padding:4px 8px;border-radius:6px">🚫 موقوف <input type="number" id="psusp-${p.id}" value="${p.suspended_matches_remaining||0}" min="0" style="width:40px;background:#0d1117;border:1px solid #f85149;border-radius:4px;color:#f85149;padding:2px 4px;text-align:center;font-family:inherit"> مباراة</label>
+          </div>
+          <span class="badge ${p.submission_status==='approved'?'b-approved':'b-pending'}">${p.submission_status==='approved'?'معتمد':'بانتظار'}</span>
+          <button class="doc-link" onclick="viewDocs('${p.id_photo_url||''}')">🪪 الهوية/الجواز</button>
+          <button class="btn-app" onclick="savePlayer('${p.id}')">💾 حفظ</button>
+          ${p.submission_status!=='approved'?`<button class="btn-app" onclick="approvePlayer('${p.id}')">✓ اعتماد</button>`:''}
+          <button class="btn-rej" onclick="rejectPlayer('${p.id}')">✕ حذف</button>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById('content').innerHTML=html;
+  loadChanges(team.id);
+}
+
+/* ===== V0.43.1: رموز الدخول وإرسالها، وسجل تغييرات القائمة ===== */
+const submitLink=t=>location.origin+location.pathname.replace('team-submissions-review.html','team-submit.html')+'?token='+t;
+const escH=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function waText(team,link,code){
+  const tn=document.getElementById('tournamentSel')?.selectedOptions?.[0]?.textContent||'البطولة';
+  const is27=(document.getElementById('tournamentSel')?.value||'')==='c983ee0c-4434-470d-b0a2-6e6efe1ad650';
+  if(is27)return `السلام عليكم ورحمة الله\nرابط إدخال بيانات فريق «${team}» — ${tn}:\n${link}\nرمز الدخول: ${code}\n\nحسب اللائحة: 13 لاعبًا كحد أقصى (فوق 18 سنة) + الإداري والمدرب.\nلكل لاعب: الاسم والرقم والمركز والجنسية، مع صورة شخصية حديثة وصورة الهوية أو الجواز.\nآخر موعد للتسليم: 14 يناير 2027.\nيمكنكم الإدخال من الجوال مباشرة، أو رفع نموذج Word أو ملف Excel من الرابط نفسه.\nالهوية أو الجواز لا تظهر للجمهور، ولا يظهر شيء قبل اعتماد اللجنة.\nالاستبدال بعد اعتماد القائمة: في الدور الأول فقط، بحد أقصى لاعبين، قبل المباراة بـ24 ساعة وبموافقة اللجنة.`;
+  return `السلام عليكم ورحمة الله\nرابط إدخال بيانات فريق «${team}» — ${tn}:\n${link}\nرمز الدخول: ${code}\n\nيرجى إدخال اللاعبين: الاسم والرقم والمركز والجنسية، مع صورة حديثة وصورة الهوية.\nالهوية لا تظهر للجمهور. يمكنكم التعديل أو استبدال لاعب في أي وقت بنفس الرابط.`;
+}
+function codeRow(r){
+  const link=submitLink(r.token),msg=waText(r.team,link,r.code);
+  return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid rgba(255,255,255,.1)">
+    <b style="min-width:120px">${escH(r.team)}</b><code style="font-size:18px;letter-spacing:4px">${escH(r.code)}</code>
+    <a class="copy-btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">واتساب</a>
+    <button class="copy-btn" data-msg="${escH(msg)}" onclick="navigator.clipboard.writeText(this.dataset.msg);this.textContent='✅ نُسخت الرسالة'">نسخ الرسالة</button></div>`;
+}
+async function issueCode(teamId){
+  if(!confirm('سيُصدر رمز جديد لهذا الفريق، والرمز القديم يتوقف عن العمل. متابعة؟'))return;
+  const {data,error}=await sb.rpc('admin_issue_team_code',{p_team_id:teamId});
+  const box=document.getElementById('codeOut');
+  if(error){box.innerHTML=`<div style="color:#ff6b6b">تعذر الإصدار: ${escH(error.message)}</div>`;return;}
+  box.innerHTML=codeRow(data)+'<small>احفظ الرمز الآن أو أرسله؛ لن يظهر مرة أخرى.</small>';
+}
+async function issueAllCodes(){
+  if(!TOUR_ID)return;
+  if(!confirm('سيُصدر رمز جديد لكل فرق هذه البطولة، والرموز القديمة تتوقف. متابعة؟'))return;
+  const out=document.getElementById('allCodes');out.innerHTML='⏳ جاري الإصدار...';
+  const {data:teams}=await sb.from('teams').select('id,name_ar,name').eq('tournament_id',TOUR_ID).order('name_ar');
+  const rows=[];const errs=[];
+  for(const t of teams||[]){const {data,error}=await sb.rpc('admin_issue_team_code',{p_team_id:t.id});if(error)errs.push((t.name_ar||t.name)+': '+error.message);else rows.push(data);}
+  out.innerHTML=`<div class="sec"><h2>🔑 روابط ورموز الفرق (${rows.length})</h2><small>احفظها أو أرسلها الآن؛ الرموز لا تُعرض مرة أخرى.</small>${rows.map(codeRow).join('')}${errs.length?`<div style="color:#ff6b6b;margin-top:8px">${errs.map(escH).join('<br>')}</div>`:''}</div>`;
+}
+const CHG_LABEL={added:'➕ إضافة',updated:'✏️ تعديل',renamed:'🔁 تغيير اسم',removed:'🚫 استبعاد',restored:'↩️ إعادة'};
+async function loadChanges(teamId){
+  const host=document.getElementById('content');if(!host)return;
+  const {data,error}=await sb.from('team_roster_changes').select('id,action,summary,created_at,seen_at').eq('team_id',teamId).order('created_at',{ascending:false}).limit(40);
+  if(error||!data?.length)return;
+  const unseen=data.filter(x=>!x.seen_at).length;
+  const box=document.createElement('div');box.className='sec';box.id='chgSec';
+  box.innerHTML=`<h2>📝 سجل تغييرات القائمة من الإداري ${unseen?`<span style="background:#c62828;color:#fff;border-radius:10px;padding:2px 8px;font-size:12px">${unseen} جديد</span>`:''}</h2>
+    ${data.map(x=>`<div style="padding:7px 0;border-top:1px solid rgba(255,255,255,.08);${x.seen_at?'opacity:.7':''}"><b>${CHG_LABEL[x.action]||x.action}</b> — ${escH(x.summary)} <small>${new Date(x.created_at).toLocaleString('ar-AE',{dateStyle:'short',timeStyle:'short'})}</small></div>`).join('')}
+    ${unseen?`<button class="copy-btn" onclick="markSeen('${teamId}')">تمت المراجعة</button>`:''}`;
+  host.prepend(box);
+}
+async function markSeen(teamId){
+  await sb.from('team_roster_changes').update({seen_at:new Date().toISOString()}).eq('team_id',teamId).is('seen_at',null);
+  document.getElementById('chgSec')?.remove();loadChanges(teamId);
+}
+
+async function clearAdminPhoto(){
+  if(!confirm('حذف الصورة الفوتوغرافية للإداري؟'))return;
+  const {error}=await sb.from('teams').update({admin_photo_url:null}).eq('id',CUR.id);
+  if(error){alert('فشل: '+error.message);return;}
+  loadTeam();
+}
+async function saveAdmin(){
+  const name=document.getElementById('adminNameEdit').value.trim();
+  const nat=document.getElementById('adminNatEdit').value.trim();
+  const {error}=await sb.from('teams').update({submitted_by_name:name||null,admin_nationality:nat||null}).eq('id',CUR.id);
+  if(error){alert('فشل الحفظ: '+error.message);return;}
+  loadTeam();
+}
+async function saveCoach(){
+  const name=document.getElementById('coachNameEdit').value.trim();
+  const nat=document.getElementById('coachNatEdit').value.trim();
+  const {error}=await sb.from('teams').update({coach_name:name||null,coach_nationality:nat||null}).eq('id',CUR.id);
+  if(error){alert('فشل الحفظ: '+error.message);return;}
+  loadTeam();
+}
+async function savePlayer(id){
+  const name=document.getElementById('pname-'+id).value.trim();
+  const num=document.getElementById('pnum-'+id).value.trim();
+  const nat=document.getElementById('pnat-'+id).value.trim();
+  const gk=document.getElementById('pgk-'+id).checked;
+  const susp=parseInt(document.getElementById('psusp-'+id).value)||0;
+  if(!name){alert('أدخل اسم اللاعب');return;}
+  const {error}=await sb.from('players').update({
+    name,full_name_ar:name,
+    number:num?parseInt(num):null,
+    nationality:nat||null,
+    is_goalkeeper:gk,
+    suspended_matches_remaining:susp
+  }).eq('id',id);
+  if(error){alert('فشل الحفظ: '+error.message);return;}
+  loadTeam();
+}
+function resizeImageToBlob(file,maxSize){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    const reader=new FileReader();
+    reader.onload=e=>{img.onload=()=>{
+      let w=img.width,h=img.height;
+      if(w>h){if(w>maxSize){h=Math.round(h*maxSize/w);w=maxSize}}else{if(h>maxSize){w=Math.round(w*maxSize/h);h=maxSize}}
+      const canvas=document.createElement('canvas');
+      canvas.width=w;canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('تعذر تجهيز الصورة')),'image/jpeg',0.86);
+    };img.onerror=reject;img.src=e.target.result};
+    reader.onerror=reject;
+    reader.readAsDataURL(file);
+  });
+}
+async function replacePhoto(id,input){
+  const f=input.files[0];
+  if(!f)return;
+  const el=document.getElementById('jimg-'+id);
+  try{
+    const url=await uploadPublicPhoto(f,'player-'+id,480);
+    const {error}=await sb.from('players').update({jersey_photo_url:url}).eq('id',id);
+    if(error){alert('فشل حفظ الصورة: '+error.message);return;}
+    if(el.tagName==='IMG')el.src=url;else el.outerHTML=`<img class="jersey" id="jimg-${id}" src="${url}">`;
+  }catch(err){alert('تعذرت قراءة الصورة');}
+  input.value='';
+}
+async function uploadPublicPhoto(file,label,maxSize=720){
+  const blob=await resizeImageToBlob(file,maxSize),path=`team-${CUR.id}/${label}-${Date.now()}.jpg`;
+  const {error}=await sb.storage.from('team-public').upload(path,blob,{contentType:'image/jpeg'});
+  if(error)throw error;
+  const {data}=sb.storage.from('team-public').getPublicUrl(path);
+  return data.publicUrl;
+}
+async function replaceStaffPhoto(kind,input){
+  const file=input.files?.[0];if(!file||!CUR)return;
+  try{const field=kind==='coach'?'coach_photo_url':'admin_photo_url',url=await uploadPublicPhoto(file,kind,720),{error}=await sb.from('teams').update({[field]:url}).eq('id',CUR.id);if(error)throw error;await loadTeam();}catch(error){alert('فشل رفع الصورة: '+error.message)}finally{input.value='';}
+}
+async function addNewPlayer(){
+  if(!CUR)return;const name=document.getElementById('newPlayerName').value.trim(),number=parseInt(document.getElementById('newPlayerNumber').value)||null,nationality=document.getElementById('newPlayerNationality').value.trim()||null,file=document.getElementById('newPlayerPhoto').files?.[0];
+  if(!name){alert('أدخل اسم اللاعب');return;}
+  const {data,error}=await sb.from('players').insert({team_id:CUR.id,tournament_id:CUR.tournament_id,name,full_name_ar:name,number,nationality,submission_status:'pending'}).select('id').single();
+  if(error){alert('فشل إضافة اللاعب: '+error.message);return;}
+  if(file){try{const url=await uploadPublicPhoto(file,'player-'+data.id,480);await sb.from('players').update({jersey_photo_url:url}).eq('id',data.id);}catch(error){alert('أُضيف اللاعب لكن تعذر رفع صورته: '+error.message)}}
+  await loadTeam();
+}
+async function approveCoach(){
+  await sb.from('teams').update({coach_status:'approved'}).eq('id',CUR.id);
+  loadTeam();
+}
+async function approvePlayer(id){
+  await sb.from('players').update({submission_status:'approved'}).eq('id',id);
+  loadTeam();
+}
+async function rejectPlayer(id){
+  if(!confirm('حذف هذا اللاعب نهائيًا؟'))return;
+  await sb.from('players').delete().eq('id',id);
+  loadTeam();
+}
+async function viewDocs(docPath){
+  if(!docPath){alert('لم تُرفع وثيقة هوية/جواز لهذا اللاعب');return;}
+  const{data}=await sb.storage.from('team-docs').createSignedUrl(docPath,3600);
+  if(data?.signedUrl)window.open(data.signedUrl,'_blank');
+}
+
+window.loadTeam=loadTeam;window.approveCoach=approveCoach;window.approvePlayer=approvePlayer;window.rejectPlayer=rejectPlayer;window.viewDocs=viewDocs;
+window.saveAdmin=saveAdmin;window.clearAdminPhoto=clearAdminPhoto;window.saveCoach=saveCoach;window.savePlayer=savePlayer;window.replacePhoto=replacePhoto;window.replaceStaffPhoto=replaceStaffPhoto;window.addNewPlayer=addNewPlayer;window.changeTournament=changeTournament;
+initTournaments();
+</script>
+
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').then(reg=>{
+    reg.update();
+    reg.addEventListener('updatefound',()=>{
+      const nw=reg.installing;
+      nw.addEventListener('statechange',()=>{
+        if(nw.state==='installed'&&navigator.serviceWorker.controller)
+          window.location.reload();
+      });
+    });
+  });
+  navigator.serviceWorker.addEventListener('controllerchange',()=>window.location.reload());
+}
+</script>
+</body>
+</html>
