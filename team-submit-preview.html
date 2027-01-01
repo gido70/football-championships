@@ -110,6 +110,7 @@ body.mode-bulk .pp-status{display:flex;gap:12px;flex-wrap:wrap}
 .way.sel{outline:3px solid #1f6fb2;outline-offset:2px}
 .num-hint{display:block;margin-top:4px;font-size:11.5px;color:#8a5a00}
 body:not(.mode-bulk) .num-hint{display:none}
+.infobox{margin:10px 0;padding:11px 13px;border:1.5px solid #1f6fb2;border-radius:12px;background:#eef5fc;color:#13324d;font-size:13.5px;line-height:1.85}
 .save-note{font-size:12.5px;color:#8b949e;text-align:center;margin-top:8px;line-height:1.8}
 @media(max-width:420px){body{padding:12px}.card{padding:16px}.sec-h{font-size:16px}}
 </style>
@@ -276,6 +277,7 @@ async function buildForm(){
         <div class="warnbox">⚠️ <b>تنبيه مهم:</b> أي خطأ في رقم اللاعب داخل اسم الصورة يضع صورته أو هويته عند لاعب آخر وباسم خاطئ. تأكد أن رقم كل صورة هو رقم صاحبها، وأن <b>اسم اللاعب يطابق صورته وهويته أو جوازه</b>.</div>
         <div class="g-item"><span class="ic">📝</span><div>اكتب عندك لكل لاعب: <b>الاسم الكامل، ورقم القميص، والجنسية، والمركز</b>.</div></div>
         <div class="g-item"><span class="ic">🔤</span><div><b>الأسماء بالعربي</b> (الإداري والمدرب واللاعبون). الأرقام تُكتب كما تشاء.</div></div>
+        <div class="infobox">💾 <b>كل حفظ يصل مباشرة إلى إدارة المنصة.</b> لا تحتاج أن تكمل الـ13 لاعبًا مرة واحدة: سجّل من تعرفهم واضغط «حفظ البيانات»، ثم ارجع بالرابط نفسه بعد ساعة أو يوم وأكمل البقية.<br>⚠️ لذلك <b>لا تكتب إلا أسماء حقيقية مؤكدة</b>؛ أي اسم تحفظه يظهر فورًا عند إدارة المنصة. إن لم تتأكد من لاعب فاتركه حتى تتأكد.</div>
         <div class="g-item"><span class="ic">🔒</span><div>صور الهوية والجواز <b>خاصة باللجنة</b> ولا تظهر للجمهور أبدًا، ولا يظهر شيء قبل اعتماد اللجنة.</div></div>
       </div>
     </details>
@@ -372,6 +374,7 @@ async function buildForm(){
     <div id="xlsxMsg" hidden></div>
 
     <div class="sec-h"><i>٥</i><div>احفظ<small>تستطيع العودة بالرابط نفسه للتعديل قبل البطولة</small></div></div>
+    <div class="infobox">💾 <b>كل حفظ يصل مباشرة إلى إدارة المنصة.</b> لا تحتاج أن تكمل الـ13 لاعبًا مرة واحدة: سجّل من تعرفهم واضغط «حفظ البيانات»، ثم ارجع بالرابط نفسه بعد ساعة أو يوم وأكمل البقية.<br>⚠️ لذلك <b>لا تكتب إلا أسماء حقيقية مؤكدة</b>؛ أي اسم تحفظه يظهر فورًا عند إدارة المنصة. إن لم تتأكد من لاعب فاتركه حتى تتأكد.</div>
     <label class="confirm"><input type="checkbox" id="confirmMatch"><span>راجعتُ القائمة: <b>كل اسم يطابق صورته وهويته أو جوازه</b>، وكل رقم هو رقم صاحبه.</span></label>
     <button type="button" class="submit-btn" id="submitBtn" onclick="submitAll()">💾 حفظ البيانات</button>
     <div class="save-note">بعد الحفظ تصل القائمة للجنة لمراجعتها، ولا يظهر شيء للجمهور قبل اعتمادها.</div>
