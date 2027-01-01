@@ -111,6 +111,7 @@ body.mode-bulk .pp-status{display:flex;gap:12px;flex-wrap:wrap}
 .num-hint{display:block;margin-top:4px;font-size:11.5px;color:#8a5a00}
 body:not(.mode-bulk) .num-hint{display:none}
 .infobox{margin:10px 0;padding:11px 13px;border:1.5px solid #1f6fb2;border-radius:12px;background:#eef5fc;color:#13324d;font-size:13.5px;line-height:1.85}
+.num-dup-msg{display:none;margin-top:4px;font-size:12.5px;font-weight:700;color:#b3261e}
 .save-note{font-size:12.5px;color:#8b949e;text-align:center;margin-top:8px;line-height:1.8}
 @media(max-width:420px){body{padding:12px}.card{padding:16px}.sec-h{font-size:16px}}
 </style>
@@ -399,6 +400,9 @@ const clearedFields=new Set();
 function numOpts(v){v=(v==null?'':String(v)).trim();let o='<option value="">— اختر —</option>';for(let i=1;i<=100;i++)o+=`<option value="${i}"${String(i)===v?' selected':''}>${i}</option>`;if(v&&!/^([1-9]\d?|100)$/.test(v))o+=`<option value="${esc(v)}" selected>${esc(v)}</option>`;return o}
 function setNum(el,v){if(!el)return;v=(v==null?'':String(v)).trim().replace(/^0+(?=\d)/,'');if(v&&el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o)}el.value=v;checkDupNums()}
 function dupNums(){const seen={},d=new Set();document.querySelectorAll('.player-card').forEach(c=>{const k=c.id.replace('player_','');const v=(document.getElementById('p'+k+'_num')?.value||'').trim();if(!v)return;if(seen[v])d.add(v);seen[v]=1});return d}
+function onNumPick(el){const v=(el.value||'').trim();const other=v&&[...document.querySelectorAll('select[id$=_num]')].find(x=>x!==el&&(x.value||'').trim()===v);const h=el.parentElement.querySelector('.num-dup-msg')||el.parentElement.appendChild(Object.assign(document.createElement('small'),{className:'num-dup-msg'}));
+  if(other){const on=other.id.replace(/^p(\d+)_num$/,'$1');const nm=(document.getElementById('p'+on+'_name')?.value||'').trim()||('لاعب '+on);el.value='';h.textContent='⛔ الرقم '+v+' مسجّل للاعب «'+nm+'» — اختر رقمًا آخر';h.style.display='block';setTimeout(()=>{h.style.display='none'},6000)}else{h.style.display='none'}
+  checkDupNums()}
 function checkDupNums(){const d=dupNums();document.querySelectorAll('.player-card').forEach(c=>{const k=c.id.replace('player_','');const el=document.getElementById('p'+k+'_num');if(el){const on=d.has((el.value||'').trim());el.classList.toggle('num-dup',on);if(on){el.style.setProperty('border-color','#d93025','important');el.style.setProperty('background','#fff1f0','important')}else{el.style.removeProperty('border-color');el.style.removeProperty('background')}}})}
 function uploadBox(key,previewUrl,uploadedFlag){
   const inner=previewUrl
@@ -480,17 +484,15 @@ function addPlayer(isFirst,existing){
   div.className='player-card';
   div.id='player_'+n;
   if(existing&&existing.id)div.setAttribute('data-id',existing.id);
-  const gkChecked=existing?existing.is_goalkeeper:isFirst;
   const removeBtn=existing&&existing.id
     ? `<button type="button" class="rm-player" onclick="deleteExistingPlayer(${n},'${existing.id}')">🔁 استبعاد / استبدال</button>`
     : (n>1?`<button type="button" class="rm-player" onclick="removePlayer(${n})">✕ إزالة</button>`:'');
   div.innerHTML=`
     <span class="pnum">لاعب ${n}</span>
     ${removeBtn}
-    <label class="gk-check"><input type="checkbox" id="p${n}_gk" ${gkChecked?'checked':''}> 🧤 حارس مرمى</label>
     <div class="row2">
       <div class="field"><label>الاسم الكامل (بالعربي)</label><input type="text" id="p${n}_name" value="${esc(existing?.name)}"></div>
-      <div class="field"><label>رقم القميص</label><select id="p${n}_num" onchange="checkDupNums()">${numOpts(existing?.number)}</select><small class="num-hint">يجب أن يطابق رقم صورته في الملف</small></div>
+      <div class="field"><label>رقم القميص</label><select id="p${n}_num" onchange="onNumPick(this)">${numOpts(existing?.number)}</select><small class="num-hint">يجب أن يطابق رقم صورته في الملف</small></div>
     </div>
     <div class="row2">
       <div class="field"><label>الجنسية</label><input type="text" id="p${n}_nat" value="${esc(existing?.nationality)}"></div>
@@ -593,7 +595,7 @@ async function importBulkPhotos(input){
     if(!n&&mm){ // V0.61.4: رقم جديد ← خانة لاعب جديدة بالرقم (حتى 13)
       const cards=[...document.querySelectorAll('.player-card')];
       const blank=cards.find(c=>{const k=c.id.replace('player_','');return !(document.getElementById('p'+k+'_num')?.value||'').trim()&&!(document.getElementById('p'+k+'_name')?.value||'').trim()&&!c.getAttribute('data-id')});
-      if(blank){n=blank.id.replace('player_','');const g=document.getElementById('p'+n+'_gk');if(g)g.checked=false}else if(cards.length<13){addPlayer(false);n=String(playerCount)}
+      if(blank){n=blank.id.replace('player_','')}else if(cards.length<13){addPlayer(false);n=String(playerCount)}
       if(n){const ni=document.getElementById('p'+n+'_num');setNum(ni,mm[1]);numToCard[mm[1]]=n;created++}
     }
     if(!n){unmatched.push(f.name);continue;}
@@ -705,13 +707,12 @@ function importExcel(input){
         if(colNat)document.getElementById('p'+n+'_nat').value=(r[colNat]||'').toString().trim();
         if(colGK){
           const v=(r[colGK]||'').toString().trim().toLowerCase();
-          document.getElementById('p'+n+'_gk').checked=['نعم','yes','1','true','حارس'].includes(v);
+          if(['نعم','yes','1','true','حارس'].includes(v)){const ps=document.getElementById('p'+n+'_pos');if(ps&&!ps.value)ps.value='حارس مرمى'}
         }
         if(colPos){
           const v=(r[colPos]||'').toString().trim();
           const map={'حارس':'حارس مرمى','حارس مرمى':'حارس مرمى','مدافع':'مدافع','دفاع':'مدافع','وسط':'وسط','لاعب وسط':'وسط','مهاجم':'مهاجم','هجوم':'مهاجم'};
           const sel=document.getElementById('p'+n+'_pos');if(sel&&map[v])sel.value=map[v];
-          if(map[v]==='حارس مرمى')document.getElementById('p'+n+'_gk').checked=true;
         }
         added++;
       });
@@ -766,7 +767,7 @@ async function importWord(input){
     let added=0,updated=0,imgs=0;
     for(const p of r.players){let n=wFindCard(p);if(n&&document.getElementById('player_'+n).getAttribute('data-id'))updated++;else if(n)added++;else{addPlayer(false);n=playerCount;added++}
       wSetVal('p'+n+'_name',p.name);wSetVal('p'+n+'_num',p.num);wSetVal('p'+n+'_nat',p.nat);
-      const sel=document.getElementById('p'+n+'_pos');if(sel&&p.pos&&!sel.value)sel.value=p.pos;if(p.gk){const g=document.getElementById('p'+n+'_gk');if(g)g.checked=true}
+      const sel=document.getElementById('p'+n+'_pos');if(sel&&p.pos&&!sel.value)sel.value=p.pos;if(p.gk&&sel&&!sel.value)sel.value='حارس مرمى'
       if(await wSetFile('p'+n+'_jersey',p.pub))imgs++;if(await wSetFile('p'+n+'_doc',p.priv))imgs++}
     if(!r.players.length&&!r.admin&&!r.coach){msg.innerHTML='⚠️ لم أجد بيانات في الملف — تأكد أنه نموذج البطولة الموحّد (Word)';return}
     msg.innerHTML=`✅ قُرئ النموذج: لاعبون جدد: ${added}${updated?` · لاعبون مسجلون سابقًا: ${updated}`:''} · الصور: ${imgs+staffImgs}.<br>راجع البيانات أدناه وأكمل الناقص، ثم اضغط «💾 حفظ البيانات».`;
@@ -852,7 +853,7 @@ async function submitAll(){
       full_name_ar:name,
       number:parseInt(document.getElementById('p'+n+'_num').value)||null,
       nationality:document.getElementById('p'+n+'_nat').value.trim()||null,
-      is_goalkeeper:document.getElementById('p'+n+'_gk').checked||document.getElementById('p'+n+'_pos')?.value==='حارس مرمى',
+      is_goalkeeper:document.getElementById('p'+n+'_pos')?.value==='حارس مرمى',
       position:document.getElementById('p'+n+'_pos')?.value||null
     };
     if(files['p'+n+'_jersey']){
