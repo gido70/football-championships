@@ -71,12 +71,12 @@ function flash(t,t0,cx,cy){const a=t-t0;if(a<0||a>1.4)return;X.globalCompositeOp
  X.globalCompositeOperation='source-over'}
 function logo(t,t0,cx,cy,hgt,sub,sub2){const a=t-t0;if(a<0)return;const k=EO(a/0.9);const s=.6+.4*k;const w=hgt*CUP.width/CUP.height;
  X.save();X.globalAlpha=cl(a/0.5);X.translate(cx,cy);X.scale(s,s);
- X.shadowColor='rgba(255,200,110,.9)';X.shadowBlur=50+25*Math.sin(t*2);X.drawImage(CUP,-w/2,-hgt/2,w,hgt);X.globalCompositeOperation='lighter';X.globalAlpha*=.35;X.drawImage(CUP,-w/2,-hgt/2,w,hgt);X.globalCompositeOperation='source-over';X.shadowBlur=0;X.restore();
+ X.shadowColor='rgba(200,225,255,.85)';X.shadowBlur=40+20*Math.sin(t*2);X.drawImage(CUP,-w/2,-hgt/2,w,hgt);X.globalCompositeOperation='lighter';X.globalAlpha*=.18;X.drawImage(CUP,-w/2,-hgt/2,w,hgt);X.globalCompositeOperation='source-over';X.shadowBlur=0;X.restore();
  // sheen
  const sx=(a-1.2)*1300-600;if(a>1.1&&a<2.6){X.save();X.globalCompositeOperation='source-atop';X.restore();X.save();X.globalCompositeOperation='lighter';X.beginPath();X.rect(cx-w/2,cy-hgt/2,w,hgt);X.clip();const g=X.createLinearGradient(cx+sx-120,0,cx+sx+120,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,245,210,.35)');g.addColorStop(1,'rgba(255,255,255,0)');X.fillStyle=g;X.fillRect(cx-w/2,cy-hgt/2,w,hgt);X.restore()}
  X.textAlign='center';X.direction='rtl';
  if(sub){const b=EO((a-0.9)/0.8);X.globalAlpha=b;X.fillStyle='#f6e3a6';X.font='700 76px Ami';X.shadowColor='rgba(0,0,0,.7)';X.shadowBlur=14;X.fillText(sub,cx,cy+hgt/2+80+(1-b)*30);X.shadowBlur=0}
- if(sub2){const b=EO((a-1.4)/0.8);X.globalAlpha=b;X.fillStyle='#dfeaf5';X.font='700 34px Alx';X.fillText(sub2,cx,cy+hgt/2+135+(1-b)*20)}
+ if(sub2){const b=EO((a-1.4)/0.8);X.globalAlpha=b;X.fillStyle='#dfeaf5';X.font='700 34px Alx';X.fillText(sub2,cx,cy+hgt/2+172+(1-b)*20)}
  X.globalAlpha=1}
 function motes(t,n,seed,alpha){const RR=rng(seed);X.globalCompositeOperation='lighter';for(let i=0;i<n;i++){const x0=RR()*W,y0=RR()*H,sp=10+RR()*30,ph=RR()*6;const y=(y0-t*sp+H*4)%H,x=x0+Math.sin(t*.6+ph)*30;X.fillStyle=`rgba(255,210,130,${alpha*(.3+.7*RR())})`;X.beginPath();X.arc(x,y,1+2*RR(),0,7);X.fill()}X.globalCompositeOperation='source-over'}
 function render(t){X.setTransform(1,0,0,1,0,0);
