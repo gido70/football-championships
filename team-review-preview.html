@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#123c5e">
+<title>قوائم الفرق — مراجعة واعتماد</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<script src="auth-guard.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+/* V0.62.1 — صفحة مراجعة قوائم الفرق الجديدة (معاينة) */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#13324d;--muted:#5b7490;--line:#d3e1ef;--blue:#1f6fb2;--gold:#c9a84c;--ok:#237a47;--warn:#a86200;--bad:#b3261e;--bg:#eef4fa}
+body{font-family:'Alexandria','IBM Plex Sans Arabic',Tahoma,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:14px}
+button,input,select{font:inherit}
+.top{background:radial-gradient(ellipse at 50% -20%,#3a78a8 0,#1f5a85 45%,#123c5e 100%);color:#fff;padding:14px 16px 16px;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.top-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{font-size:19px;font-weight:800;flex:1;min-width:150px}
+.top a.back,.top button.back{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.top select{background:#fff;color:var(--ink);border:0;border-radius:10px;padding:8px 10px;max-width:260px}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(19,50,77,.05)}
+.card h2{font-size:16px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.muted{color:var(--muted);font-size:12.5px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:7px 13px;cursor:pointer;font-weight:700;font-size:13px;color:var(--ink)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.search{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;background:#fff}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tcard{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;display:flex;gap:12px;align-items:center;transition:.15s;text-align:right}
+.tcard:hover{border-color:var(--blue);transform:translateY(-1px)}
+.tcard.hot{border-color:#e0a11b;background:#fffaf0}
+.shield{width:42px;height:48px;flex:none;clip-path:polygon(50% 0,100% 12%,100% 55%,50% 100%,0 55%,0 12%);background:#cfd9e4}
+.tname{font-weight:800;font-size:15px;margin-bottom:5px}
+.tstats{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:11.5px;font-weight:700;border-radius:10px;padding:3px 8px;background:#eef3f8;color:var(--muted);white-space:nowrap}
+.pill.warn{background:#fff1d6;color:var(--warn)}.pill.ok{background:#e3f5ea;color:var(--ok)}.pill.new{background:#fde4e2;color:var(--bad)}.pill.blue{background:#e4effa;color:var(--blue)}
+.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn.ok{background:#2e9b5a;color:#fff}.btn.blue{background:var(--blue);color:#fff}.btn.gold{background:linear-gradient(135deg,#d4b15a,#b18a2e);color:#1b1405}
+.btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}.btn.red{background:#fff;border:1.5px solid #e8b4b0;color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.thead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.thead .shield{width:54px;height:62px}
+.thead h2{font-size:21px;margin:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.staff{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.person{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:12px}
+.thumbs{display:flex;gap:8px;flex:none}
+.thumb{width:74px;height:92px;border-radius:10px;border:1.5px solid var(--line);background:#f1f5f9 center/cover no-repeat;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;position:relative;overflow:hidden}
+.thumb span{width:100%;text-align:center;font-size:10.5px;font-weight:800;color:#fff;background:rgba(19,50,77,.78);padding:3px 0}
+.thumb.empty{cursor:default;border-style:dashed;align-items:center}
+.thumb.empty span{background:none;color:#9aaec2}
+.thumb.doc{border-color:#c9a84c}
+.pinfo{flex:1;min-width:0}
+.pinfo .nm{font-weight:800;font-size:15px;margin-bottom:4px;word-break:break-word}
+.pinfo .meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.pcard{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+.pcard.pending{border-color:#e6b24a;background:#fffbf2}
+.pcard .row{display:flex;gap:12px}
+.num{font-size:22px;font-weight:800;color:var(--blue);min-width:34px;text-align:center}
+.edit{display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.pcard.editing .edit{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.edit label,.person label.f{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.edit input,.edit select,.person input{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink)}
+.upl{position:relative;overflow:hidden}
+.upl input{position:absolute;inset:0;opacity:0;cursor:pointer}
+details.card>summary{cursor:pointer;font-weight:800;font-size:15px;list-style:none;display:flex;gap:8px;align-items:center}
+details.card>summary::-webkit-details-marker{display:none}
+.chg{padding:7px 0;border-top:1px solid #edf2f7;font-size:13px}
+.chg.seen{opacity:.6}
+.empty-state{text-align:center;padding:26px;color:var(--muted)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#13324d;color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;z-index:60;display:none;max-width:92vw}
+.lb{position:fixed;inset:0;background:rgba(5,15,28,.92);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:14px}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:78vh;border-radius:10px;background:#fff;transition:transform .2s}
+.lb .cap{color:#fff;font-weight:800;margin:10px 0 8px;text-align:center}
+.lb .bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.lb .bar .btn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.lb .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.16);color:#fff;border:0;width:44px;height:64px;border-radius:12px;font-size:26px;cursor:pointer}
+.lb .nav.prev{right:8px}.lb .nav.next{left:8px}
+.codebox{margin-top:10px}
+@media(max-width:700px){.staff{grid-template-columns:1fr}.players{grid-template-columns:1fr}.wrap{padding:12px}.top h1{font-size:17px}.teams{grid-template-columns:1fr 1fr}.tcard{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}.thumb{width:64px;height:80px}}
+@media(max-width:380px){.teams{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <button class="back" id="backBtn" onclick="showList()" style="display:none">→ كل الفرق</button>
+  <h1 id="ttl">📋 قوائم الفرق</h1>
+  <select id="tourSel" onchange="changeTour()"></select>
+  <a class="back" href="admin-home.html">لوحة التحكم</a>
+</div></div>
+<div class="wrap" id="app"><div class="empty-state">⏳ جاري التحميل...</div></div>
+
+<div class="lb" id="lb" onclick="if(event.target===this)closeLb()">
+  <button class="nav prev" onclick="lbStep(-1)">›</button>
+  <img id="lbImg" alt="">
+  <button class="nav next" onclick="lbStep(1)">‹</button>
+  <div class="cap" id="lbCap"></div>
+  <div class="bar">
+    <button class="btn" onclick="lbRot()">⟳ تدوير</button>
+    <a class="btn" id="lbOpen" target="_blank" rel="noopener">↗ فتح بالحجم الكامل</a>
+    <button class="btn" onclick="closeLb()">✕ إغلاق</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+const T27='c983ee0c-4434-470d-b0a2-6e6efe1ad650',UEFA='eee33333-5d2a-4f3b-a981-d4b8f5f86143';
+let TOUR=localStorage.getItem('adminTournamentId')||T27,TEAMS=[],STATS={},FILTER='all',Q='',CUR=null,PLAYERS=[],SIGNED={},LB=[],LBI=0,ROT=0;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600)}
+function shieldBg(c1,c2){c1=c1||'';c2=c2||'';if(!c1&&!c2)return '#cfd9e4';if(!c2||c2===c1)return c1||c2;return `linear-gradient(90deg,${c2} 0 50%,${c1} 50% 100%)`}/* RTL: الرئيسي يمينًا */
+
+async function init(){
+  const {data:tours}=await sb.from('tournaments').select('id,name,season_label').order('created_at',{ascending:false});
+  const list=(tours||[]).filter(t=>t.id!==UEFA);
+  if(!list.some(t=>t.id===TOUR))TOUR=list[0]?.id||T27;
+  $('tourSel').innerHTML=list.map(t=>`<option value="${t.id}" ${t.id===TOUR?'selected':''}>${esc(t.name)}${t.season_label?' — '+esc(t.season_label):''}</option>`).join('');
+  await loadTeams();
+  const h=new URLSearchParams(location.hash.slice(1)).get('team');
+  if(h&&TEAMS.some(t=>t.id===h))openTeam(h);else showList();
+}
+async function changeTour(){TOUR=$('tourSel').value;localStorage.setItem('adminTournamentId',TOUR);await loadTeams();showList()}
+async function loadTeams(){
+  const [{data:teams},{data:pl},{data:ch}]=await Promise.all([
+    sb.from('teams').select('id,name_ar,name,is_active,primary_color,secondary_color,submitted_by_name,coach_name,coach_status,sort_order').eq('tournament_id',TOUR).order('sort_order').order('name_ar'),
+    sb.from('players').select('team_id,is_active,submission_status').eq('tournament_id',TOUR),
+    sb.from('team_roster_changes').select('team_id').eq('tournament_id',TOUR).is('seen_at',null)
+  ]);
+  TEAMS=teams||[];STATS={};
+  TEAMS.forEach(t=>STATS[t.id]={n:0,pend:0,chg:0});
+  (pl||[]).forEach(p=>{const s=STATS[p.team_id];if(!s||p.is_active===false)return;s.n++;if(p.submission_status==='pending')s.pend++});
+  (ch||[]).forEach(c=>{const s=STATS[c.team_id];if(s)s.chg++});
+}
+function teamState(t){const s=STATS[t.id]||{};if(s.pend||s.chg||t.coach_status==='pending')return 'todo';if(!s.n)return 'none';return 'done'}
+function showList(){
+  CUR=null;history.replaceState(null,'',location.pathname+location.search);$('backBtn').style.display='none';$('ttl').textContent='📋 قوائم الفرق';
+  const tot=TEAMS.length,todo=TEAMS.filter(t=>teamState(t)==='todo').length,none=TEAMS.filter(t=>teamState(t)==='none').length,done=tot-todo-none;
+  const pend=Object.values(STATS).reduce((a,s)=>a+s.pend,0),pl=Object.values(STATS).reduce((a,s)=>a+s.n,0);
+  const shown=TEAMS.filter(t=>(FILTER==='all'||teamState(t)===FILTER)&&(!Q||(t.name_ar||t.name||'').includes(Q)));
+  $('app').innerHTML=`
+    <div class="card"><div class="tstats" style="gap:8px">
+      <span class="pill blue">🏟️ ${tot} فريق</span><span class="pill blue">👥 ${pl} لاعب مسجّل</span>
+      <span class="pill ${pend?'warn':'ok'}">⏳ ${pend} لاعب بانتظار اعتمادك</span></div></div>
+    <div class="chips">
+      <button class="chip ${FILTER==='all'?'on':''}" onclick="setF('all')">الكل (${tot})</button>
+      <button class="chip ${FILTER==='todo'?'on':''}" onclick="setF('todo')">⏳ تحتاج مراجعة (${todo})</button>
+      <button class="chip ${FILTER==='none'?'on':''}" onclick="setF('none')">⬜ لم تبدأ (${none})</button>
+      <button class="chip ${FILTER==='done'?'on':''}" onclick="setF('done')">✅ معتمدة (${done})</button>
+    </div>
+    <input class="search" placeholder="🔍 ابحث عن فريق" value="${esc(Q)}" oninput="Q=this.value.trim();showListKeep()">
+    <div class="teams" id="teamsGrid">${shown.map(tcard).join('')||'<div class="empty-state">لا توجد فرق في هذا التصنيف</div>'}</div>
+    <details class="card" style="margin-top:14px"><summary>🔑 روابط ورموز الدخول لكل الفرق</summary>
+      <p class="muted" style="margin:8px 0">يُصدر رمزًا جديدًا لكل فريق (الرموز القديمة تتوقف)، مع زر واتساب ونسخ لكل فريق.</p>
+      <button class="btn blue" onclick="issueAll()">إصدار رموز كل الفرق</button><div id="allCodes"></div></details>`;
+}
+function showListKeep(){const g=$('teamsGrid');if(!g)return;const shown=TEAMS.filter(t=>(FILTER==='all'||teamState(t)===FILTER)&&(!Q||(t.name_ar||t.name||'').includes(Q)));g.innerHTML=shown.map(tcard).join('')||'<div class="empty-state">لا نتائج</div>'}
+function setF(f){FILTER=f;showList()}
+function tcard(t){const s=STATS[t.id]||{n:0,pend:0,chg:0};const hot=teamState(t)==='todo';
+  return `<div class="tcard ${hot?'hot':''}" onclick="openTeam('${t.id}')">
+    <div class="shield" style="background:${shieldBg(t.primary_color,t.secondary_color)}"></div>
+    <div><div class="tname">${esc(t.name_ar||t.name)}${t.is_active===false?' <span class="pill">مخفي</span>':''}</div>
+    <div class="tstats"><span class="pill ${s.n>=13?'ok':''}">👥 ${s.n}/13</span>
+    ${s.pend?`<span class="pill warn">⏳ ${s.pend} بانتظار</span>`:''}
+    ${s.chg?`<span class="pill new">🆕 ${s.chg} تغيير</span>`:''}
+    ${t.coach_status==='pending'?'<span class="pill warn">المدرب بانتظار</span>':''}
+    ${!t.submitted_by_name?'<span class="pill">لا إداري بعد</span>':''}</div></div></div>`}
+
+async function sign(paths){
+  const need=[...new Set(paths.filter(p=>p&&!/^https?:/.test(p)&&!SIGNED[p]))];
+  if(need.length){const {data}=await sb.storage.from('team-docs').createSignedUrls(need,3600);(data||[]).forEach(x=>{if(x.signedUrl)SIGNED[x.path]=x.signedUrl})}
+}
+const docUrl=p=>!p?'':(/^https?:/.test(p)?p:SIGNED[p]||'');
+
+async function openTeam(id){
+  $('app').innerHTML='<div class="empty-state">⏳ جاري تحميل الفريق...</div>';
+  history.replaceState(null,'','#team='+id);$('backBtn').style.display='';
+  const {data:team}=await sb.from('teams').select('id,tournament_id,name_ar,name,is_active,primary_color,secondary_color,submitted_by_name,admin_nationality,admin_photo_url,coach_name,coach_nationality,coach_photo_url,coach_status,submit_token').eq('id',id).single();
+  {const {data:tp}=await sb.rpc('admin_team_private',{p_team:id});if(team&&tp)Object.assign(team,tp)}
+  const {data:pl}=await sb.from('players').select('id,name,full_name_ar,number,position,nationality,is_active,is_goalkeeper,jersey_photo_url,submission_status,suspended_matches_remaining').eq('team_id',id).order('number',{nullsFirst:false});
+  {const {data:pp}=await sb.rpc('admin_players_private',{p_team:id});const M=new Map((pp||[]).map(x=>[x.id,x]));(pl||[]).forEach(p=>Object.assign(p,M.get(p.id)||{}))}
+  CUR=team;PLAYERS=pl||[];
+  await sign([team.admin_doc_url,team.coach_id_url,team.coach_passport_url,...PLAYERS.map(p=>p.id_photo_url),...PLAYERS.map(p=>p.passport_photo_url)]);
+  $('ttl').textContent=team.name_ar||team.name;
+  renderTeam();loadChanges();
+}
+function renderTeam(){
+  const t=CUR,act=PLAYERS.filter(p=>p.is_active!==false),out=PLAYERS.filter(p=>p.is_active===false),pend=act.filter(p=>p.submission_status==='pending');
+  LB=[];
+  const adm={nm:t.submitted_by_name,nat:t.admin_nationality,ph:t.admin_photo_url,doc:docUrl(t.admin_doc_url)};
+  const cch={nm:t.coach_name,nat:t.coach_nationality,ph:t.coach_photo_url,doc:docUrl(t.coach_id_url||t.coach_passport_url)};
+  $('app').innerHTML=`
+    <div class="card"><div class="thead">
+      <div class="shield" style="background:${shieldBg(t.primary_color,t.secondary_color)}"></div>
+      <div style="flex:1;min-width:180px"><h2>${esc(t.name_ar||t.name)}</h2>
+        <div class="tstats" style="margin-top:6px"><span class="pill ${act.length>=13?'ok':'blue'}">👥 ${act.length}/13 لاعب</span>
+        ${pend.length?`<span class="pill warn">⏳ ${pend.length} بانتظار اعتمادك</span>`:`<span class="pill ok">✅ كل اللاعبين معتمدون</span>`}
+        ${out.length?`<span class="pill">🚫 ${out.length} مستبعد</span>`:''}
+        ${t.primary_color?`<span class="pill">🎨 <i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${t.primary_color};border:1px solid #aaa;vertical-align:-1px"></i> <i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${t.secondary_color||t.primary_color};border:1px solid #aaa;vertical-align:-1px"></i></span>`:'<span class="pill">🎨 لم يختر الألوان</span>'}</div></div>
+    </div>
+    <div class="actions">
+      ${pend.length?`<button class="btn ok" onclick="approveAll()">✓ اعتماد كل المنتظرين (${pend.length})</button>`:''}
+      <button class="btn ghost" onclick="copyLink()">🔗 نسخ رابط الإداري</button>
+      <button class="btn ghost" onclick="issueOne()">🔑 رمز دخول جديد</button>
+    </div><div id="codeOut" class="codebox"></div></div>
+    <div id="chgHost"></div>
+    <div class="card"><h2>🧑‍💼 إداري الفريق والمدرب
+      ${t.coach_status==='pending'&&t.coach_name?`<button class="btn ok" style="margin-inline-start:auto" onclick="approveCoach()">✓ اعتماد المدرب</button>`:''}</h2>
+      <div class="staff">${person('admin','إداري الفريق',adm)}${person('coach','المدرب',cch,t.coach_status)}</div></div>
+    <div class="card"><h2>⚽ اللاعبون (${act.length})</h2>
+      ${act.length?`<div class="players">${act.map(pcard).join('')}</div>`:'<div class="empty-state">لم يسجّل الإداري لاعبين بعد</div>'}
+      <details style="margin-top:12px"><summary class="btn ghost" style="list-style:none">➕ إضافة لاعب يدويًا</summary>
+        <div class="grid2" style="margin-top:10px"><div><label class="muted">الاسم</label><input id="nName" class="search" style="margin:0"></div><div><label class="muted">الرقم</label><input id="nNum" type="number" min="1" max="100" class="search" style="margin:0"></div>
+        <div><label class="muted">الجنسية</label><input id="nNat" class="search" style="margin:0"></div><div><label class="muted">المركز</label><select id="nPos" class="search" style="margin:0">${posOpts('')}</select></div></div>
+        <button class="btn blue" style="margin-top:10px" onclick="addPlayer()">➕ إضافة</button></details>
+    </div>
+    ${out.length?`<details class="card"><summary>🚫 المستبعدون (${out.length})</summary>${out.map(p=>`<div class="chg" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>#${p.number??'—'} ${esc(p.full_name_ar||p.name)}</span><button class="btn ghost" onclick="setActive('${p.id}',true)">↩️ إعادة</button></div>`).join('')}</details>`:''}`;
+}
+function lbAdd(url,cap){if(!url)return -1;LB.push({url,cap});return LB.length-1}
+function thumb(url,label,cap,isDoc){const i=lbAdd(url,cap);return url?`<div class="thumb ${isDoc?'doc':''}" style="background-image:url('${esc(url)}')" onclick="openLb(${i})"><span>${label}</span></div>`:`<div class="thumb empty"><span>${label}<br>لا يوجد</span></div>`}
+function person(kind,title,o,status){
+  return `<div class="person"><div class="thumbs">${thumb(o.ph,'📷 الصورة',title+' — الصورة الفوتوغرافية: '+(o.nm||''))}${thumb(o.doc,'🪪 الهوية',title+' — الهوية أو الجواز: '+(o.nm||''),1)}</div>
+    <div class="pinfo"><div class="nm">${title} ${status?(status==='approved'?'<span class="pill ok">معتمد</span>':'<span class="pill warn">بانتظار</span>'):''}</div>
+    <label class="f">الاسم</label><input id="${kind}Nm" value="${esc(o.nm)}" placeholder="—">
+    <label class="f" style="margin-top:6px">الجنسية</label><input id="${kind}Nat" value="${esc(o.nat)}" placeholder="—">
+    <div class="actions" style="margin-top:8px"><button class="btn blue" onclick="saveStaff('${kind}')">💾 حفظ</button>
+    <label class="btn ghost upl">📷 استبدال الصورة<input type="file" accept="image/*" onchange="replaceStaffPhoto('${kind}',this)"></label></div></div></div>`}
+function posOpts(v){return ['','حارس مرمى','مدافع','وسط','مهاجم'].map(x=>`<option value="${x}" ${x===(v||'')?'selected':''}>${x||'— المركز —'}</option>`).join('')}
+function pcard(p){const nm=p.full_name_ar||p.name||'';const pos=p.position||(p.is_goalkeeper?'حارس مرمى':'');const doc=docUrl(p.id_photo_url||p.passport_photo_url);
+  return `<div class="pcard ${p.submission_status==='pending'?'pending':''}" id="pc-${p.id}"><div class="row">
+    <div class="thumbs">${thumb(p.jersey_photo_url,'📷 الصورة','#'+(p.number??'')+' '+nm+' — الصورة الفوتوغرافية')}${thumb(doc,'🪪 الهوية','#'+(p.number??'')+' '+nm+' — الهوية أو الجواز',1)}</div>
+    <div class="pinfo"><div style="display:flex;gap:8px;align-items:flex-start"><div class="num">${p.number??'—'}</div><div style="flex:1"><div class="nm">${esc(nm)}</div>
+      <div class="meta">${pos?`<span class="pill blue">${esc(pos)}</span>`:''}${p.nationality?`<span class="pill">${esc(p.nationality)}</span>`:''}
+      ${p.submission_status==='pending'?'<span class="pill warn">⏳ بانتظار</span>':'<span class="pill ok">✅ معتمد</span>'}${p.suspended_matches_remaining?`<span class="pill new">🚫 موقوف ${p.suspended_matches_remaining}</span>`:''}</div></div></div>
+      <div class="actions" style="margin-top:4px">${p.submission_status==='pending'?`<button class="btn ok" onclick="approve('${p.id}',this)">✓ اعتماد</button>`:''}
+      <button class="btn ghost" onclick="document.getElementById('pc-${p.id}').classList.toggle('editing')">✏️ تعديل</button>
+      <button class="btn red" onclick="setActive('${p.id}',false)">🚫 استبعاد</button></div></div></div>
+    <div class="edit"><div class="grid2">
+      <div><label>الاسم</label><input id="en-${p.id}" value="${esc(nm)}"></div><div><label>الرقم</label><input id="eu-${p.id}" type="number" min="1" max="100" value="${p.number??''}"></div>
+      <div><label>الجنسية</label><input id="et-${p.id}" value="${esc(p.nationality)}"></div><div><label>المركز</label><select id="ep-${p.id}">${posOpts(pos)}</select></div>
+      <div><label>مباريات الإيقاف المتبقية</label><input id="es-${p.id}" type="number" min="0" value="${p.suspended_matches_remaining||0}"></div>
+      <div><label>الصورة الفوتوغرافية</label><label class="btn ghost upl" style="width:100%;justify-content:center">📷 استبدال<input type="file" accept="image/*" onchange="replacePhoto('${p.id}',this)"></label></div></div>
+      <button class="btn blue" style="margin-top:10px" onclick="savePlayer('${p.id}')">💾 حفظ التعديل</button></div></div>`}
+
+/* معرض الصور داخل الصفحة: لا نوافذ منبثقة (تعمل على الجوال) */
+function openLb(i){if(i<0)return;LBI=i;ROT=0;showLb();$('lb').classList.add('on')}
+function showLb(){const it=LB[LBI];$('lbImg').src=it.url;$('lbImg').style.transform='rotate(0deg)';ROT=0;$('lbCap').textContent=it.cap+`  (${LBI+1}/${LB.length})`;$('lbOpen').href=it.url}
+function lbStep(d){if(!LB.length)return;LBI=(LBI+d+LB.length)%LB.length;showLb()}
+function lbRot(){ROT=(ROT+90)%360;$('lbImg').style.transform=`rotate(${ROT}deg)`}
+function closeLb(){$('lb').classList.remove('on')}
+document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft')lbStep(1);if(e.key==='ArrowRight')lbStep(-1)});
+
+async function refresh(msg){const id=CUR.id;await loadTeams();await openTeam(id);if(msg)toast(msg)}
+async function approve(id,b){b.disabled=true;const {error}=await sb.from('players').update({submission_status:'approved'}).eq('id',id);if(error)return toast('تعذر: '+error.message);refresh('✅ اعتُمد اللاعب')}
+async function approveAll(){const ids=PLAYERS.filter(p=>p.is_active!==false&&p.submission_status==='pending').map(p=>p.id);if(!ids.length)return;if(!confirm(`اعتماد ${ids.length} لاعب؟ راجع صورهم وهوياتهم أولًا.`))return;const {error}=await sb.from('players').update({submission_status:'approved'}).in('id',ids);if(error)return toast('تعذر: '+error.message);refresh(`✅ اعتُمد ${ids.length} لاعب`)}
+async function approveCoach(){await sb.from('teams').update({coach_status:'approved'}).eq('id',CUR.id);refresh('✅ اعتُمد المدرب')}
+async function setActive(id,on){if(!on&&!confirm('استبعاد هذا اللاعب من القائمة؟ يمكن إعادته لاحقًا.'))return;const {error}=await sb.from('players').update({is_active:on}).eq('id',id);if(error)return toast('تعذر: '+error.message);refresh(on?'↩️ أُعيد اللاعب':'🚫 استُبعد اللاعب')}
+async function savePlayer(id){const name=$('en-'+id).value.trim();if(!name)return toast('أدخل الاسم');const num=parseInt($('eu-'+id).value)||null;
+  if(num&&PLAYERS.some(p=>p.id!==id&&p.is_active!==false&&p.number===num))return toast('⛔ الرقم '+num+' مسجّل للاعب آخر');
+  const pos=$('ep-'+id).value||null;const {error}=await sb.from('players').update({name,full_name_ar:name,number:num,nationality:$('et-'+id).value.trim()||null,position:pos,is_goalkeeper:pos==='حارس مرمى',suspended_matches_remaining:parseInt($('es-'+id).value)||0}).eq('id',id);
+  if(error)return toast('تعذر الحفظ: '+error.message);refresh('💾 حُفظ التعديل')}
+async function saveStaff(kind){const nm=$(kind+'Nm').value.trim()||null,nat=$(kind+'Nat').value.trim()||null;const upd=kind==='admin'?{submitted_by_name:nm,admin_nationality:nat}:{coach_name:nm,coach_nationality:nat};const {error}=await sb.from('teams').update(upd).eq('id',CUR.id);if(error)return toast('تعذر: '+error.message);refresh('💾 حُفظ')}
+async function addPlayer(){const name=$('nName').value.trim();if(!name)return toast('أدخل الاسم');const num=parseInt($('nNum').value)||null;if(num&&PLAYERS.some(p=>p.is_active!==false&&p.number===num))return toast('⛔ الرقم مسجّل للاعب آخر');const pos=$('nPos').value||null;
+  const {error}=await sb.from('players').insert({team_id:CUR.id,tournament_id:CUR.tournament_id,name,full_name_ar:name,number:num,nationality:$('nNat').value.trim()||null,position:pos,is_goalkeeper:pos==='حارس مرمى',submission_status:'approved'});if(error)return toast('تعذر: '+error.message);refresh('➕ أُضيف اللاعب')}
+function resizeBlob(file,max){return new Promise((res,rej)=>{const img=new Image(),r=new FileReader();r.onload=e=>{img.onload=()=>{let w=img.width,h=img.height;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);c.toBlob(b=>b?res(b):rej(new Error('img')),'image/jpeg',.88)};img.onerror=rej;img.src=e.target.result};r.onerror=rej;r.readAsDataURL(file)})}
+async function upPublic(file,label,max){const blob=await resizeBlob(file,max),path=`team-${CUR.id}/${label}-${Date.now()}.jpg`;const {error}=await sb.storage.from('team-public').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;return sb.storage.from('team-public').getPublicUrl(path).data.publicUrl}
+async function replacePhoto(id,inp){const f=inp.files[0];if(!f)return;try{const url=await upPublic(f,'player-'+id,720);const {error}=await sb.from('players').update({jersey_photo_url:url}).eq('id',id);if(error)throw error;refresh('📷 استُبدلت الصورة')}catch(e){toast('تعذر رفع الصورة: '+e.message)}}
+async function replaceStaffPhoto(kind,inp){const f=inp.files[0];if(!f)return;try{const url=await upPublic(f,kind,720);const {error}=await sb.from('teams').update({[kind==='coach'?'coach_photo_url':'admin_photo_url']:url}).eq('id',CUR.id);if(error)throw error;refresh('📷 استُبدلت الصورة')}catch(e){toast('تعذر رفع الصورة: '+e.message)}}
+
+const submitLink=tk=>location.origin+location.pathname.replace(/[^/]*$/,'team-submit.html')+'?token='+tk;
+function copyLink(){if(!CUR.submit_token)return toast('لا يوجد رابط بعد: أصدر رمزًا');navigator.clipboard.writeText(submitLink(CUR.submit_token)).then(()=>toast('🔗 نُسخ الرابط'))}
+function waText(team,link,code){return `السلام عليكم ورحمة الله\nرابط إدخال بيانات فريق «${team}» — كأس منصور بن زايد 2027:\n${link}\nرمز الدخول: ${code}\n\nحسب اللائحة: 13 لاعبًا كحد أقصى (فوق 18 سنة) + إداري الفريق والمدرب.\nلكل شخص: صورة فوتوغرافية حديثة + صورة الهوية الإماراتية أو الجواز. الهوية لا تظهر للجمهور.\nكل حفظ يصل مباشرة لإدارة البطولة، ويمكنكم العودة بالرابط نفسه لإكمال القائمة.\nآخر موعد: 14 يناير 2027.`}
+function codeRow(r){const link=submitLink(r.token),msg=waText(r.team,link,r.code);return `<div class="chg" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><b style="min-width:120px">${esc(r.team)}</b><code style="font-size:18px;letter-spacing:4px">${esc(r.code)}</code>
+  <a class="btn ok" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">واتساب</a><button class="btn ghost" data-m="${esc(msg)}" onclick="navigator.clipboard.writeText(this.dataset.m);this.textContent='✅ نُسخت'">نسخ الرسالة</button></div>`}
+async function issueOne(){if(!confirm('إصدار رمز جديد؟ الرمز القديم يتوقف.'))return;const {data,error}=await sb.rpc('admin_issue_team_code',{p_team_id:CUR.id});if(error)return toast('تعذر: '+error.message);CUR.submit_token=data.token;$('codeOut').innerHTML=codeRow(data)+'<p class="muted">احفظ الرمز الآن أو أرسله؛ لا يظهر مرة أخرى.</p>'}
+async function issueAll(){if(!confirm('إصدار رمز جديد لكل الفرق؟ الرموز القديمة تتوقف.'))return;const out=$('allCodes');out.innerHTML='⏳ ...';const rows=[],errs=[];for(const t of TEAMS.filter(t=>t.is_active!==false)){const {data,error}=await sb.rpc('admin_issue_team_code',{p_team_id:t.id});if(error)errs.push((t.name_ar||t.name)+': '+error.message);else rows.push(data)}out.innerHTML=rows.map(codeRow).join('')+(errs.length?`<p style="color:var(--bad)">${errs.map(esc).join('<br>')}</p>`:'')+'<p class="muted">الرموز لا تظهر مرة أخرى.</p>'}
+
+const CHG={added:'➕ إضافة',updated:'✏️ تعديل',renamed:'🔁 تغيير اسم',removed:'🚫 استبعاد',restored:'↩️ إعادة'};
+async function loadChanges(){const host=$('chgHost');if(!host||!CUR)return;const {data}=await sb.from('team_roster_changes').select('action,summary,created_at,seen_at').eq('team_id',CUR.id).order('created_at',{ascending:false}).limit(60);if(!data?.length){host.innerHTML='';return}
+  const un=data.filter(x=>!x.seen_at).length;
+  host.innerHTML=`<details class="card" ${un?'open':''}><summary>📝 ما غيّره الإداري ${un?`<span class="pill new">${un} جديد</span>`:'<span class="pill">لا جديد</span>'}</summary>
+  ${data.map(x=>`<div class="chg ${x.seen_at?'seen':''}"><b>${CHG[x.action]||x.action}</b> — ${esc(x.summary)} <span class="muted">${new Date(x.created_at).toLocaleString('ar-AE',{dateStyle:'short',timeStyle:'short'})}</span></div>`).join('')}
+  ${un?`<button class="btn ghost" style="margin-top:8px" onclick="markSeen()">✓ اطّلعت على التغييرات</button>`:''}</details>`}
+async function markSeen(){await sb.from('team_roster_changes').update({seen_at:new Date().toISOString()}).eq('team_id',CUR.id).is('seen_at',null);await loadTeams();loadChanges();toast('✓ تم')}
+init();
+</script>
+</body>
+</html>
