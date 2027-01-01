@@ -27,6 +27,8 @@
 /* تباين مرتفع للشاشات الداكنة — النصوص الثانوية وأيقونة التاريخ */
 .title p,.mh,.sidehead,.events h4,.footnote,.team small,.form label,.empty{color:#fff}
 .pill{color:#fff;border-color:rgba(255,255,255,.28)}
+/* V0.62.2: الوضع النهاري — نصوص كانت بيضاء على خلفية فاتحة */
+html[data-admin-theme=light] :is(.footnote,.empty,.pill){color:#13324d!important;border-color:#c9d9ea!important}
 .badge.scheduled{color:#fff;background:rgba(78,161,255,.32);border:1px solid rgba(145,197,255,.55)}
 .controls select,.controls input,.form input,.form select,.motm select{color:#fff;color-scheme:dark}
 .player-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:310px;overflow:auto;padding:2px}
@@ -114,7 +116,9 @@ async function init(){
   $('matchDate').value=localDate();
   const {data,error}=await sb.from('tournaments').select('id,name,season_label,status').order('created_at',{ascending:false});
   if(error){toast('تعذر تحميل البطولات: '+error.message,'err');return}
-  const active=(data||[]).find(t=>t.status==='active')||(data||[])[0];
+  // V0.62.2: البطولة المختارة في اللوحة (tid أو آخر اختيار) قبل «النشطة»
+  let want=new URLSearchParams(location.search).get('tid');try{want=want||localStorage.getItem('adminTournamentId')}catch(_){}
+  const active=(data||[]).find(t=>t.id===want)||(data||[]).find(t=>t.status==='active')||(data||[])[0];
   $('tournament').innerHTML=(data||[]).map(t=>`<option value="${t.id}">${esc(t.name)}${t.season_label?' — '+esc(t.season_label):''}</option>`).join('');
   if(active)$('tournament').value=active.id;
   await loadMatches();
@@ -411,7 +415,7 @@ async function approveExternalEvents(fixtureId){
   }catch(e){toast('تعذر اعتماد بعض الأحداث: '+e.message,'err')}
 }
 
-$('tournament').addEventListener('change',()=>loadMatches());$('matchDate').addEventListener('change',()=>loadMatches());$('statusFilter').addEventListener('change',()=>loadMatches());$('refreshBtn').addEventListener('click',()=>loadMatches());$('fetchResultsBtn').addEventListener('click',fetchExternalResults);$('closeApiBtn').addEventListener('click',()=>$('apiPanel').classList.remove('show'));$('wakeBtn').addEventListener('click',toggleWakeLock);$('playerSearch').addEventListener('input',()=>eventCtx&&renderPlayerOptions(eventCtx.players,$('playerSelect').value));$('cancelEvent').addEventListener('click',closeEvent);$('eventModal').addEventListener('click',e=>{if(e.target===$('eventModal'))closeEvent()});$('saveEvent').addEventListener('click',saveEvent);
+$('tournament').addEventListener('change',()=>{try{localStorage.setItem('adminTournamentId',$('tournament').value)}catch(_){}loadMatches()});$('matchDate').addEventListener('change',()=>loadMatches());$('statusFilter').addEventListener('change',()=>loadMatches());$('refreshBtn').addEventListener('click',()=>loadMatches());$('fetchResultsBtn').addEventListener('click',fetchExternalResults);$('closeApiBtn').addEventListener('click',()=>$('apiPanel').classList.remove('show'));$('wakeBtn').addEventListener('click',toggleWakeLock);$('playerSearch').addEventListener('input',()=>eventCtx&&renderPlayerOptions(eventCtx.players,$('playerSelect').value));$('cancelEvent').addEventListener('click',closeEvent);$('eventModal').addEventListener('click',e=>{if(e.target===$('eventModal'))closeEvent()});$('saveEvent').addEventListener('click',saveEvent);
 window.openEvent=openEvent;window.editEvent=editEvent;window.changeScore=changeScore;window.setStatus=setStatus;window.toggleMotm=toggleMotm;window.loadMotmPlayers=loadMotmPlayers;window.saveMotm=saveMotm;window.approveExternalResult=approveExternalResult;window.reviewExternalEvents=reviewExternalEvents;window.approveExternalEvents=approveExternalEvents;
 init();
 </script>
