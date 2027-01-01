@@ -288,7 +288,7 @@ const CHG={added:'➕ إضافة',updated:'✏️ تعديل',renamed:'🔁 تغ
 async function loadChanges(){const host=$('chgHost');if(!host||!CUR)return;const {data}=await sb.from('team_roster_changes').select('action,summary,created_at,seen_at').eq('team_id',CUR.id).order('created_at',{ascending:false}).limit(60);if(!data?.length){host.innerHTML='';return}
   const un=data.filter(x=>!x.seen_at).length;
   host.innerHTML=`<details class="card" ${un?'open':''}><summary>📝 ما غيّره الإداري ${un?`<span class="pill new">${un} جديد</span>`:'<span class="pill">لا جديد</span>'}</summary>
-  ${data.map(x=>`<div class="chg ${x.seen_at?'seen':''}"><b>${CHG[x.action]||x.action}</b> — ${esc(x.summary)} <span class="muted">${new Date(x.created_at).toLocaleString('ar-AE',{dateStyle:'short',timeStyle:'short'})}</span></div>`).join('')}
+  ${(()=>{const row=x=>`<div class="chg ${x.seen_at?'seen':''}"><b>${CHG[x.action]||x.action}</b> — ${esc(x.summary)} <span class="muted">${new Date(x.created_at).toLocaleString('ar-AE',{dateStyle:'short',timeStyle:'short'})}</span></div>`;return data.slice(0,5).map(row).join('')+(data.length>5?`<details><summary class="muted" style="cursor:pointer;padding:6px 0">عرض الكل (${data.length})</summary>${data.slice(5).map(row).join('')}</details>`:'')})()}
   ${un?`<button class="btn ghost" style="margin-top:8px" onclick="markSeen()">✓ اطّلعت على التغييرات</button>`:''}</details>`}
 async function markSeen(){await sb.from('team_roster_changes').update({seen_at:new Date().toISOString()}).eq('team_id',CUR.id).is('seen_at',null);await loadTeams();loadChanges();toast('✓ تم')}
 init();
