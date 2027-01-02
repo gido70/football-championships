@@ -376,7 +376,7 @@ main{
 
   <section>
     <div class="big">
-      <a class="bigbtn live" id="lnkDesk" href="./live-desk.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/></svg><span><b>المباريات</b><small>مباريات اليوم والمباشرة: النتيجة والأهداف والبطاقات</small></span></a>
+      <a class="bigbtn live" id="lnkDesk" href="./match-day.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/></svg><span><b>المباريات</b><small>مباريات اليوم والمباشرة: النتيجة والأهداف والبطاقات</small></span></a>
       <a class="bigbtn teams" id="lnkTeams" href="./team-submissions-review.html"><span class="bdg" id="teamsBdg"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5M16 4a3.5 3.5 0 0 1 0 7M18 14.5c2.5.7 4 2.8 4 6.5"/></svg><span><b>قوائم الفرق</b><small>اللاعبون وصورهم وهوياتهم، والاعتماد</small></span></a>
       <a class="bigbtn match" id="lnkReports" href="./reports-2027.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg><span><b>التقارير</b><small>تقرير المباراة، النتائج، الترتيب، الهدافون (PDF)</small></span></a>
     </div>
@@ -478,7 +478,7 @@ async function load(){try{await loadInner()}catch(e){$('dot').className='dot err
 async function loadInner(){
  const tour=TOURS.find(t=>t.id===TID)||{};
  $('testBanner').hidden=!tour.test_mode;$('testLink').href=withTid('tournament-import.html');
- $('lnkDesk').href=withTid('live-desk.html');$('lnkTeams').href=withTid('team-submissions-review.html');$('lnkReports').href=withTid('reports-2027.html');drawGroups();
+ $('lnkDesk').href=withTid('match-day.html');$('lnkTeams').href=withTid('team-submissions-review.html');$('lnkReports').href=withTid('reports-2027.html');drawGroups();
  const [teams,players,mres,ev]=await Promise.all([
   sb.from('teams').select('id',{count:'exact',head:true}).eq('tournament_id',TID),
   sb.from('players').select('id',{count:'exact',head:true}).eq('tournament_id',TID),
