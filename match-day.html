@@ -59,6 +59,15 @@ button{cursor:pointer;border:0;background:none}
 .phase.go{background:#1f8a4c}.phase.pause{background:#c9871d}.phase.end{background:#b3261e}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .sb{border:1.5px solid var(--line);background:#fff;border-radius:12px;min-height:44px;font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:6px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.varlive{margin:0 0 10px;background:#fff1d6;border:2px solid #f0c75e;border-radius:14px;padding:10px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px}
+.varlive button{margin-inline-start:auto;background:#b7791f;color:#fff;border-radius:10px;padding:8px 12px;font-weight:800}
+.vt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:6px 0 10px}
+.vt button{border:2px solid var(--line);border-radius:12px;padding:8px 4px;background:#fff;font-weight:800;font-size:13px;line-height:1.5}
+.vt button.on{border-color:var(--blue);background:#eef5fc}
+.vt button:disabled{opacity:.4}
+.vt small{display:block;font-weight:500;color:var(--muted);font-size:11px}
+.lbl{font-size:12.5px;font-weight:800;color:var(--muted);margin-top:6px}
 .evs{margin-top:12px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:6px 12px}
 .ev{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #edf2f7}
 .ev:first-child{border-top:0}
@@ -138,7 +147,7 @@ async function init(){
 }
 async function changeTour(){TOUR=$('tourSel').value;try{localStorage.setItem('adminTournamentId',TOUR)}catch(_){}await loadTeams();showList()}
 async function loadTeams(){const {data}=await sb.from('teams').select('id,name,name_ar,primary_color,secondary_color').eq('tournament_id',TOUR);TEAMS={};(data||[]).forEach(t=>TEAMS[t.id]=t)}
-const MSEL='id,tournament_id,home_team_id,away_team_id,home_score,away_score,status,match_date,match_time,match_no,round_name,current_half,half_length_minutes,phase_started_at,is_paused,extra_time_minutes,home_penalties,away_penalties,player_of_match_id,stream_url,live_started_at';
+const MSEL='id,tournament_id,home_team_id,away_team_id,home_score,away_score,status,match_date,match_time,match_no,round_name,current_half,half_length_minutes,phase_started_at,is_paused,extra_time_minutes,home_penalties,away_penalties,player_of_match_id,stream_url,live_started_at,live_status,var_team_id,referee_1,referee_2,commentator,venue_name,highlight_video_url';
 async function showList(){
   stopTimers();M=null;$('backBtn').style.display='none';$('ttl').textContent='⚽ يوم المباراة';$('tourSel').style.display='';
   history.replaceState(null,'',location.pathname+'?tid='+TOUR);
@@ -205,9 +214,10 @@ function render(){
     <div class="teams"><div>${shield(h).replace('class="sh"','class="sh"')}<b>${esc(tn(h))}</b></div>
       <div><div class="big">${M.home_score??0} - ${M.away_score??0}</div>${M.home_penalties!=null||M.away_penalties!=null?`<div class="pens">ترجيح ${M.home_penalties??0} - ${M.away_penalties??0}</div>`:''}</div>
       <div>${shield(a)}<b>${esc(tn(a))}</b></div></div>
+    ${['checking','penalty_review','red_card_review'].includes(M.live_status)?`<div class="varlive">📺 مراجعة فار جارية${M.var_team_id?' — بطلب '+esc(tn(M.var_team_id)):''}<button onclick="openVar(true)">أكمل القرار</button></div>`:''}
     <div class="cols">${col(h)}${col(a)}</div>
     ${phaseBtn()}
-    <div class="row2"><button class="sb" onclick="undoLast()" ${EVTS.length?'':'disabled'}>↩️ تراجع عن آخر حدث</button><button class="sb" onclick="moreSheet()">⋯ المزيد</button></div>
+    <div class="row3"><button class="sb" onclick="undoLast()" ${EVTS.length?'':'disabled'}>↩️ تراجع</button><button class="sb" onclick="openVar()" ${live?'':'disabled'}>📺 الفار</button><button class="sb" onclick="moreSheet()">⋯ المزيد</button></div>
   </div>
   <div class="evs">${evs.length?evs.map(e=>`<div class="ev"><div class="mn">${e.minute||0}'</div><div class="tx">${EI[e.event_type]||'•'} ${e.event_type==='goal'?(e.event_subtype==='own_goal'?'هدف عكسي':e.event_subtype==='penalty'?'هدف (جزاء)':'هدف'):e.event_type==='yellow_card'?'إنذار':'طرد'} · <b>#${esc(pNum(e.player_id))} ${esc(pName(e.player_id)||e.manual_player_name||'—')}</b><small>${esc(tn(e.team_id))}</small></div>
     ${live||M.status==='completed'?`<button onclick="editEvent('${e.id}')">تعديل</button>`:''}</div>`).join(''):'<div class="empty">لا أحداث بعد</div>'}</div>`;
@@ -256,7 +266,7 @@ async function savePick(playerId,teamId){
   if(data){M.home_score=data.home_score??M.home_score;M.away_score=data.away_score??M.away_score}
   await loadEvents();render();
   if(wasEdit){toast('✏️ عُدّل: '+label,'ok');return}
-  const evId=data?.event_id;flushAnnounce();const job={run:()=>announce(type,sub,teamId,playerId,min,evId)};PENDING=job;job.t=setTimeout(()=>{if(PENDING===job){PENDING=null;job.run()}},8000);
+  const evId=data?.event_id;flushAnnounce();const job={evId,run:()=>announce(type,sub,teamId,playerId,min,evId)};PENDING=job;job.t=setTimeout(()=>{if(PENDING===job){PENDING=null;job.run()}},8000);
   toast('✅ '+label+' · '+(M.home_score??0)+' - '+(M.away_score??0),'ok',{label:'↩️ تراجع',fn:async()=>{if(PENDING===job){clearTimeout(job.t);PENDING=null}await removeEvent(evId,'↩️ أُلغي: '+label)}},8000);
   if(type==='yellow_card'){const y=EVTS.filter(e=>e.player_id===playerId&&e.event_type==='yellow_card').length;if(y>=2&&!redIds().has(playerId))setTimeout(()=>secondYellow(teamId,playerId),600)}
 }
@@ -273,7 +283,7 @@ async function announce(type,sub,teamId,playerId,min,evId){
 function secondYellow(teamId,playerId){$('sheet').innerHTML=`<h3>🟨🟨 إنذار ثانٍ</h3><div class="warnbox">${esc(pName(playerId))} حصل على إنذارين. يُطرد بحسب القانون.</div>
   <button class="btn red" onclick="PK={teamId:'${teamId}',type:'red_card',minute:curMinute()};savePick('${playerId}','${teamId}')">🟥 سجّل الطرد</button><button class="btn ghost" onclick="closeSheet()">لاحقًا</button>`;openSheet()}
 function editEvent(id){const e=EVTS.find(x=>x.id===id);if(!e)return;const benefit=e.event_type==='goal'&&e.event_subtype==='own_goal'?(e.team_id===M.home_team_id?M.away_team_id:M.home_team_id):e.team_id;pick(benefit,e.event_type,id)}
-async function removeEvent(id,msg){const {data,error}=await sb.rpc('delete_live_match_event_admin',{p_match_id:M.id,p_event_id:id});if(error){toast('❌ تعذّر: '+errMsg(error),'err');return}
+async function removeEvent(id,msg){if(PENDING&&PENDING.evId===id){clearTimeout(PENDING.t);PENDING=null}const {data,error}=await sb.rpc('delete_live_match_event_admin',{p_match_id:M.id,p_event_id:id});if(error){toast('❌ تعذّر: '+errMsg(error),'err');return}
   if(data){M.home_score=data.home_score??M.home_score;M.away_score=data.away_score??M.away_score}await loadEvents();render();toast(msg,'ok')}
 async function deleteEvent(id){closeSheet();const e=EVTS.find(x=>x.id===id);$('sheet').innerHTML=`<h3>🗑️ حذف الحدث؟</h3><div class="warnbox">${e?.minute||0}' · ${esc(pName(e?.player_id))}. إن كان هدفًا تُعدَّل النتيجة تلقائيًا.</div><button class="btn red" onclick="closeSheet();removeEvent('${id}','🗑️ حُذف الحدث')">نعم، احذف</button><button class="btn ghost" onclick="closeSheet()">إلغاء</button>`;openSheet()}
 function undoLast(){const e=[...EVTS].sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at)))[0];if(!e)return;
@@ -327,12 +337,77 @@ function motmSheet(){const opts=[M.home_team_id,M.away_team_id].map(t=>`<optgrou
 async function saveMotm(){const v=$('motm').value||null;const {error}=await sb.from('matches').update({player_of_match_id:v}).eq('id',M.id);if(error){toast('❌ '+error.message,'err');return}M.player_of_match_id=v;closeSheet();toast('⭐ حُفظ نجم المباراة','ok')}
 function moreSheet(){$('sheet').innerHTML=`<h3>⋯ المزيد</h3>
   <button class="btn ghost" onclick="motmSheet()">⭐ نجم المباراة${M.player_of_match_id?': '+esc(pName(M.player_of_match_id)):''}</button>
+  <button class="btn ghost" onclick="staffSheet()">👨‍⚖️ الحكام والمعلق والملعب والبث${M.referee_1?' ✓':''}</button>
+  <button class="btn ghost" onclick="varLogSheet()">📺 سجل الفار</button>
   ${M.status==='live'?`<button class="btn ghost" onclick="closeSheet();endFlow()">🏁 إنهاء المباراة الآن</button><button class="btn ghost" onclick="pensSheet(false)">🎯 ركلات الترجيح</button>`:''}
-  <div class="field"><label>📺 رابط البث (يوتيوب)</label><input id="st" value="${esc(M.stream_url||'')}" placeholder="https://youtube.com/..."></div><button class="btn ghost" onclick="saveStream()">💾 حفظ رابط البث</button>
-  <a class="btn ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="match-admin.html?tournament=${M.tournament_id}&match=${M.id}">🛠️ الصفحة التفصيلية: الفار، الحكام، التشكيلة، الإضافي</a>
-  <a class="btn ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="replay-room.html">🎬 غرفة الإعادة</a>
+  <a class="btn ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="replay-room.html?id=${M.id}">🎬 غرفة الإعادة</a>
+  <a class="btn ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:13.5px" href="match-admin.html?tournament=${M.tournament_id}&match=${M.id}">🛠️ الصفحة التفصيلية (التشكيلة، تقرير Word، إعادة ضبط المباراة)</a>
   <button class="btn ghost" onclick="closeSheet()">إغلاق</button>`;openSheet()}
 async function saveStream(){const v=$('st').value.trim()||null;const {error}=await sb.from('matches').update({stream_url:v}).eq('id',M.id);if(error){toast('❌ '+error.message,'err');return}M.stream_url=v;closeSheet();toast('📺 حُفظ رابط البث','ok')}
+
+/* ===== 📺 الفار (مطابق لمنطق match-admin) ===== */
+const VRT={goal:{l:'⚽ هدف',live:'checking',yes:['✅ هدف صحيح','confirmed'],no:['❌ إلغاء الهدف','cancelled']},
+  penalty:{l:'🎯 ضربة جزاء',live:'penalty_review',yes:['✅ احتساب ضربة جزاء','awarded'],no:['❌ لا ضربة جزاء','cancelled']},
+  red_card:{l:'🟥 بطاقة حمراء',live:'red_card_review',yes:['🟥 الطرد قائم','confirmed'],no:['❌ إلغاء الطرد','cancelled']}};
+const VRR={awarded:'✅ احتُسب',cancelled:'❌ أُلغي',confirmed:'☑️ تأكيد'};
+let VAR=[],VLIM=null,VR=null,vrResetT=null;
+async function loadVar(){const {data}=await sb.from('match_var_events').select('*').eq('match_id',M.id).order('created_at');VAR=data||[];
+  if(VLIM==null){const {data:t}=await sb.from('tournaments').select('var_limit_per_team').eq('id',M.tournament_id).maybeSingle();VLIM=t?.var_limit_per_team||2}}
+const vUsed=t=>VAR.filter(e=>e.team_id===t).length,vLeft=t=>Math.max(0,VLIM-vUsed(t));
+async function openVar(resume){if(M.status!=='live'){toast('📺 الفار يعمل أثناء المباراة المباشرة','err');return}await loadVar();
+  const st=M.live_status||'none',run=['checking','penalty_review','red_card_review'].includes(st);
+  VR={team:run?(M.var_team_id||'ref'):null,type:run?({checking:'goal',penalty_review:'penalty',red_card_review:'red_card'}[st]):null,minute:curMinute(),done:null};drawVar();openSheet()}
+function drawVar(){if(VR.done){drawVarDone();return}
+  const dots=t=>'●'.repeat(vLeft(t))+'○'.repeat(Math.min(VLIM,vUsed(t)));
+  const teamBtn=t=>`<button class="${VR.team===t?'on':''}" ${vLeft(t)<=0&&VR.team!==t?'disabled':''} onclick="vrSet('team','${t}')">${esc(tn(t))}<small>${dots(t)} · ${vLeft(t)?vLeft(t)+' متبقية':'انتهت'}</small></button>`;
+  const noGoal=VR.type==='goal'&&!((M.home_score||0)+(M.away_score||0));
+  let dec='';
+  if(VR.team&&VR.type&&noGoal)dec=`<div class="warnbox">⚠️ لا يوجد هدف مسجّل. سجّل الهدف أولًا ثم راجعه، أو اختر حالة أخرى.</div>`;
+  else if(VR.team&&VR.type){const T=VRT[VR.type];dec=`<div class="warnbox" style="background:#e9f3ff;border-color:#9cc6ef">⏳ المراجعة ظاهرة للجمهور الآن. اختر القرار النهائي:</div>
+    <div class="row2"><button class="btn ok" style="margin:0" onclick="vrDecide('${T.yes[1]}')">${T.yes[0]}</button><button class="btn red" style="margin:0" onclick="vrDecide('${T.no[1]}')">${T.no[0]}</button></div>`}
+  $('sheet').innerHTML=`<h3>📺 مراجعة الفار</h3><div class="sub">لكل فريق ${VLIM} فرص في المباراة</div>
+   <div class="lbl">1) من طلب المراجعة؟</div><div class="vt">${teamBtn(M.home_team_id)}${teamBtn(M.away_team_id)}<button class="${VR.team==='ref'?'on':''}" onclick="vrSet('team','ref')">🧑‍⚖️ الحكم<small>لا تُحسب</small></button></div>
+   <div class="lbl">2) ما الحالة؟</div><div class="vt">${Object.entries(VRT).map(([k,v])=>`<button class="${VR.type===k?'on':''}" onclick="vrSet('type','${k}')">${v.l}</button>`).join('')}</div>
+   <div class="minbox"><span>الدقيقة</span><button onclick="VR.minute=Math.max(1,(+VR.minute||1)-1);drawVar()">−</button><input type="number" inputmode="numeric" value="${VR.minute||1}" onchange="VR.minute=+this.value||1"><button onclick="VR.minute=(+VR.minute||0)+1;drawVar()">+</button></div>
+   ${dec}${VR.team||VR.type?`<button class="btn ghost" onclick="vrCancel()">إلغاء المراجعة (بدون تسجيل)</button>`:`<button class="btn ghost" onclick="closeSheet()">إغلاق</button>`}`}
+async function vrSet(k,v){VR[k]=v;drawVar();if(VR.team&&VR.type){const st=VRT[VR.type].live,tid=VR.team==='ref'?null:VR.team;
+  const {error}=await sb.from('matches').update({live_status:st,var_team_id:tid}).eq('id',M.id);if(error){toast('❌ '+error.message,'err');return}M.live_status=st;M.var_team_id=tid}}
+async function vrCancel(){await sb.from('matches').update({live_status:'none',var_team_id:null}).eq('id',M.id);M.live_status='none';M.var_team_id=null;closeSheet();render();toast('أُلغيت المراجعة ولم تُسجَّل','ok')}
+async function vrDecide(result){const tid=VR.team==='ref'?null:VR.team,type=VR.type,minute=Math.max(0,+VR.minute||0)||null;
+  if(tid&&vUsed(tid)>=VLIM){toast('⚠️ هذا الفريق استنفد فرصه','err');return}
+  const {data:row,error}=await sb.from('match_var_events').insert({match_id:M.id,tournament_id:M.tournament_id,team_id:tid,var_type:type,var_result:result,minute}).select('id').single();
+  if(error){toast('❌ '+error.message,'err');return}
+  const fin=type==='goal'?(result==='cancelled'?'goal_disallowed':'goal_confirmed'):'none';
+  await sb.from('matches').update({live_status:fin,var_team_id:fin==='none'?null:tid}).eq('id',M.id);M.live_status=fin;M.var_team_id=fin==='none'?null:tid;
+  clearTimeout(vrResetT);if(fin!=='none')vrResetT=setTimeout(async()=>{if(M&&M.live_status===fin){await sb.from('matches').update({live_status:'none',var_team_id:null}).eq('id',M.id);M.live_status='none'}},60000);
+  const T=VRT[type],label=result===T.yes[1]?T.yes[0]:T.no[0];
+  pushNews('📺 الفار'+(minute?' ('+minute+"')":'')+': '+label+(tid?' — بطلب '+tn(tid):''));
+  await loadVar();VR.done={id:row.id,type,result,tid,label};drawVar();render();
+  toast('📺 '+label,'ok',{label:'↩️ تراجع',fn:async()=>{await sb.from('match_var_events').delete().eq('id',row.id);await sb.from('matches').update({live_status:'none',var_team_id:null}).eq('id',M.id);M.live_status='none';closeSheet();render();toast('↩️ أُلغي قرار الفار','ok')}},8000)}
+function lastEv(f){const e=EVTS.filter(f).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));return e[e.length-1]||null}
+function drawVarDone(){const d=VR.done;let f='';
+  if(d.type==='goal'&&d.result==='cancelled'){const g=lastEv(e=>e.event_type==='goal');f=g?`<div class="warnbox">احذف الهدف الملغى من السجل؟ ${g.minute}' · ${esc(pName(g.player_id))}</div><button class="btn red" onclick="closeSheet();removeEvent('${g.id}','🗑 حُذف الهدف الملغى — النتيجة تعدّلت')">🗑 احذف هذا الهدف</button>`:''}
+  if(d.type==='red_card'&&d.result==='cancelled'){const r=lastEv(e=>e.event_type==='red_card');f=r?`<div class="warnbox">احذف البطاقة الحمراء من السجل؟ ${r.minute}' · ${esc(pName(r.player_id))}</div><button class="btn red" onclick="closeSheet();removeEvent('${r.id}','🗑 حُذفت البطاقة')">🗑 احذف البطاقة</button>`:''}
+  if(d.type==='penalty'&&d.result==='awarded')f=`<div class="warnbox">بعد تنفيذ الضربة، إن سُجّلت:</div>${[M.home_team_id,M.away_team_id].map(t=>`<button class="btn" onclick="pick('${t}','goal');PK.pen=true;drawPick()">⚽ هدف جزاء لـ${esc(tn(t))}</button>`).join('')}`;
+  $('sheet').innerHTML=`<h3>${d.label}</h3><div class="sub">${d.tid?'بطلب '+esc(tn(d.tid))+' — متبقٍ له '+vLeft(d.tid):'بقرار الحكم'}</div>${f}<button class="btn ghost" onclick="closeSheet()">تم</button>`}
+async function varLogSheet(){await loadVar();$('sheet').innerHTML=`<h3>📺 سجل الفار</h3>${VAR.length?VAR.map((e,i)=>`<div class="ev"><div class="mn">${e.minute||0}'</div><div class="tx">${(VRT[e.var_type]?.l)||'أخرى'} · ${VRR[e.var_result]||''}<small>${e.team_id?'بطلب '+esc(tn(e.team_id)):'الحكم'}</small></div><button onclick="varDel('${e.id}')">حذف</button></div>`).join(''):'<div class="empty">لا مراجعات</div>'}<button class="btn ghost" onclick="closeSheet()">إغلاق</button>`;openSheet()}
+async function varDel(id){const {error}=await sb.from('match_var_events').delete().eq('id',id);if(error){toast('❌ '+error.message,'err');return}toast('🗑 حُذفت المراجعة','ok');varLogSheet()}
+
+/* ===== 👨‍⚖️ الطاقم والتفاصيل ===== */
+async function staffSheet(){const [{data:r},{data:c}]=await Promise.all([sb.from('referees').select('full_name').eq('is_active',true).order('full_name'),sb.from('commentators').select('full_name').eq('is_active',true).order('full_name')]);
+  $('sheet').innerHTML=`<h3>👨‍⚖️ الطاقم والتفاصيل</h3>
+   <datalist id="dlR">${(r||[]).map(x=>`<option value="${esc(x.full_name)}">`).join('')}</datalist><datalist id="dlC">${(c||[]).map(x=>`<option value="${esc(x.full_name)}">`).join('')}</datalist>
+   <div class="field"><label>الحكم</label><input id="r1" list="dlR" value="${esc(M.referee_1||'')}"></div>
+   <div class="field"><label>الحكم المساعد</label><input id="r2" list="dlR" value="${esc(M.referee_2||'')}"></div>
+   <div class="field"><label>المعلّق</label><input id="cm" list="dlC" value="${esc(M.commentator||'')}"></div>
+   <div class="field"><label>الملعب</label><input id="vn" value="${esc(M.venue_name||'')}"></div>
+   <div class="field"><label>📺 رابط البث (يوتيوب)</label><input id="st" value="${esc(M.stream_url||'')}" placeholder="https://youtube.com/..."></div>
+   <div class="field"><label>🎞️ رابط ملخص المباراة</label><input id="hv" value="${esc(M.highlight_video_url||'')}" placeholder="https://..."></div>
+   <button class="btn ok" onclick="saveStaff()">💾 حفظ</button><button class="btn ghost" onclick="closeSheet()">إلغاء</button>`;openSheet()}
+async function saveStaff(){const v=id=>$(id).value.trim()||null;const p={referee_1:v('r1'),referee_2:v('r2'),commentator:v('cm'),venue_name:v('vn'),stream_url:v('st'),highlight_video_url:v('hv')};
+  const changed=(p.referee_1&&p.referee_1!==M.referee_1)||(p.referee_2&&p.referee_2!==M.referee_2)||(p.commentator&&p.commentator!==M.commentator);
+  const {error}=await sb.from('matches').update(p).eq('id',M.id);if(error){toast('❌ '+error.message,'err');return}Object.assign(M,p);closeSheet();toast('💾 حُفظت التفاصيل','ok');
+  if(changed){const parts=[];if(p.referee_1)parts.push('👨‍⚖️ الحكم: '+p.referee_1+(p.referee_2?' — مساعد: '+p.referee_2:''));if(p.commentator)parts.push('🎙️ المعلق: '+p.commentator);pushNews(parts.join(' | ')+' — '+tn(M.home_team_id)+' × '+tn(M.away_team_id))}}
 
 function openSheet(){$('sbg').classList.add('on')}
 function closeSheet(){$('sbg').classList.remove('on')}
