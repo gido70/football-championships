@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#123c5e">
+<title>يوم المباراة — إدارة سريعة</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="auth-guard.js"></script>
+<script src="admin-push.js?v=55.2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+/* V0.63.0 — يوم المباراة: إدارة المباراة من الجوال بضغطتين (معاينة) */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--ink:#13324d;--muted:#5b7490;--line:#d3e1ef;--blue:#1f6fb2;--ok:#1f8a4c;--bad:#c0392b;--warn:#b7791f;--bg:#eef4fa}
+body{font-family:'Alexandria',Tahoma,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:14px;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.top{background:radial-gradient(ellipse at 50% -20%,#3a78a8 0,#1f5a85 45%,#123c5e 100%);color:#fff;padding:10px 14px 12px;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.top-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.top h1{flex:1;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:7px 11px;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.top select{max-width:150px;background:#fff;color:var(--ink);border:0;border-radius:10px;padding:7px 8px;font-size:12.5px}
+.wrap{max-width:720px;margin:0 auto;padding:12px}
+.sec{font-size:13px;font-weight:800;color:var(--muted);margin:14px 4px 8px;display:flex;align-items:center;gap:6px}
+.mcard{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px;margin-bottom:9px;width:100%;text-align:right;display:block}
+.mcard.live{border-color:#e05a4f;box-shadow:0 0 0 3px rgba(224,90,79,.12)}
+.mrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.tm{display:flex;align-items:center;gap:7px;font-weight:700;min-width:0}
+.tm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm.l{justify-content:flex-end;flex-direction:row-reverse}
+.sh{width:22px;height:26px;flex:none;clip-path:polygon(50% 0,100% 12%,100% 55%,50% 100%,0 55%,0 12%);background:#cfd9e4}
+.shw{display:inline-flex;filter:drop-shadow(0 0 1px #6f859b)}
+.sc{font-size:20px;font-weight:800;min-width:64px;text-align:center;direction:ltr}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:7px}
+.pill{font-size:11.5px;font-weight:700;border-radius:10px;padding:2px 8px;background:#eef3f8;color:var(--muted)}
+.pill.live{background:#fde4e2;color:var(--bad)}.pill.ok{background:#e3f5ea;color:var(--ok)}
+/* شاشة المباراة */
+.board{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px 12px}
+.bhead{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+.clock{font-weight:800;color:var(--bad);font-size:14px;direction:ltr}
+.clock.paused{color:var(--warn)}
+.teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:12px 0 10px;text-align:center}
+.teams .sh{width:40px;height:46px;margin:0 auto 5px}
+.teams b{display:block;font-size:15px}
+.big{font-size:40px;font-weight:800;direction:ltr;letter-spacing:2px}
+.pens{font-size:12.5px;color:var(--muted);direction:ltr}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.col{display:grid;gap:7px}
+.ab{border-radius:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--line);background:#f7fafd;min-height:48px;font-size:15px}
+.ab.goal{min-height:60px;font-size:17px;background:#fff;border-color:var(--tc,#1f6fb2);color:var(--ink)}
+.ab.y{background:#fff8dc;border-color:#f0d36b}
+.ab.r{background:#fdeceb;border-color:#efb1ab}
+.ab:active{transform:scale(.97)}
+.ab:disabled{opacity:.45}
+.phase{margin-top:12px;width:100%;min-height:56px;border-radius:14px;font-weight:800;font-size:16px;color:#fff;background:#1f6fb2;display:flex;align-items:center;justify-content:center;gap:8px}
+.phase.go{background:#1f8a4c}.phase.pause{background:#c9871d}.phase.end{background:#b3261e}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.sb{border:1.5px solid var(--line);background:#fff;border-radius:12px;min-height:44px;font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:6px}
+.evs{margin-top:12px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:6px 12px}
+.ev{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #edf2f7}
+.ev:first-child{border-top:0}
+.ev .mn{font-weight:800;min-width:34px;color:var(--blue);direction:ltr;text-align:center}
+.ev .tx{flex:1;min-width:0}
+.ev .tx small{display:block;color:var(--muted);font-size:11.5px}
+.ev button{font-size:12.5px;color:var(--blue);font-weight:700;padding:6px}
+.empty{text-align:center;color:var(--muted);padding:18px}
+/* الورقة السفلية */
+.sheet-bg{position:fixed;inset:0;background:rgba(6,18,32,.5);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.sheet-bg.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:720px;border-radius:20px 20px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+.sheet h3{font-size:17px;font-weight:800;margin-bottom:3px}
+.sheet .sub{color:var(--muted);font-size:12.5px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.pl{border:2px solid var(--line);border-radius:14px;padding:8px 4px;text-align:center;background:#fff}
+.pl:active,.pl.sel{border-color:var(--blue);background:#eef5fc}
+.pl.off{opacity:.38}
+.pl .av{width:46px;height:46px;border-radius:50%;margin:0 auto 4px;background:#e6eef6 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-weight:800;color:#8aa0b6}
+.pl b{display:block;font-size:16px}
+.pl span{display:block;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:4px 0 10px}
+.chip{border:1.5px solid var(--line);border-radius:18px;padding:6px 12px;font-size:13px;font-weight:700;background:#fff}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.minbox{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px}
+.minbox input{width:70px;border:1.5px solid var(--line);border-radius:10px;padding:7px;text-align:center;font-size:16px;font-weight:800}
+.minbox button{border:1.5px solid var(--line);border-radius:10px;width:38px;height:38px;font-size:18px;font-weight:800;background:#fff}
+.field{margin:8px 0}.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.field input,.field select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:#fff;font-size:15px}
+.btn{width:100%;min-height:50px;border-radius:14px;font-weight:800;font-size:15.5px;color:#fff;background:var(--blue);margin-top:10px}
+.btn.ok{background:var(--ok)}.btn.red{background:var(--bad)}.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.warnbox{background:#fff6e0;border:1.5px solid #f0d36b;border-radius:12px;padding:10px;font-size:13px;margin:8px 0;line-height:1.7}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;background:#13324d;color:#fff;border-radius:14px;padding:12px 14px;z-index:60;display:none;align-items:center;gap:10px;font-weight:700;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast.on{display:flex}.toast span{flex:1}
+.toast button{background:#fff;color:#13324d;border-radius:10px;padding:7px 12px;font-weight:800}
+.toast.ok{background:#1f6b3e}.toast.err{background:#9b2c22}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <button class="tbtn" id="backBtn" onclick="showList()" style="display:none">→</button>
+  <h1 id="ttl">⚽ يوم المباراة</h1>
+  <select id="tourSel" onchange="changeTour()"></select>
+  <a class="tbtn" href="admin-home.html" id="homeLink">اللوحة</a>
+</div></div>
+<div class="wrap" id="app"><div class="empty">⏳ جاري التحميل...</div></div>
+<div class="sheet-bg" id="sbg" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"><span id="toastTx"></span><button id="toastBtn" style="display:none"></button></div>
+
+<script>
+const sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+const T27='c983ee0c-4434-470d-b0a2-6e6efe1ad650';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let TOUR=null,TEAMS={},M=null,EVTS=[],PLAYERS={},clockT=null,pollT=null,busy=false;
+try{TOUR=new URLSearchParams(location.search).get('tid')||localStorage.getItem('adminTournamentId')||T27}catch(_){TOUR=T27}
+const tn=id=>TEAMS[id]?.name_ar||TEAMS[id]?.name||'—';
+function shieldBg(t){const c1=t?.primary_color,c2=t?.secondary_color;if(!c1&&!c2)return '#cfd9e4';if(!c2||c2===c1)return c1||c2;return `linear-gradient(90deg,${c2} 0 50%,${c1} 50% 100%)`}
+const shield=id=>`<span class="shw"><span class="sh" style="background:${shieldBg(TEAMS[id])}"></span></span>`;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* ===== تنبيه سريع مع تراجع ===== */
+let toastH=null;
+function toast(msg,kind='',action=null,ms=3200){const t=$('toast');clearTimeout(toastH);t.className='toast on '+kind;$('toastTx').textContent=msg;const b=$('toastBtn');
+  if(action){b.style.display='';b.textContent=action.label;b.onclick=()=>{clearTimeout(toastH);t.className='toast';action.fn()}}else b.style.display='none';
+  toastH=setTimeout(()=>{t.className='toast';action?.onTimeout?.()},ms)}
+
+/* ===== البطولات والقائمة ===== */
+async function init(){
+  const {data:tours}=await sb.from('tournaments').select('id,name,season_label').order('created_at',{ascending:false});
+  const list=(tours||[]);if(!list.some(t=>t.id===TOUR))TOUR=list[0]?.id;
+  $('tourSel').innerHTML=list.map(t=>`<option value="${t.id}" ${t.id===TOUR?'selected':''}>${esc(t.name)}${t.season_label?' '+esc(t.season_label):''}</option>`).join('');
+  await loadTeams();
+  const mid=new URLSearchParams(location.search).get('match');
+  if(mid)openMatch(mid);else showList();
+}
+async function changeTour(){TOUR=$('tourSel').value;try{localStorage.setItem('adminTournamentId',TOUR)}catch(_){}await loadTeams();showList()}
+async function loadTeams(){const {data}=await sb.from('teams').select('id,name,name_ar,primary_color,secondary_color').eq('tournament_id',TOUR);TEAMS={};(data||[]).forEach(t=>TEAMS[t.id]=t)}
+const MSEL='id,tournament_id,home_team_id,away_team_id,home_score,away_score,status,match_date,match_time,match_no,round_name,current_half,half_length_minutes,phase_started_at,is_paused,extra_time_minutes,home_penalties,away_penalties,player_of_match_id,stream_url,live_started_at';
+async function showList(){
+  stopTimers();M=null;$('backBtn').style.display='none';$('ttl').textContent='⚽ يوم المباراة';$('tourSel').style.display='';
+  history.replaceState(null,'',location.pathname+'?tid='+TOUR);
+  const {data}=await sb.from('matches').select(MSEL).eq('tournament_id',TOUR).order('match_date').order('match_time');
+  const all=data||[],d=today();
+  const live=all.filter(m=>m.status==='live');
+  const todays=all.filter(m=>m.status!=='live'&&m.match_date===d);
+  const next=all.filter(m=>m.status==='scheduled'&&(m.match_date||'')>d).slice(0,6);
+  const done=all.filter(m=>m.status==='completed'&&m.match_date!==d).slice(-4).reverse();
+  const card=m=>`<button class="mcard ${m.status==='live'?'live':''}" onclick="openMatch('${m.id}')">
+    <div class="meta"><span>${m.match_no?'مباراة '+esc(m.match_no):''}${m.round_name?' · '+esc(m.round_name):''}</span><span>${m.status==='live'?'<span class="pill live">● مباشر</span>':m.status==='completed'?'<span class="pill ok">انتهت</span>':esc((m.match_date||'')+' '+(m.match_time||'').slice(0,5))}</span></div>
+    <div class="mrow"><div class="tm">${shield(m.home_team_id)}<span>${esc(tn(m.home_team_id))}</span></div>
+    <div class="sc">${m.status==='scheduled'?'—':(m.home_score??0)+' - '+(m.away_score??0)}</div>
+    <div class="tm l">${shield(m.away_team_id)}<span>${esc(tn(m.away_team_id))}</span></div></div></button>`;
+  const sec=(t,arr)=>arr.length?`<div class="sec">${t}</div>`+arr.map(card).join(''):'';
+  $('app').innerHTML=(sec('🔴 مباشرة الآن',live)+sec('📅 مباريات اليوم',todays)+sec('⏭️ القادمة',next)+sec('✅ انتهت مؤخرًا',done))||'<div class="empty">لا توجد مباريات في هذه البطولة</div>';
+  pollT=setInterval(()=>{if(!M&&!document.hidden)showListSilent()},30000);
+}
+async function showListSilent(){if(M)return;clearInterval(pollT);showList()}
+
+/* ===== المباراة ===== */
+async function openMatch(id){
+  stopTimers();$('app').innerHTML='<div class="empty">⏳ جاري فتح المباراة...</div>';
+  const {data:m,error}=await sb.from('matches').select(MSEL).eq('id',id).single();
+  if(error||!m){$('app').innerHTML='<div class="empty">تعذر فتح المباراة</div>';return}
+  M=m;if(m.tournament_id!==TOUR){TOUR=m.tournament_id;await loadTeams()}
+  history.replaceState(null,'',location.pathname+'?tid='+TOUR+'&match='+id);
+  $('backBtn').style.display='';$('tourSel').style.display='none';$('ttl').textContent=tn(m.home_team_id)+' × '+tn(m.away_team_id);
+  await Promise.all([loadPlayers(),loadEvents()]);
+  render();startTimers();
+}
+async function loadPlayers(){const ids=[M.home_team_id,M.away_team_id].filter(Boolean);PLAYERS={};if(!ids.length)return;
+  const {data}=await sb.from('players').select('id,team_id,name,full_name_ar,number,jersey_photo_url,position,is_goalkeeper').in('team_id',ids).eq('tournament_id',M.tournament_id).neq('is_active',false).order('number',{nullsFirst:false});
+  (data||[]).forEach(p=>(PLAYERS[p.team_id]=PLAYERS[p.team_id]||[]).push(p))}
+async function loadEvents(){const {data}=await sb.from('match_events').select('id,team_id,player_id,event_type,event_subtype,minute,created_at,manual_player_name').eq('match_id',M.id).order('minute').order('created_at');EVTS=data||[]}
+async function refreshMatch(){if(!M||busy)return;const {data}=await sb.from('matches').select(MSEL).eq('id',M.id).single();if(data){M=data;await loadEvents();render()}}
+function stopTimers(){clearInterval(clockT);clearInterval(pollT);clockT=pollT=null}
+function startTimers(){clockT=setInterval(tickClock,1000);pollT=setInterval(()=>{if(!document.hidden)refreshMatch()},20000);tickClock()}
+const pName=id=>{for(const k in PLAYERS){const p=PLAYERS[k].find(x=>x.id===id);if(p)return p.full_name_ar||p.name}return ''};
+const pNum=id=>{for(const k in PLAYERS){const p=PLAYERS[k].find(x=>x.id===id);if(p)return p.number}return ''};
+const ETC=()=>M.extra_time_minutes||((M.half_length_minutes||20)>=40?15:5);
+function phaseClock(){const hl=M.half_length_minutes||20,h=M.current_half||1,et=ETC();
+  const base={1:0,2:hl,3:hl*2,4:hl*2+et}[h]||0,len={1:hl,2:hl,3:et,4:et}[h]||hl;
+  const el=Math.floor((Date.now()-new Date(M.phase_started_at).getTime())/60000)+1;
+  return {minute:base+Math.max(1,el),label:(el>len?(base+len)+'+'+(el-len):String(base+Math.max(1,el)))+"'"}}
+function curMinute(){if(M.status!=='live'||!M.phase_started_at||M.is_paused||M.current_half===5){const last=EVTS[EVTS.length-1];return M.is_paused?((M.half_length_minutes||20)*Math.min(M.current_half||1,2)):(last?.minute||1)}return phaseClock().minute}
+function phaseLabel(){if(M.status==='scheduled')return 'لم تبدأ';if(M.status==='completed')return 'انتهت';if(M.current_half===5)return '🎯 ركلات الترجيح';
+  const h={1:'الشوط الأول',2:'الشوط الثاني',3:'إضافي أول',4:'إضافي ثانٍ'}[M.current_half||1];return M.is_paused?'⏸️ استراحة بعد '+h:h}
+function tickClock(){const el=$('clk');if(!el||!M)return;if(M.status==='live'&&!M.is_paused&&M.phase_started_at&&M.current_half!==5){el.textContent=phaseClock().label;el.className='clock'}else{el.textContent=phaseLabel();el.className='clock paused'}}
+const sideOf=e=>{if(e.event_type!=='goal')return null;const home=e.team_id===M.home_team_id;return e.event_subtype==='own_goal'?(home?'away':'home'):(home?'home':'away')};
+const redIds=()=>new Set(EVTS.filter(e=>e.event_type==='red_card').map(e=>e.player_id));
+function render(){
+  const live=M.status==='live',h=M.home_team_id,a=M.away_team_id;
+  const tc=id=>TEAMS[id]?.primary_color&&TEAMS[id].primary_color.toUpperCase()!=='#FFFFFF'?TEAMS[id].primary_color:'#1f6fb2';
+  const col=(id)=>`<div class="col">
+    <button class="ab goal" style="--tc:${tc(id)}" ${live?'':'disabled'} onclick="pick('${id}','goal')">⚽ هدف</button>
+    <button class="ab y" ${live?'':'disabled'} onclick="pick('${id}','yellow_card')">🟨 إنذار</button>
+    <button class="ab r" ${live?'':'disabled'} onclick="pick('${id}','red_card')">🟥 طرد</button></div>`;
+  const EI={goal:'⚽',yellow_card:'🟨',red_card:'🟥'};
+  const evs=[...EVTS].sort((x,y)=>(y.minute||0)-(x.minute||0)||String(y.created_at).localeCompare(String(x.created_at)));
+  $('app').innerHTML=`
+  <div class="board">
+    <div class="bhead"><span>${M.match_no?'مباراة '+esc(M.match_no):''}${M.round_name?' · '+esc(M.round_name):''}</span><span class="clock" id="clk"></span></div>
+    <div class="teams"><div>${shield(h).replace('class="sh"','class="sh"')}<b>${esc(tn(h))}</b></div>
+      <div><div class="big">${M.home_score??0} - ${M.away_score??0}</div>${M.home_penalties!=null||M.away_penalties!=null?`<div class="pens">ترجيح ${M.home_penalties??0} - ${M.away_penalties??0}</div>`:''}</div>
+      <div>${shield(a)}<b>${esc(tn(a))}</b></div></div>
+    <div class="cols">${col(h)}${col(a)}</div>
+    ${phaseBtn()}
+    <div class="row2"><button class="sb" onclick="undoLast()" ${EVTS.length?'':'disabled'}>↩️ تراجع عن آخر حدث</button><button class="sb" onclick="moreSheet()">⋯ المزيد</button></div>
+  </div>
+  <div class="evs">${evs.length?evs.map(e=>`<div class="ev"><div class="mn">${e.minute||0}'</div><div class="tx">${EI[e.event_type]||'•'} ${e.event_type==='goal'?(e.event_subtype==='own_goal'?'هدف عكسي':e.event_subtype==='penalty'?'هدف (جزاء)':'هدف'):e.event_type==='yellow_card'?'إنذار':'طرد'} · <b>#${esc(pNum(e.player_id))} ${esc(pName(e.player_id)||e.manual_player_name||'—')}</b><small>${esc(tn(e.team_id))}</small></div>
+    ${live||M.status==='completed'?`<button onclick="editEvent('${e.id}')">تعديل</button>`:''}</div>`).join(''):'<div class="empty">لا أحداث بعد</div>'}</div>`;
+  tickClock();
+}
+function phaseBtn(){
+  if(M.status==='scheduled')return `<button class="phase go" onclick="startSheet()">▶️ ابدأ المباراة</button>`;
+  if(M.status==='completed')return `<button class="phase" style="background:#5b7490" onclick="moreSheet()">🏁 المباراة انتهت — المزيد</button>`;
+  const h=M.current_half||1;
+  if(h===5)return `<button class="phase end" onclick="pensSheet(true)">🎯 نتيجة الترجيح ثم الإنهاء</button>`;
+  if(!M.is_paused&&(h===1||h===3))return `<button class="phase pause" onclick="pauseHalf()">⏸️ نهاية ${h===1?'الشوط الأول':'الإضافي الأول'}</button>`;
+  if(M.is_paused&&(h===1||h===3))return `<button class="phase go" onclick="setHalf(${h+1})">▶️ بداية ${h===1?'الشوط الثاني':'الإضافي الثاني'}</button>`;
+  return `<button class="phase end" onclick="endFlow()">🏁 نهاية المباراة</button>`;
+}
+
+/* ===== الأحداث: نوع ← لاعب ===== */
+let PK=null;
+function pick(teamId,type,editId){
+  const e=editId?EVTS.find(x=>x.id===editId):null;
+  PK={teamId,type,editId,own:e?.event_subtype==='own_goal',pen:e?.event_subtype==='penalty',minute:e?e.minute:curMinute(),sel:e?.player_id||null};
+  drawPick();openSheet();
+}
+function drawPick(){
+  const benefit=PK.teamId,other=PK.teamId===M.home_team_id?M.away_team_id:M.home_team_id;
+  const playersTeam=PK.type==='goal'&&PK.own?other:benefit;const reds=redIds();
+  const list=PLAYERS[playersTeam]||[];
+  const title={goal:'⚽ هدف ل'+tn(benefit),yellow_card:'🟨 إنذار — '+tn(benefit),red_card:'🟥 طرد — '+tn(benefit)}[PK.type];
+  $('sheet').innerHTML=`<h3>${PK.editId?'تعديل: ':''}${esc(title)}</h3>
+   <div class="sub">${PK.type==='goal'&&PK.own?'هدف عكسي: اختر لاعب '+esc(tn(other))+' الذي سجّل في مرماه':'اضغط اللاعب'}</div>
+   <div class="minbox">الدقيقة <button onclick="PK.minute=Math.max(1,(+PK.minute||1)-1);drawPick()">−</button><input type="number" inputmode="numeric" value="${PK.minute||1}" onchange="PK.minute=+this.value||1"><button onclick="PK.minute=(+PK.minute||0)+1;drawPick()">+</button></div>
+   ${PK.type==='goal'?`<div class="chips"><button class="chip ${!PK.own&&!PK.pen?'on':''}" onclick="PK.own=false;PK.pen=false;PK.sel=null;drawPick()">هدف</button><button class="chip ${PK.pen?'on':''}" onclick="PK.pen=true;PK.own=false;PK.sel=null;drawPick()">🎯 ركلة جزاء</button><button class="chip ${PK.own?'on':''}" onclick="PK.own=true;PK.pen=false;PK.sel=null;drawPick()">↩️ هدف عكسي</button></div>`:''}
+   <div class="grid">${list.map(p=>{const off=reds.has(p.id)&&p.id!==PK.sel;return `<button class="pl ${off?'off':''} ${PK.sel===p.id?'sel':''}" ${off?'disabled':''} onclick="savePick('${p.id}','${playersTeam}')"><div class="av" style="${p.jersey_photo_url?`background-image:url('${esc(p.jersey_photo_url)}')`:''}">${p.jersey_photo_url?'':esc(p.number??'')}</div><b>${esc(p.number??'')}</b><span>${esc(p.full_name_ar||p.name)}</span></button>`}).join('')||'<div class="empty">لا لاعبين في القائمة</div>'}</div>
+   ${PK.editId?`<button class="btn red" onclick="deleteEvent('${PK.editId}')">🗑️ حذف هذا الحدث</button>`:''}
+   <button class="btn ghost" onclick="closeSheet()">إلغاء</button>`;
+}
+function recentDup(teamId,playerId,type,sub){const now=Date.now();return EVTS.find(e=>e.player_id===playerId&&e.team_id===teamId&&e.event_type===type&&(e.event_subtype||null)===(sub||null)&&(Math.abs((e.minute||0)-(+PK.minute||0))<=2||now-new Date(e.created_at).getTime()<120000))}
+async function savePick(playerId,teamId){
+  if(busy)return;const sub=PK.type==='goal'?(PK.own?'own_goal':PK.pen?'penalty':null):null;
+  if(!PK.editId&&!PK.dupOk){const d=recentDup(teamId,playerId,PK.type,sub);if(d){PK.dupOk=true;toast('⚠️ سجّلت هذا للاعب نفسه قبل قليل ('+(d.minute||0)+"') — اضغطه مرة أخرى إن كان حدثًا جديدًا",'err',null,4500);return}}
+  busy=true;const label=({goal:sub==='own_goal'?'هدف عكسي':sub==='penalty'?'هدف جزاء':'هدف',yellow_card:'إنذار',red_card:'طرد'}[PK.type])+' — '+pName(playerId);
+  const {data,error}=await sb.rpc('save_live_match_event_admin',{p_match_id:M.id,p_event_id:PK.editId||null,p_team_id:teamId,p_player_id:playerId,p_event_type:PK.type,p_minute:Math.max(0,Math.min(180,+PK.minute||0)),p_event_subtype:sub});
+  busy=false;
+  if(error){toast('❌ '+errMsg(error),'err');return}
+  closeSheet();const wasEdit=!!PK.editId,type=PK.type,min=+PK.minute||0;
+  if(data){M.home_score=data.home_score??M.home_score;M.away_score=data.away_score??M.away_score}
+  await loadEvents();render();
+  if(wasEdit){toast('✏️ عُدّل: '+label,'ok');return}
+  const evId=data?.event_id;flushAnnounce();const job={run:()=>announce(type,sub,teamId,playerId,min,evId)};PENDING=job;job.t=setTimeout(()=>{if(PENDING===job){PENDING=null;job.run()}},8000);
+  toast('✅ '+label+' · '+(M.home_score??0)+' - '+(M.away_score??0),'ok',{label:'↩️ تراجع',fn:async()=>{if(PENDING===job){clearTimeout(job.t);PENDING=null}await removeEvent(evId,'↩️ أُلغي: '+label)}},8000);
+  if(type==='yellow_card'){const y=EVTS.filter(e=>e.player_id===playerId&&e.event_type==='yellow_card').length;if(y>=2&&!redIds().has(playerId))setTimeout(()=>secondYellow(teamId,playerId),600)}
+}
+let PENDING=null;
+function flushAnnounce(){if(PENDING){const j=PENDING;PENDING=null;clearTimeout(j.t);j.run()}}
+addEventListener('pagehide',flushAnnounce);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushAnnounce()});
+/* الخبر والتنبيه بعد انتهاء مهلة التراجع، حتى لا يصل للجمهور خطأ تراجعتَ عنه */
+async function announce(type,sub,teamId,playerId,min,evId){
+  const nm=pName(playerId)||'لاعب',t=tn(teamId),sc=(M.home_score??0)+' - '+(M.away_score??0);
+  const txt=type==='goal'?(sub==='own_goal'?`↩️ هدف عكسي على ${nm} (${t}) في الدقيقة ${min} — يُحتسب للفريق المنافس`:`⚽ هدف! ${nm} يسجل لـ${t} في الدقيقة ${min} — ${sc}`):type==='yellow_card'?`🟨 بطاقة صفراء لـ ${nm} (${t})`:`🟥 بطاقة حمراء لـ ${nm} (${t})`;
+  await pushNews(txt);
+  if(evId){const r=await window.AdminPush?.send(sb,type==='goal'?'goal':type,M.id,evId);const m=window.AdminPush?.message(r);if(r?.ok===false)toast('⚠️ حُفظ الحدث، لكن لم يصل التنبيه'+(m||''),'err')}
+}
+function secondYellow(teamId,playerId){$('sheet').innerHTML=`<h3>🟨🟨 إنذار ثانٍ</h3><div class="warnbox">${esc(pName(playerId))} حصل على إنذارين. يُطرد بحسب القانون.</div>
+  <button class="btn red" onclick="PK={teamId:'${teamId}',type:'red_card',minute:curMinute()};savePick('${playerId}','${teamId}')">🟥 سجّل الطرد</button><button class="btn ghost" onclick="closeSheet()">لاحقًا</button>`;openSheet()}
+function editEvent(id){const e=EVTS.find(x=>x.id===id);if(!e)return;const benefit=e.event_type==='goal'&&e.event_subtype==='own_goal'?(e.team_id===M.home_team_id?M.away_team_id:M.home_team_id):e.team_id;pick(benefit,e.event_type,id)}
+async function removeEvent(id,msg){const {data,error}=await sb.rpc('delete_live_match_event_admin',{p_match_id:M.id,p_event_id:id});if(error){toast('❌ تعذّر: '+errMsg(error),'err');return}
+  if(data){M.home_score=data.home_score??M.home_score;M.away_score=data.away_score??M.away_score}await loadEvents();render();toast(msg,'ok')}
+async function deleteEvent(id){closeSheet();const e=EVTS.find(x=>x.id===id);$('sheet').innerHTML=`<h3>🗑️ حذف الحدث؟</h3><div class="warnbox">${e?.minute||0}' · ${esc(pName(e?.player_id))}. إن كان هدفًا تُعدَّل النتيجة تلقائيًا.</div><button class="btn red" onclick="closeSheet();removeEvent('${id}','🗑️ حُذف الحدث')">نعم، احذف</button><button class="btn ghost" onclick="closeSheet()">إلغاء</button>`;openSheet()}
+function undoLast(){const e=[...EVTS].sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at)))[0];if(!e)return;
+  $('sheet').innerHTML=`<h3>↩️ تراجع عن آخر حدث</h3><div class="warnbox">${e.minute||0}' · ${e.event_type==='goal'?'هدف':e.event_type==='yellow_card'?'إنذار':'طرد'} · ${esc(pName(e.player_id))} (${esc(tn(e.team_id))})</div><button class="btn red" onclick="closeSheet();removeEvent('${e.id}','↩️ أُلغي آخر حدث')">نعم، ألغِه</button><button class="btn ghost" onclick="closeSheet()">إلغاء</button>`;openSheet()}
+
+/* ===== مراحل المباراة ===== */
+async function pushNews(text){await sb.from('news_items').insert({tournament_id:M.tournament_id,match_id:M.id,title:text.slice(0,80),content:text})}
+function startSheet(){$('sheet').innerHTML=`<h3>▶️ بدء المباراة</h3><div class="sub">${esc(tn(M.home_team_id))} × ${esc(tn(M.away_team_id))}</div>
+  <div class="field"><label>مدة الشوط (دقيقة)</label><input id="hl" type="number" inputmode="numeric" value="${M.half_length_minutes||20}"></div>
+  <button class="btn ok" onclick="startMatch()">▶️ ابدأ الآن — يبدأ العداد</button><button class="btn ghost" onclick="closeSheet()">إلغاء</button>`;openSheet()}
+async function startMatch(){if(busy)return;busy=true;const hl=Math.max(5,Math.min(60,+$('hl').value||20));
+  const {error}=await sb.rpc('set_live_match_status_admin',{p_match_id:M.id,p_status:'live',p_half_length_minutes:hl});busy=false;
+  if(error){toast('❌ '+errMsg(error),'err');return}closeSheet();await refreshMatch();
+  const r=await window.AdminPush?.send(sb,'start',M.id);toast('✅ بدأت المباراة'+(window.AdminPush?.message(r)||''),'ok',null,4500)}
+async function pauseHalf(){if(busy)return;busy=true;const {error}=await sb.from('matches').update({is_paused:true,added_minutes:null}).eq('id',M.id);busy=false;if(error){toast('❌ '+error.message,'err');return}
+  const lab={1:'الشوط الأول',2:'الشوط الثاني',3:'الوقت الإضافي الأول',4:'الوقت الإضافي الثاني'}[M.current_half]||'المرحلة';
+  pushNews('⏸️ نهاية '+lab+' — '+tn(M.home_team_id)+' '+(M.home_score??0)+' - '+(M.away_score??0)+' '+tn(M.away_team_id));await refreshMatch();toast('⏸️ استراحة — اضغط الزر الأخضر عند الاستئناف','ok')}
+async function setHalf(h){if(busy)return;busy=true;const payload={current_half:h,phase_started_at:new Date().toISOString(),is_paused:h===5,added_minutes:null};
+  if(h===3||h===4)payload.extra_time_minutes=ETC();
+  const {error}=await sb.from('matches').update(payload).eq('id',M.id);busy=false;if(error){toast('❌ '+error.message,'err');return}closeSheet();
+  pushNews({2:'2️⃣ بداية الشوط الثاني',3:'⏱️ بداية الوقت الإضافي الأول',4:'⏱️ بداية الوقت الإضافي الثاني',5:'🎯 بدء ركلات الترجيح'}[h]+' — '+tn(M.home_team_id)+' × '+tn(M.away_team_id));
+  await refreshMatch();toast('✅ '+({2:'بدأ الشوط الثاني',3:'بدأ الإضافي الأول',4:'بدأ الإضافي الثاني',5:'ركلات الترجيح'}[h]),'ok')}
+const isMZ27=()=>M.tournament_id===T27;
+function endFlow(){
+  const tie=(M.home_score??0)===(M.away_score??0),pensOk=M.home_penalties!=null&&M.away_penalties!=null&&M.home_penalties!==M.away_penalties;
+  const goals=s=>EVTS.filter(e=>sideOf(e)===s).map(e=>`${e.minute}' ${esc(pName(e.player_id))}${e.event_subtype==='own_goal'?' (عكسي)':e.event_subtype==='penalty'?' (جزاء)':''}`).join('، ')||'—';
+  const issues=[];const hs=EVTS.filter(e=>sideOf(e)==='home').length,as=EVTS.filter(e=>sideOf(e)==='away').length;
+  if(hs!==(M.home_score??0)||as!==(M.away_score??0))issues.push(`النتيجة ${M.home_score}-${M.away_score} لا تطابق الأهداف المسجلة ${hs}-${as}`);
+  if(isMZ27()&&tie&&!pensOk)issues.push('التعادل غير مسموح في كأس منصور 2027: أدخل نتيجة ركلات الترجيح أولًا');
+  $('sheet').innerHTML=`<h3>🏁 مراجعة قبل الإنهاء</h3>
+   <div class="field"><b>${esc(tn(M.home_team_id))} ${M.home_score??0}</b> — <span class="sub">${goals('home')}</span></div>
+   <div class="field"><b>${esc(tn(M.away_team_id))} ${M.away_score??0}</b> — <span class="sub">${goals('away')}</span></div>
+   <div class="sub">🟨 ${EVTS.filter(e=>e.event_type==='yellow_card').length} · 🟥 ${EVTS.filter(e=>e.event_type==='red_card').length}${M.home_penalties!=null?` · 🎯 ترجيح ${M.home_penalties}-${M.away_penalties}`:''}</div>
+   ${issues.map(i=>`<div class="warnbox">⚠️ ${esc(i)}</div>`).join('')}
+   ${tie?`<button class="btn" onclick="pensSheet(false)">🎯 ${pensOk?'تعديل':'إدخال'} ركلات الترجيح</button>`:''}
+   ${tie&&M.current_half<3?`<button class="btn ghost" onclick="setHalf(3)">⏱️ بدء الوقت الإضافي</button>`:''}
+   <button class="btn red" ${isMZ27()&&tie&&!pensOk?'disabled':''} onclick="finishMatch()">🏁 إنهاء المباراة نهائيًا</button><button class="btn ghost" onclick="closeSheet()">رجوع</button>`;openSheet()}
+function pensSheet(thenEnd){$('sheet').innerHTML=`<h3>🎯 ركلات الترجيح</h3><div class="sub">لائحة 2027: 3 ركلات لكل فريق ثم ركلة بركلة حتى الحسم</div>
+  <div class="row2"><div class="field"><label>${esc(tn(M.home_team_id))}</label><input id="hp" type="number" inputmode="numeric" value="${M.home_penalties??''}"></div><div class="field"><label>${esc(tn(M.away_team_id))}</label><input id="ap" type="number" inputmode="numeric" value="${M.away_penalties??''}"></div></div>
+  <button class="btn ok" onclick="savePens(${thenEnd})">💾 حفظ النتيجة</button><button class="btn ghost" onclick="closeSheet()">إلغاء</button>`;openSheet()}
+async function savePens(thenEnd){const hp=parseInt($('hp').value),ap=parseInt($('ap').value);if(isNaN(hp)||isNaN(ap)){toast('أدخل الرقمين','err');return}if(hp===ap){toast('لا تعادل في الترجيح — استمر ركلة بركلة','err');return}
+  const {error}=await sb.from('matches').update({home_penalties:hp,away_penalties:ap}).eq('id',M.id);if(error){toast('❌ '+error.message,'err');return}
+  pushNews('🎯 نتيجة ركلات الترجيح: '+tn(M.home_team_id)+' '+hp+' - '+ap+' '+tn(M.away_team_id));await refreshMatch();closeSheet();toast('✅ حُفظت نتيجة الترجيح','ok');endFlow()}
+async function finishMatch(){if(busy)return;busy=true;const {error}=await sb.rpc('set_live_match_status_admin',{p_match_id:M.id,p_status:'completed'});busy=false;
+  if(error){toast('❌ '+errMsg(error),'err');return}closeSheet();await refreshMatch();const r=await window.AdminPush?.send(sb,'end',M.id);toast('🏁 انتهت المباراة'+(window.AdminPush?.message(r)||''),'ok',null,4500);motmSheet()}
+
+/* ===== المزيد: نجم المباراة والبث والصفحة التفصيلية ===== */
+function motmSheet(){const opts=[M.home_team_id,M.away_team_id].map(t=>`<optgroup label="${esc(tn(t))}">${(PLAYERS[t]||[]).map(p=>`<option value="${p.id}" ${M.player_of_match_id===p.id?'selected':''}>#${esc(p.number??'')} ${esc(p.full_name_ar||p.name)}</option>`).join('')}</optgroup>`).join('');
+  $('sheet').innerHTML=`<h3>⭐ نجم المباراة</h3><div class="sub">اختيار اللجنة الرسمي</div><div class="field"><select id="motm"><option value="">— لم يُحدَّد —</option>${opts}</select></div>
+   <button class="btn ok" onclick="saveMotm()">💾 حفظ</button><button class="btn ghost" onclick="closeSheet()">لاحقًا</button>`;openSheet()}
+async function saveMotm(){const v=$('motm').value||null;const {error}=await sb.from('matches').update({player_of_match_id:v}).eq('id',M.id);if(error){toast('❌ '+error.message,'err');return}M.player_of_match_id=v;closeSheet();toast('⭐ حُفظ نجم المباراة','ok')}
+function moreSheet(){$('sheet').innerHTML=`<h3>⋯ المزيد</h3>
+  <button class="btn ghost" onclick="motmSheet()">⭐ نجم المباراة${M.player_of_match_id?': '+esc(pName(M.player_of_match_id)):''}</button>
+  ${M.status==='live'?`<button class="btn ghost" onclick="closeSheet();endFlow()">🏁 إنهاء المباراة الآن</button><button class="btn ghost" onclick="pensSheet(false)">🎯 ركلات الترجيح</button>`:''}
+  <div class="field"><label>📺 رابط البث (يوتيوب)</label><input id="st" value="${esc(M.stream_url||'')}" placeholder="https://youtube.com/..."></div><button class="btn ghost" onclick="saveStream()">💾 حفظ رابط البث</button>
+  <a class="btn ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="match-admin.html?tournament=${M.tournament_id}&match=${M.id}">🛠️ الصفحة التفصيلية: الفار، الحكام، التشكيلة، الإضافي</a>
+  <a class="btn ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="replay-room.html">🎬 غرفة الإعادة</a>
+  <button class="btn ghost" onclick="closeSheet()">إغلاق</button>`;openSheet()}
+async function saveStream(){const v=$('st').value.trim()||null;const {error}=await sb.from('matches').update({stream_url:v}).eq('id',M.id);if(error){toast('❌ '+error.message,'err');return}M.stream_url=v;closeSheet();toast('📺 حُفظ رابط البث','ok')}
+
+function openSheet(){$('sbg').classList.add('on')}
+function closeSheet(){$('sbg').classList.remove('on')}
+function errMsg(e){const m=e?.message||String(e);const T={match_not_live:'المباراة ليست مباشرة الآن',invalid_player:'اللاعب غير موجود في قائمة الفريق',invalid_status_transition:'لا يمكن هذا الانتقال من حالة المباراة الحالية',teams_not_set:'الفريقان لم يُحدَّدا بعد لهذه المباراة',forbidden:'هذه العملية للأدمن فقط',invalid_minute:'الدقيقة غير صحيحة'};for(const k in T)if(m.includes(k))return T[k];return m}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&M)refreshMatch()});
+init();
+</script>
+</body>
+</html>
