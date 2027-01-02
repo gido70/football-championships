@@ -80,7 +80,7 @@ button{cursor:pointer;border:0;background:none}
 .pl.off{opacity:.38}
 .pl .av{width:46px;height:46px;border-radius:50%;margin:0 auto 4px;background:#e6eef6 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-weight:800;color:#8aa0b6}
 .pl b{display:block;font-size:16px}
-.pl span{display:block;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:11.5px;line-height:1.45;color:var(--muted);overflow:hidden;min-height:33px}
 .chips{display:flex;gap:7px;flex-wrap:wrap;margin:4px 0 10px}
 .chip{border:1.5px solid var(--line);border-radius:18px;padding:6px 12px;font-size:13px;font-weight:700;background:#fff}
 .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -237,8 +237,9 @@ function drawPick(){
   const li=n=>/^ال/.test(n)?'لل'+n.slice(2):'لـ'+n;const title={goal:'⚽ هدف '+li(tn(benefit)),yellow_card:'🟨 إنذار — '+tn(benefit),red_card:'🟥 طرد — '+tn(benefit)}[PK.type];
   $('sheet').innerHTML=`<h3>${PK.editId?'تعديل: ':''}${esc(title)}</h3>
    <div class="sub">${PK.type==='goal'&&PK.own?'هدف عكسي: اختر لاعب '+esc(tn(other))+' الذي سجّل في مرماه':'اضغط اللاعب'}</div>
-   <div class="minbox">الدقيقة <button onclick="PK.minute=Math.max(1,(+PK.minute||1)-1);drawPick()">−</button><input type="number" inputmode="numeric" value="${PK.minute||1}" onchange="PK.minute=+this.value||1"><button onclick="PK.minute=(+PK.minute||0)+1;drawPick()">+</button></div>
+   <div class="minbox"><span>الدقيقة<br><small style="color:var(--muted);font-size:11px">${PK.editId?"كما سُجّلت":"أُخذت تلقائيًا لحظة ضغطك"}</small></span> <button onclick="PK.minute=Math.max(1,(+PK.minute||1)-1);drawPick()">−</button><input type="number" inputmode="numeric" value="${PK.minute||1}" onchange="PK.minute=+this.value||1"><button onclick="PK.minute=(+PK.minute||0)+1;drawPick()">+</button></div>
    ${PK.type==='goal'?`<div class="chips"><button class="chip ${!PK.own&&!PK.pen?'on':''}" onclick="PK.own=false;PK.pen=false;PK.sel=null;drawPick()">هدف</button><button class="chip ${PK.pen?'on':''}" onclick="PK.pen=true;PK.own=false;PK.sel=null;drawPick()">🎯 ركلة جزاء</button><button class="chip ${PK.own?'on':''}" onclick="PK.own=true;PK.pen=false;PK.sel=null;drawPick()">↩️ هدف عكسي</button></div>`:''}
+   <div class="sub" style="margin:0 0 6px">${list.length} لاعب في القائمة${list.length>8?' — اسحب للأسفل لرؤية الباقين':''}</div>
    <div class="grid">${list.map(p=>{const off=reds.has(p.id)&&p.id!==PK.sel;return `<button class="pl ${off?'off':''} ${PK.sel===p.id?'sel':''}" ${off?'disabled':''} onclick="savePick('${p.id}','${playersTeam}')"><div class="av" style="${p.jersey_photo_url?`background-image:url('${esc(p.jersey_photo_url)}')`:''}">${p.jersey_photo_url?'':esc(p.number??'')}</div><b>${esc(p.number??'')}</b><span>${esc(p.full_name_ar||p.name)}</span></button>`}).join('')||'<div class="empty">لا لاعبين في القائمة</div>'}</div>
    ${PK.editId?`<button class="btn red" onclick="deleteEvent('${PK.editId}')">🗑️ حذف هذا الحدث</button>`:''}
    <button class="btn ghost" onclick="closeSheet()">إلغاء</button>`;
