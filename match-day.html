@@ -33,7 +33,7 @@ button{cursor:pointer;border:0;background:none}
 .tm.l{justify-content:flex-end;flex-direction:row-reverse}
 .sh{width:22px;height:26px;flex:none;clip-path:polygon(50% 0,100% 12%,100% 55%,50% 100%,0 55%,0 12%);background:#cfd9e4}
 .shw{display:inline-flex;filter:drop-shadow(0 0 1px #6f859b)}
-.sc{font-size:20px;font-weight:800;min-width:64px;text-align:center;direction:ltr}
+.sc{font-size:20px;font-weight:800;min-width:64px;text-align:center;direction:rtl;unicode-bidi:plaintext}
 .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:7px}
 .pill{font-size:11.5px;font-weight:700;border-radius:10px;padding:2px 8px;background:#eef3f8;color:var(--muted)}
 .pill.live{background:#fde4e2;color:var(--bad)}.pill.ok{background:#e3f5ea;color:var(--ok)}
@@ -45,8 +45,8 @@ button{cursor:pointer;border:0;background:none}
 .teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:12px 0 10px;text-align:center}
 .teams .sh{width:40px;height:46px;margin:0 auto 5px}
 .teams b{display:block;font-size:15px}
-.big{font-size:40px;font-weight:800;direction:ltr;letter-spacing:2px}
-.pens{font-size:12.5px;color:var(--muted);direction:ltr}
+.big{font-size:40px;font-weight:800;direction:rtl;letter-spacing:2px}
+.pens{font-size:12.5px;color:var(--muted);direction:rtl}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .col{display:grid;gap:7px}
 .ab{border-radius:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--line);background:#f7fafd;min-height:48px;font-size:15px}
@@ -234,7 +234,7 @@ function drawPick(){
   const benefit=PK.teamId,other=PK.teamId===M.home_team_id?M.away_team_id:M.home_team_id;
   const playersTeam=PK.type==='goal'&&PK.own?other:benefit;const reds=redIds();
   const list=PLAYERS[playersTeam]||[];
-  const title={goal:'⚽ هدف ل'+tn(benefit),yellow_card:'🟨 إنذار — '+tn(benefit),red_card:'🟥 طرد — '+tn(benefit)}[PK.type];
+  const li=n=>/^ال/.test(n)?'لل'+n.slice(2):'لـ'+n;const title={goal:'⚽ هدف '+li(tn(benefit)),yellow_card:'🟨 إنذار — '+tn(benefit),red_card:'🟥 طرد — '+tn(benefit)}[PK.type];
   $('sheet').innerHTML=`<h3>${PK.editId?'تعديل: ':''}${esc(title)}</h3>
    <div class="sub">${PK.type==='goal'&&PK.own?'هدف عكسي: اختر لاعب '+esc(tn(other))+' الذي سجّل في مرماه':'اضغط اللاعب'}</div>
    <div class="minbox">الدقيقة <button onclick="PK.minute=Math.max(1,(+PK.minute||1)-1);drawPick()">−</button><input type="number" inputmode="numeric" value="${PK.minute||1}" onchange="PK.minute=+this.value||1"><button onclick="PK.minute=(+PK.minute||0)+1;drawPick()">+</button></div>
@@ -246,7 +246,7 @@ function drawPick(){
 function recentDup(teamId,playerId,type,sub){const now=Date.now();return EVTS.find(e=>e.player_id===playerId&&e.team_id===teamId&&e.event_type===type&&(e.event_subtype||null)===(sub||null)&&(Math.abs((e.minute||0)-(+PK.minute||0))<=2||now-new Date(e.created_at).getTime()<120000))}
 async function savePick(playerId,teamId){
   if(busy)return;const sub=PK.type==='goal'?(PK.own?'own_goal':PK.pen?'penalty':null):null;
-  if(!PK.editId&&!PK.dupOk){const d=recentDup(teamId,playerId,PK.type,sub);if(d){PK.dupOk=true;toast('⚠️ سجّلت هذا للاعب نفسه قبل قليل ('+(d.minute||0)+"') — اضغطه مرة أخرى إن كان حدثًا جديدًا",'err',null,4500);return}}
+  if(!PK.editId&&!PK.dupOk){const d=recentDup(teamId,playerId,PK.type,sub);if(d){PK.dupOk=true;toast(PK.type==='yellow_card'?'🟨 هذا إنذار ثانٍ لنفس اللاعب؟ اضغطه مرة أخرى للتأكيد':'⚠️ سجّلت هذا للاعب نفسه قبل قليل ('+(d.minute||0)+"') — اضغطه مرة أخرى إن كان حدثًا جديدًا",'err',null,4500);return}}
   busy=true;const label=({goal:sub==='own_goal'?'هدف عكسي':sub==='penalty'?'هدف جزاء':'هدف',yellow_card:'إنذار',red_card:'طرد'}[PK.type])+' — '+pName(playerId);
   const {data,error}=await sb.rpc('save_live_match_event_admin',{p_match_id:M.id,p_event_id:PK.editId||null,p_team_id:teamId,p_player_id:playerId,p_event_type:PK.type,p_minute:Math.max(0,Math.min(180,+PK.minute||0)),p_event_subtype:sub});
   busy=false;
